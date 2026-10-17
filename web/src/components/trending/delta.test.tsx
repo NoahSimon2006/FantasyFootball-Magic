@@ -4,23 +4,23 @@ import { describe, expect, it } from "vitest";
 import { Delta } from "./delta";
 
 describe("Delta", () => {
-  it("shows a gain with an up arrow, a plus sign, and the positive colour", () => {
+  it("shows a gain with an up arrow, a plus sign, and the rise direction", () => {
     render(<Delta change={6.24} unit="points" />);
 
     const chip = screen.getByText("+6.2");
-    expect([chip.textContent, chip.className]).toEqual([
+    expect([chip.textContent, chip.dataset.direction]).toEqual([
       "▲+6.2",
-      expect.stringContaining("text-positive"),
+      "rise",
     ]);
   });
 
-  it("shows a drop with a down arrow, a minus sign, and the negative colour", () => {
+  it("shows a drop with a down arrow, a minus sign, and the fall direction", () => {
     render(<Delta change={-3} unit="points" />);
 
     const chip = screen.getByText("−3.0");
-    expect([chip.textContent, chip.className]).toEqual([
+    expect([chip.textContent, chip.dataset.direction]).toEqual([
       "▼−3.0",
-      expect.stringContaining("text-negative"),
+      "fall",
     ]);
   });
 

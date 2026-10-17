@@ -4,6 +4,7 @@ import {
   TABLE_CELL_CLASSES as CELL_CLASSES,
   TABLE_FRAME_CLASSES,
   TABLE_HEAD_CLASSES as HEAD_CLASSES,
+  NUMERIC_CELL_CLASSES as NUMERIC,
 } from "@/components/rankings/styles";
 
 import { Delta } from "./delta";
@@ -50,14 +51,14 @@ export function MostTradedTable({
                 <PlayerName player={row.player} />
               </th>
               <td
-                className={`${CELL_CLASSES} text-right font-semibold text-ink`}
+                className={`${CELL_CLASSES} ${NUMERIC} font-semibold text-ink`}
               >
                 {formatCount(row.trades)}
               </td>
-              <td className={`${CELL_CLASSES} text-right text-ink-muted`}>
+              <td className={`${CELL_CLASSES} ${NUMERIC} text-ink-muted`}>
                 {formatCount(row.previous_trades)}
               </td>
-              <td className={`${CELL_CLASSES} text-right`}>
+              <td className={`${CELL_CLASSES} ${NUMERIC}`}>
                 <Delta change={row.change} unit="trades" />
               </td>
             </tr>

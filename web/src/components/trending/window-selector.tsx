@@ -6,6 +6,7 @@ import {
   PILL_CLASSES,
   PILL_CURRENT_CLASSES,
   PILL_IDLE_CLASSES,
+  SEGMENTED_CLASSES,
 } from "@/components/rankings/styles";
 
 import { DEFAULT_WINDOW, TRENDING_WINDOWS, type TrendingWindow } from "./types";
@@ -23,7 +24,7 @@ export function WindowSelector({
       <p id="window-selector-label" className={CONTROL_LABEL_CLASSES}>
         Window
       </p>
-      <ul className="flex flex-wrap gap-2">
+      <ul className={SEGMENTED_CLASSES}>
         {TRENDING_WINDOWS.map((days) => {
           const isCurrent = days === current;
           return (

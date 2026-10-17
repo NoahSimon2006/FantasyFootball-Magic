@@ -28,7 +28,7 @@ export function RouteError({
     <>
       <PageHeader title={pageTitle} />
       <StatePanel
-        title="This page hit an unexpected error"
+        title="This page couldn’t be built"
         action={
           <button type="button" className={ACTION_CLASSES} onClick={retry}>
             Try again
@@ -36,11 +36,14 @@ export function RouteError({
         }
       >
         <p>
-          Something broke while the page was being put together. Trying again
-          fixes one-off problems; if it keeps happening, the server log has the
-          details
-          {error.digest ? ` (reference ${error.digest})` : ""}.
+          Something broke while this page was being built. Try again; if it
+          keeps happening, the server log has the details.
         </p>
+        {error.digest ? (
+          <p className="font-mono text-xs text-ink-faint">
+            Error reference {error.digest}
+          </p>
+        ) : null}
       </StatePanel>
     </>
   );

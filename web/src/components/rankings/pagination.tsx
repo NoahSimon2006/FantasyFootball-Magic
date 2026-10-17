@@ -4,7 +4,7 @@ import { formatCount } from "./format";
 import { hrefWith, type SearchParams } from "./href";
 
 const LINK_CLASSES =
-  "inline-flex h-10 items-center gap-1.5 rounded-full border border-rule-strong bg-card px-4 text-sm font-semibold text-ink hover:bg-well";
+  "inline-flex h-10 items-center gap-1.5 rounded-xs border border-rule-strong bg-card px-4 text-sm font-semibold text-ink hover:bg-well";
 
 /** Which slice of the list a page shows, and where its neighbours start. */
 export function pageWindow({

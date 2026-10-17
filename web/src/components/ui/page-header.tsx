@@ -15,7 +15,7 @@ export function PageHeader({
 }) {
   return (
     <header className="pt-10 pb-6 sm:pt-14 sm:pb-8">
-      <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+      <h1 className="font-display text-3xl leading-tight font-bold text-balance text-ink sm:text-4xl">
         {title}
       </h1>
       {description ? (

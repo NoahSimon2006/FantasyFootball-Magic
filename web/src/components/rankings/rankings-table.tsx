@@ -4,6 +4,7 @@ import {
   TABLE_CELL_CLASSES as CELL_CLASSES,
   TABLE_FRAME_CLASSES,
   TABLE_HEAD_CLASSES as HEAD_CLASSES,
+  NUMERIC_CELL_CLASSES as NUMERIC,
 } from "./styles";
 import type { PlayerValue } from "./types";
 
@@ -14,7 +15,7 @@ export function valueShare(value: number, topValue: number): number {
 }
 
 /**
- * One page of ranked players. Each value gets a gold bar on a shared left baseline
+ * One page of ranked players. Each value gets a thin ink bar on a shared left baseline
  * (replacement level, value 0), so the drop-offs between tiers read at a glance. The bar is
  * decoration only: the number beside it carries the value.
  */
@@ -60,32 +61,32 @@ export function RankingsTable({
           {players.map((player) => (
             <tr
               key={player.player_id}
-              className="border-t border-rule hover:bg-well/40"
+              className="border-t border-rule hover:bg-well"
             >
-              <td className={`${CELL_CLASSES} text-right text-ink-muted`}>
+              <td className={`${CELL_CLASSES} ${NUMERIC} text-ink-muted`}>
                 {player.overall_rank ?? "—"}
               </td>
               <th scope="row" className={`${CELL_CLASSES} font-normal`}>
                 <PlayerName player={player} />
               </th>
-              <td className={`${CELL_CLASSES} text-right`}>
+              <td className={`${CELL_CLASSES} ${NUMERIC}`}>
                 {formatPoints(player.ros_points)}
               </td>
               <td className={CELL_CLASSES}>
                 <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                   <span
                     aria-hidden="true"
-                    className="block h-2 w-20 shrink-0 overflow-hidden rounded-full bg-well sm:w-40"
+                    className="block h-1 w-20 shrink-0 overflow-hidden rounded-xs bg-well sm:w-40"
                   >
                     <span
                       data-testid="value-bar"
-                      className="block h-full rounded-full bg-gold"
+                      className="block h-full bg-ink-muted"
                       style={{
                         width: `${(valueShare(player.value, topValue) * 100).toFixed(1)}%`,
                       }}
                     />
                   </span>
-                  <span className="font-semibold text-ink">
+                  <span className="font-mono font-semibold text-ink">
                     {formatPoints(player.value)}
                   </span>
                 </div>

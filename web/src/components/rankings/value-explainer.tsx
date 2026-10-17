@@ -9,7 +9,7 @@ export function ValueExplainer() {
     >
       <h2
         id="value-explainer-title"
-        className="font-display text-2xl font-semibold text-ink"
+        className="font-display text-xl font-bold text-balance text-ink"
       >
         What “value” means
       </h2>

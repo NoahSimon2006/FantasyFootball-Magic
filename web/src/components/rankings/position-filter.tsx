@@ -6,6 +6,7 @@ import {
   PILL_CLASSES,
   PILL_CURRENT_CLASSES,
   PILL_IDLE_CLASSES,
+  SEGMENTED_CLASSES,
 } from "./styles";
 import { POSITIONS, type Position } from "./types";
 
@@ -31,7 +32,7 @@ export function PositionFilter({
       <p id="position-filter-label" className={CONTROL_LABEL_CLASSES}>
         Position
       </p>
-      <ul className="flex flex-wrap gap-2">
+      <ul className={SEGMENTED_CLASSES}>
         {OPTIONS.map(({ label, position }) => {
           const isCurrent = position === current;
           return (

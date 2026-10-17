@@ -84,7 +84,7 @@ export function RankingsView({
   const caption = `${position ? `Ranked ${POSITION_NAMES[position]}` : "Ranked players"} for ${format}, ${first} to ${last} of ${data.total}`;
 
   return (
-    <div className="space-y-6 motion-safe:animate-rise">
+    <div className="space-y-6">
       <p className="text-sm text-pretty text-ink-muted">
         <span className="font-semibold text-ink">{format}</span>
         {" · "}Projections from{" "}

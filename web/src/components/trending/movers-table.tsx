@@ -4,6 +4,7 @@ import {
   TABLE_CELL_CLASSES as CELL_CLASSES,
   TABLE_FRAME_CLASSES,
   TABLE_HEAD_CLASSES as HEAD_CLASSES,
+  NUMERIC_CELL_CLASSES as NUMERIC,
 } from "@/components/rankings/styles";
 
 import { Delta } from "./delta";
@@ -53,7 +54,7 @@ export function MoversTable({
               <th scope="row" className={`${CELL_CLASSES} font-normal`}>
                 <PlayerName player={move.player} />
               </th>
-              <td className={`${CELL_CLASSES} text-right`}>
+              <td className={`${CELL_CLASSES} ${NUMERIC}`}>
                 <span className="block font-semibold text-ink">
                   {formatPoints(move.ros_points_now)}
                 </span>
@@ -61,10 +62,10 @@ export function MoversTable({
                   was {formatPoints(move.ros_points_then)}
                 </span>
               </td>
-              <td className={`${CELL_CLASSES} text-right`}>
+              <td className={`${CELL_CLASSES} ${NUMERIC}`}>
                 <Delta change={move.points_change} unit="points" />
               </td>
-              <td className={`${CELL_CLASSES} text-right`}>
+              <td className={`${CELL_CLASSES} ${NUMERIC}`}>
                 <span className="block text-ink">
                   {formatPoints(move.value_now)}
                 </span>

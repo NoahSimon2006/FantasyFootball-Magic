@@ -61,7 +61,7 @@ function UrlFormatPicker({ format }: { format: LeagueFormatParams }) {
 }
 
 const SELECT_CLASSES =
-  "h-10 w-full rounded-lg border border-rule-strong bg-card px-3 text-sm text-ink disabled:opacity-60";
+  "h-10 w-full rounded-xs border border-rule-strong bg-card px-3 text-sm text-ink disabled:opacity-60";
 
 function FormatControls({
   format,
@@ -87,7 +87,7 @@ function FormatControls({
       <div className="w-36">
         <label
           htmlFor={`${id}-teams`}
-          className="mb-1 block text-xs font-semibold tracking-wide text-ink-muted uppercase"
+          className="mb-1 block text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
         >
           League size
         </label>
@@ -110,7 +110,7 @@ function FormatControls({
       <div className="w-36">
         <label
           htmlFor={`${id}-ppr`}
-          className="mb-1 block text-xs font-semibold tracking-wide text-ink-muted uppercase"
+          className="mb-1 block text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
         >
           Scoring
         </label>
@@ -144,11 +144,11 @@ function FormatControls({
           />
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full border border-rule-strong bg-well transition-colors peer-checked:border-gold peer-checked:bg-gold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 motion-reduce:transition-none"
+            className="absolute inset-0 rounded-xs border border-rule-strong bg-well transition-colors peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 motion-reduce:transition-none"
           />
           <span
             aria-hidden="true"
-            className="absolute top-1 left-1 size-4 rounded-full bg-ink-muted transition-transform peer-checked:translate-x-4 peer-checked:bg-on-gold motion-reduce:transition-none"
+            className="absolute top-1 left-1 size-4 rounded-[1px] bg-ink-muted transition-transform peer-checked:translate-x-4 peer-checked:bg-paper motion-reduce:transition-none"
           />
         </span>
         Superflex

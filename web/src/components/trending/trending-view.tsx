@@ -60,7 +60,7 @@ export function TrendingView({
   const { trending, history } = result.data;
 
   return (
-    <div className="space-y-12 motion-safe:animate-rise">
+    <div className="space-y-12">
       <section aria-labelledby="most-traded-title">
         <SectionHeading id="most-traded-title" title="Most traded">
           How many redraft trades each player was part of in the last {days}{" "}
@@ -148,7 +148,10 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-4">
-      <h2 id={id} className="font-display text-2xl font-semibold text-ink">
+      <h2
+        id={id}
+        className="font-display text-xl font-bold text-balance text-ink"
+      >
         {title}
       </h2>
       <p className="mt-1 text-sm text-pretty text-ink-muted">{children}</p>
@@ -157,9 +160,5 @@ function SectionHeading({
 }
 
 function EmptyNote({ children }: { children: ReactNode }) {
-  return (
-    <p className="rounded-2xl border border-dashed border-rule-strong px-5 py-6 text-ink-muted">
-      {children}
-    </p>
-  );
+  return <p className="border-y border-rule py-6 text-ink-muted">{children}</p>;
 }
