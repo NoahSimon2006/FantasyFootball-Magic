@@ -155,6 +155,66 @@
         "title": "LeagueFormatOut",
         "type": "object"
       },
+      "LeagueSummaryOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "redraft",
+              "keeper",
+              "dynasty",
+              "unknown"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "league_format": {
+            "$ref": "#/components/schemas/LeagueFormatOut"
+          },
+          "league_id": {
+            "title": "League Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "supported": {
+            "title": "Supported",
+            "type": "boolean"
+          },
+          "unsupported_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unsupported Reason"
+          }
+        },
+        "required": [
+          "league_id",
+          "name",
+          "season",
+          "status",
+          "league_format",
+          "kind",
+          "supported",
+          "unsupported_reason"
+        ],
+        "title": "LeagueSummaryOut",
+        "type": "object"
+      },
       "LineupOut": {
         "description": "Starting slots per team, by Sleeper slot code, e.g. {\"QB\": 1, \"FLEX\": 1}.",
         "properties": {
@@ -587,6 +647,32 @@
         "title": "TrendingResponse",
         "type": "object"
       },
+      "UserLeaguesResponse": {
+        "properties": {
+          "leagues": {
+            "items": {
+              "$ref": "#/components/schemas/LeagueSummaryOut"
+            },
+            "title": "Leagues",
+            "type": "array"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "season",
+          "leagues"
+        ],
+        "title": "UserLeaguesResponse",
+        "type": "object"
+      },
       "ValueMoveOut": {
         "properties": {
           "change": {
@@ -806,6 +892,88 @@
         "summary": "Find Players",
         "tags": [
           "players"
+        ]
+      }
+    },
+    "/api/v1/sleeper/users/{username}/leagues": {
+      "get": {
+        "description": "A Sleeper user's NFL leagues for a season, with the format of each and whether we\ncan analyze it. Defaults to the current NFL season.",
+        "operationId": "list_user_leagues_api_v1_sleeper_users__username__leagues_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_]{1,40}$",
+              "title": "Username",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "season",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2009,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Season"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLeaguesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "summary": "List User Leagues",
+        "tags": [
+          "leagues"
         ]
       }
     },

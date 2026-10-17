@@ -35,6 +35,9 @@ from app.sleeper.models import (
 from app.sleeper.rate_limit import RateLimiter
 
 logger = logging.getLogger(__name__)
+# httpx2 logs every request URL at INFO, and a user lookup's URL contains the username. We never
+# want usernames in logs, so only its warnings and errors get through.
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 API_BASE_URL = "https://api.sleeper.app/v1"
 # The projections endpoint is unofficial and lives on a different host. Only
@@ -125,10 +128,14 @@ class SleeperClient:
         return _parse_one(NflState, self._get_json(path, allow_not_found=False), path)
 
     def get_user(self, username_or_id: str) -> SleeperUser | None:
-        """`None` for an unknown user (Sleeper answers HTTP 200 with a `null` body)."""
+        """`None` for an unknown user (Sleeper answers HTTP 200 with a `null` body).
+
+        The username is part of the URL, so every log line and error message uses a redacted
+        label instead of the path.
+        """
         path = f"/user/{_segment(username_or_id)}"
-        data = self._get_json(path)
-        return None if data is None else _parse_one(SleeperUser, data, path)
+        data = self._get_json(path, label="/user/<redacted>")
+        return None if data is None else _parse_one(SleeperUser, data, "/user/<redacted>")
 
     def get_user_leagues(self, user_id: str, season: int) -> list[SleeperLeague]:
         path = f"/user/{_segment(user_id)}/leagues/nfl/{season}"
@@ -202,17 +209,23 @@ class SleeperClient:
         base_url: str = API_BASE_URL,
         params: httpx2.QueryParams | None = None,
         allow_not_found: bool = True,
+        label: str | None = None,
     ) -> Any:  # Any: decoded JSON of unknown shape; callers validate it immediately.
-        """Decoded JSON body, or `None` for a 404 when `allow_not_found` is set."""
-        response = self._request(f"{base_url}{path}", path, params)
+        """Decoded JSON body, or `None` for a 404 when `allow_not_found` is set.
+
+        `label` replaces `path` in logs and error messages when the path holds something
+        private (a username).
+        """
+        shown = label or path
+        response = self._request(f"{base_url}{path}", shown, params)
         if response.status_code == 404:
             if allow_not_found:
                 return None
-            raise SleeperError(f"Sleeper {path} returned HTTP 404")
+            raise SleeperError(f"Sleeper {shown} returned HTTP 404")
         try:
             return response.json()
         except ValueError as exc:  # JSONDecodeError, or a body that isn't valid UTF-8
-            raise SleeperParseError(f"Sleeper {path} returned a body that isn't JSON") from exc
+            raise SleeperParseError(f"Sleeper {shown} returned a body that isn't JSON") from exc
 
     def _request(
         self, url: str, endpoint: str, params: httpx2.QueryParams | None

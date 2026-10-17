@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.errors import register_error_handlers
-from app.routers import health, methodology, players, trades, trending, values
+from app.routers import health, leagues, methodology, players, trades, trending, values
 
 app = FastAPI(
     title="Fantasy Magic API",
@@ -18,5 +18,6 @@ for router in (
     trades.router,
     trending.router,
     methodology.router,
+    leagues.router,
 ):
     app.include_router(router, prefix="/api/v1")

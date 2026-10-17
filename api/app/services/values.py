@@ -51,21 +51,22 @@ def latest_snapshot_date(session: Session) -> date:
     return snapshot_date
 
 
-def compute_values(
-    session: Session,
-    fmt: LeagueFormat,
-    *,
-    snapshot_date: date | None = None,
-    from_week: int | None = None,
-) -> ValuesResult:
-    """Values for every projected QB/RB/WR/TE under `fmt`.
+@dataclass(frozen=True)
+class Snapshot:
+    """One day's weekly projections, loaded once so several computations can share them.
 
-    Uses the newest snapshot unless `snapshot_date` names another. The snapshot's earliest
-    week is treated as the current week (the projections ingest stores weeks from "now"
-    through the end of the season). Passing `from_week` values an older snapshot over the
-    same remaining weeks as a newer one: without that, every player would look like he lost
-    value between snapshots just because a week of games was used up.
+    The league analyzer needs the same rows for player values and for week-by-week lineups;
+    loading them once keeps that to a single query.
     """
+
+    snapshot_date: date
+    season: int
+    first_week: int  # the snapshot's earliest week: the "current" week when it was taken
+    projections: list[WeeklyProjection]
+
+
+def load_snapshot(session: Session, snapshot_date: date | None = None) -> Snapshot:
+    """The weekly projections of one snapshot (the newest unless `snapshot_date` is given)."""
     if snapshot_date is None:
         snapshot_date = latest_snapshot_date(session)
     rows = session.scalars(
@@ -75,21 +76,46 @@ def compute_values(
         raise ValuesUnavailableError(f"no projections in the {snapshot_date} snapshot")
     season = max(row.season for row in rows)
     rows = [row for row in rows if row.season == season]
-    if from_week is None:
-        from_week = min(row.week for row in rows)
+    return Snapshot(
+        snapshot_date=snapshot_date,
+        season=season,
+        first_week=min(row.week for row in rows),
+        projections=[
+            WeeklyProjection(
+                player_id=row.player_id,
+                week=row.week,
+                pts_ppr=row.pts_ppr,
+                pts_half_ppr=row.pts_half_ppr,
+                pts_std=row.pts_std,
+            )
+            for row in rows
+        ],
+    )
 
-    projections = [
-        WeeklyProjection(
-            player_id=row.player_id,
-            week=row.week,
-            pts_ppr=row.pts_ppr,
-            pts_half_ppr=row.pts_half_ppr,
-            pts_std=row.pts_std,
-        )
-        for row in rows
-    ]
+
+def compute_values(
+    session: Session,
+    fmt: LeagueFormat,
+    *,
+    snapshot_date: date | None = None,
+    from_week: int | None = None,
+    snapshot: Snapshot | None = None,
+) -> ValuesResult:
+    """Values for every projected QB/RB/WR/TE under `fmt`.
+
+    Uses the newest snapshot unless `snapshot_date` names another, or `snapshot` supplies one
+    already loaded (it takes precedence). The snapshot's earliest week is treated as the
+    current week (the projections ingest stores weeks from "now" through the end of the
+    season). Passing `from_week` values an older snapshot over the same remaining weeks as a
+    newer one: without that, every player would look like he lost value between snapshots
+    just because a week of games was used up.
+    """
+    if snapshot is None:
+        snapshot = load_snapshot(session, snapshot_date)
+    if from_week is None:
+        from_week = snapshot.first_week
     totals = ros_points(
-        projections, ppr=fmt.ppr, from_week=from_week, through_week=LAST_FANTASY_WEEK
+        snapshot.projections, ppr=fmt.ppr, from_week=from_week, through_week=LAST_FANTASY_WEEK
     )
     players = {
         player.player_id: player
@@ -97,8 +123,8 @@ def compute_values(
     }
     positions = {player_id: player.position or "" for player_id, player in players.items()}
     return ValuesResult(
-        snapshot_date=snapshot_date,
-        season=season,
+        snapshot_date=snapshot.snapshot_date,
+        season=snapshot.season,
         from_week=from_week,
         through_week=LAST_FANTASY_WEEK,
         values=player_values(totals, positions, fmt),

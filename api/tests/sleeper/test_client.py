@@ -539,3 +539,23 @@ def test_failing_to_write_the_cache_still_returns_the_download(
     client = make_client(ScriptedSleeper(json_response(raw)), cache_dir=not_a_directory)
 
     assert len(client.get_players()) == len(raw)
+
+
+# --- Privacy ---------------------------------------------------------------------------------
+
+
+def test_a_username_never_appears_in_logs_or_errors(
+    make_client: ClientFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The username is in the request URL, so every retry warning and error message that
+    # echoes the endpoint would leak it into server logs.
+    username = "someones_real_name"
+    client = make_client(
+        ScriptedSleeper(httpx2.Response(500), httpx2.Response(500)), max_attempts=2
+    )
+
+    with caplog.at_level(logging.DEBUG), pytest.raises(SleeperUnavailableError) as failure:
+        client.get_user(username)
+
+    assert username not in caplog.text
+    assert username not in str(failure.value)

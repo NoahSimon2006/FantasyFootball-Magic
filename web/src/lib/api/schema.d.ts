@@ -65,6 +65,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sleeper/users/{username}/leagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List User Leagues
+         * @description A Sleeper user's NFL leagues for a season, with the format of each and whether we
+         *     can analyze it. Defaults to the current NFL season.
+         */
+        get: operations["list_user_leagues_api_v1_sleeper_users__username__leagues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trades/evaluate": {
         parameters: {
             query?: never;
@@ -188,6 +209,27 @@ export interface components {
             superflex: boolean;
             /** Teams */
             teams: number;
+        };
+        /** LeagueSummaryOut */
+        LeagueSummaryOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "redraft" | "keeper" | "dynasty" | "unknown";
+            league_format: components["schemas"]["LeagueFormatOut"];
+            /** League Id */
+            league_id: string;
+            /** Name */
+            name: string;
+            /** Season */
+            season: number;
+            /** Status */
+            status: string;
+            /** Supported */
+            supported: boolean;
+            /** Unsupported Reason */
+            unsupported_reason: string | null;
         };
         /**
          * LineupOut
@@ -355,6 +397,15 @@ export interface components {
             /** Snapshot Date */
             snapshot_date: string | null;
         };
+        /** UserLeaguesResponse */
+        UserLeaguesResponse: {
+            /** Leagues */
+            leagues: components["schemas"]["LeagueSummaryOut"][];
+            /** Season */
+            season: number;
+            /** User Id */
+            user_id: string;
+        };
         /** ValueMoveOut */
         ValueMoveOut: {
             /** Change */
@@ -464,6 +515,57 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_user_leagues_api_v1_sleeper_users__username__leagues_get: {
+        parameters: {
+            query?: {
+                season?: number | null;
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserLeaguesResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
