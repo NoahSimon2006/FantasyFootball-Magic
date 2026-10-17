@@ -76,7 +76,7 @@ export function makeTeam(overrides: Partial<Team> = {}): Team {
     value_weighted_age: 26.1,
     grades: GRADE_POSITIONS.map((position) => makeGrade({ position })),
     needs: ["TE"],
-    surplus: ["WR"],
+    surplus: [],
     players: [makeRosterPlayer()],
     ...overrides,
   };
@@ -148,7 +148,7 @@ const ROSTER_SHAPE = ["QB", "RB", "RB", "WR", "WR", "TE"] as const;
  *   teamCount, `league_median` the median score, `z` the population z-score.
  * - Group orders differ (a different stride through the teams per group), so a team can
  *   be 1st overall and mid-pack at RB, which is what makes the heatmap worth looking at.
- * - `needs` is the team's worst-ranked starting group, `surplus` its best.
+ * - `needs` is the team's worst-ranked starting group, `surplus` is its first bench player (an id).
  *
  * Pass `overrides` to replace top-level fields (e.g. `notices`).
  */
@@ -199,7 +199,11 @@ export function makeAnalysis(
       value_weighted_age: round1(24 + (i % 5) * 0.8),
       grades,
       needs: byRank.slice(-1).map((grade) => grade.position),
-      surplus: byRank.slice(0, 1).map((grade) => grade.position),
+      // Player ids, like the API sends: the first bench player.
+      surplus: players
+        .filter((p) => p.role === "bench")
+        .slice(0, 1)
+        .map((p) => p.player.player_id),
       players,
     });
   });
