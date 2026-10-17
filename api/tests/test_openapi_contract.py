@@ -35,3 +35,17 @@ def test_exporter_writes_exactly_what_the_contract_test_expects(tmp_path: Path) 
     main([str(output)])
 
     assert output.read_bytes() == render_openapi_json().encode("utf-8")
+
+
+def test_error_statuses_are_documented_in_the_single_error_shape() -> None:
+    # The web types are generated from this schema, so a route that can return a 422 or 503
+    # must say so in our {"error": {...}} shape, not FastAPI's default validation schema.
+    from app.main import app
+
+    schema = app.openapi()
+    evaluate = schema["paths"]["/api/v1/trades/evaluate"]["post"]["responses"]
+
+    for status in ("404", "422", "503"):
+        ref = evaluate[status]["content"]["application/json"]["schema"]["$ref"]
+        assert ref.endswith("/ErrorResponse"), status
+    assert "HTTPValidationError" not in schema["components"]["schemas"]

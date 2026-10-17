@@ -38,7 +38,8 @@ class DriverOut(BaseModel):
     """One reason behind a verdict, with its number. The UI renders these as evidence chips
     and the AI advisor receives the same list, so both always tell the same story."""
 
-    kind: Literal["value_gap", "depth_adjustment"]
+    # lineup_change / roster_drop only appear on in-league trades (/sleeper/leagues/.../trades).
+    kind: Literal["value_gap", "depth_adjustment", "lineup_change", "roster_drop"]
     side: Literal["a", "b"] | None  # which team it favors or applies to; None when even
     amount: float  # value points
     label: str  # plain-English sentence for display

@@ -5,10 +5,34 @@ text). FastAPI's own errors (validation failures, unknown routes) are reshaped t
 there is never a second shape to handle.
 """
 
+from typing import Any
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+
+
+class ErrorResponse(BaseModel):
+    """The body of every non-2xx response. Declared on routes (see `error_responses`) so the
+    OpenAPI schema, and the TypeScript types generated from it, describe errors exactly."""
+
+    error: ErrorDetail
+
+
+def error_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
+    """OpenAPI `responses=` entries that document these statuses as `ErrorResponse`.
+
+    Declaring 422 also replaces FastAPI's built-in validation-error schema, which would
+    otherwise contradict the single error shape that `_validation_error` really returns.
+    """
+    return {status: {"model": ErrorResponse} for status in statuses}
 
 
 class ApiError(Exception):

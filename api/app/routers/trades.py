@@ -1,14 +1,14 @@
 from fastapi import APIRouter
 
 from app.deps import DbSession
-from app.errors import ApiError
+from app.errors import ApiError, error_responses
 from app.routers.values import format_out, player_value_out, values_or_503
 from app.schemas.trades import TradeEvaluateRequest, TradeEvaluationResponse, TradeSideOut
 from app.services.explain import build_drivers
 from app.services.values import league_format, players_for_trade
 from app.valuation.trade import SideValue, UnknownPlayerError, evaluate_trade
 
-router = APIRouter(tags=["trades"])
+router = APIRouter(tags=["trades"], responses=error_responses(404, 422, 503))
 
 
 @router.post("/trades/evaluate", response_model=TradeEvaluationResponse)

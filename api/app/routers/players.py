@@ -3,10 +3,11 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query
 
 from app.deps import DbSession
+from app.errors import error_responses
 from app.schemas.players import PlayerRef, PlayerSearchResponse
 from app.services.players import search_players
 
-router = APIRouter(tags=["players"])
+router = APIRouter(tags=["players"], responses=error_responses(422))
 
 
 @router.get("/players", response_model=PlayerSearchResponse)

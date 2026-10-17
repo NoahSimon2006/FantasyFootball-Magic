@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query
 
 from app.db.models import Player
 from app.deps import DbSession
-from app.errors import ApiError
+from app.errors import ApiError, error_responses
 from app.schemas.values import LeagueFormatOut, PlayerValueOut, ValuesResponse
 from app.services.values import (
     ValuesResult,
@@ -15,7 +15,7 @@ from app.services.values import (
 from app.valuation.formats import LeagueFormat
 from app.valuation.projection_values import PlayerValue
 
-router = APIRouter(tags=["values"])
+router = APIRouter(tags=["values"], responses=error_responses(422, 503))
 
 
 def values_or_503(db: DbSession, fmt: LeagueFormat) -> ValuesResult:

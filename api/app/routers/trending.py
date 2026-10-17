@@ -6,13 +6,14 @@ from sqlalchemy import select
 
 from app.db.models import Player
 from app.deps import DbSession
+from app.errors import error_responses
 from app.routers.values import format_out
 from app.schemas.players import PlayerRef
 from app.schemas.trending import TradedPlayerOut, TrendingResponse, ValueMoveOut
 from app.services.trending import MIN_POINTS_MOVE, ValueMove, trade_volume, value_moves
 from app.services.values import ValuesUnavailableError, latest_snapshot_date, league_format
 
-router = APIRouter(tags=["trending"])
+router = APIRouter(tags=["trending"], responses=error_responses(422))
 
 
 def player_ref(player: Player | None, player_id: str) -> PlayerRef:
