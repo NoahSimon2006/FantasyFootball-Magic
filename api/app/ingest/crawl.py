@@ -24,7 +24,7 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, null, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -323,7 +323,10 @@ def _upsert_leagues(session: Session, leagues: Sequence[SleeperLeague]) -> int:
     inserted = set(
         session.scalars(
             insert(League)
-            .values(list(rows.values()))
+            # An explicit Python None would be stored as JSON null, not SQL NULL, so a league
+            # whose payload lacks roster_positions gets a real NULL (the roster-snapshot job
+            # looks for NULL to know which leagues to fill in).
+            .values([{"roster_positions": null(), **row} for row in rows.values()])
             .on_conflict_do_nothing(index_elements=[League.league_id])
             .returning(League.league_id)
         )
@@ -336,8 +339,12 @@ def _upsert_leagues(session: Session, leagues: Sequence[SleeperLeague]) -> int:
 
 
 def _league_columns(league: SleeperLeague) -> dict[str, object]:
-    """The `leagues` columns that Sleeper's data decides (the progress columns are ours)."""
-    return {
+    """The `leagues` columns that Sleeper's data decides (the progress columns are ours).
+
+    `roster_positions` is left out when the payload lacks it, so meeting a known league in a
+    payload without it can't erase positions an earlier run (or the sample job) stored.
+    """
+    columns: dict[str, object] = {
         "league_id": league.league_id,
         "season": league.season,
         "status": league.status,
@@ -348,3 +355,6 @@ def _league_columns(league: SleeperLeague) -> dict[str, object]:
         "trade_deadline": league.settings.trade_deadline,
         "previous_league_id": league.previous_league_id,
     }
+    if league.roster_positions is not None:
+        columns["roster_positions"] = league.roster_positions
+    return columns

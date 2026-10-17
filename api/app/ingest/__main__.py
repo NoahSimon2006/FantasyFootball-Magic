@@ -5,6 +5,8 @@
     uv run python -m app.ingest seed
     uv run python -m app.ingest crawl [--max-requests N] [--seasons S [S ...]]
     uv run python -m app.ingest trades [--season S] [--max-requests N]
+    uv run python -m app.ingest sample [--leagues N] [--seed S] [--season S] [--max-requests N]
+    uv run python -m app.ingest rosters [--max-requests N] [--refresh]
     uv run python -m app.ingest stats
 
 Each run opens one Sleeper client and one `session_scope()`: the command's writes are
@@ -34,6 +36,10 @@ logger = logging.getLogger("app.ingest")
 LAST_REGULAR_SEASON_WEEK = 18
 DEFAULT_CRAWL_MAX_REQUESTS = 1500
 DEFAULT_TRADES_MAX_REQUESTS = 3000
+DEFAULT_SAMPLE_MAX_REQUESTS = 1000
+DEFAULT_ROSTERS_MAX_REQUESTS = 1000
+DEFAULT_SAMPLE_LEAGUES = 400
+DEFAULT_SAMPLE_SEED = 2026
 
 # A command gets the parsed arguments, the session, and the client, and returns a short
 # summary of what it did.
@@ -130,6 +136,46 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     trades.set_defaults(run=_trades)
+
+    sample = commands.add_parser(
+        "sample", help="draw the grade-validation sample of leagues (seeded, resumable)"
+    )
+    sample.add_argument(
+        "--leagues",
+        type=int,
+        default=DEFAULT_SAMPLE_LEAGUES,
+        help="sample size; leagues already sampled count toward it (default: %(default)s)",
+    )
+    sample.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SAMPLE_SEED,
+        help="fixes the order candidates are walked in (default: %(default)s)",
+    )
+    sample.add_argument("--season", type=int, help="default: the current NFL season")
+    sample.add_argument(
+        "--max-requests",
+        type=int,
+        default=DEFAULT_SAMPLE_MAX_REQUESTS,
+        help="Sleeper request budget for this run (default: %(default)s)",
+    )
+    sample.set_defaults(run=_sample)
+
+    rosters = commands.add_parser(
+        "rosters", help="snapshot today's (UTC) rosters of the sampled leagues"
+    )
+    rosters.add_argument(
+        "--max-requests",
+        type=int,
+        default=DEFAULT_ROSTERS_MAX_REQUESTS,
+        help="Sleeper request budget for this run (default: %(default)s)",
+    )
+    rosters.add_argument(
+        "--refresh",
+        action="store_true",
+        help="also re-fetch leagues already snapshotted today, overwriting that day's rows",
+    )
+    rosters.set_defaults(run=_rosters)
 
     stats = commands.add_parser("stats", help="print row counts and the league-type check")
     stats.set_defaults(run=_stats)
@@ -250,6 +296,36 @@ def _trades(args: argparse.Namespace, session: Session, client: SleeperClient) -
         league_type=args.league_type,
     )
     return f"season {season} league type {args.league_type} through week {through_week}: {stats}"
+
+
+def _sample(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:
+    from app.ingest.rosters import sample_leagues
+
+    season: int = client.get_nfl_state().season if args.season is None else args.season
+    stats = sample_leagues(
+        session,
+        client,
+        season=season,
+        target=args.leagues,
+        seed=args.seed,
+        max_requests=args.max_requests,
+    )
+    return f"season {season} seed {args.seed}: {stats}"
+
+
+def _rosters(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:
+    from app.ingest.rosters import snapshot_rosters
+
+    # A UTC calendar day, like the projection snapshots, so T0 and T1 are labelled the same
+    # way whatever the time zone of the machine that ran the job.
+    stats = snapshot_rosters(
+        session,
+        client,
+        snapshot_date=utc_now().date(),
+        max_requests=args.max_requests,
+        refresh=args.refresh,
+    )
+    return str(stats)
 
 
 def _stats(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:

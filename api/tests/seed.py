@@ -9,7 +9,15 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy.orm import Session
 
-from app.db.models import League, Player, ProjectionSnapshot, Trade, TradeAsset
+from app.db.models import (
+    League,
+    LeagueRosterSnapshot,
+    Player,
+    ProjectionSnapshot,
+    Trade,
+    TradeAsset,
+    ValidationLeague,
+)
 
 SEASON = 2026
 
@@ -31,7 +39,13 @@ def add_players(session: Session, positions: Mapping[str, str]) -> None:
     session.flush()
 
 
-def add_league(session: Session, league_id: str, *, league_type: int = 0) -> None:
+def add_league(
+    session: Session,
+    league_id: str,
+    *,
+    league_type: int = 0,
+    roster_positions: list[str] | None = None,
+) -> None:
     session.add(
         League(
             league_id=league_id,
@@ -41,6 +55,7 @@ def add_league(session: Session, league_id: str, *, league_type: int = 0) -> Non
             total_rosters=12,
             ppr=1.0,
             is_superflex=False,
+            roster_positions=roster_positions,
         )
     )
     session.flush()
@@ -112,4 +127,41 @@ def add_snapshot(
                     pts_std=points,
                 )
             )
+    session.flush()
+
+
+def add_validation_league(session: Session, league_id: str) -> None:
+    """Put an existing league (see `add_league`) into the grade-validation sample."""
+    session.add(ValidationLeague(league_id=league_id, reason="test sample"))
+    session.flush()
+
+
+def add_roster_snapshot(
+    session: Session,
+    day: date,
+    league_id: str,
+    roster_id: int,
+    *,
+    players: tuple[str, ...] = (),
+    starters: tuple[str, ...] = (),
+    record: tuple[int, int, int] = (0, 0, 0),
+    points_for: float = 0.0,
+    max_points_for: float | None = None,
+) -> None:
+    """One roster of `league_id` as it stood on `day`. `record` is (wins, losses, ties)."""
+    wins, losses, ties = record
+    session.add(
+        LeagueRosterSnapshot(
+            snapshot_date=day,
+            league_id=league_id,
+            roster_id=roster_id,
+            players=list(players),
+            starters=list(starters),
+            wins=wins,
+            losses=losses,
+            ties=ties,
+            points_for=points_for,
+            max_points_for=max_points_for,
+        )
+    )
     session.flush()
