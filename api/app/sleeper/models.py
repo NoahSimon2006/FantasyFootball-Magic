@@ -32,12 +32,17 @@ class LeagueSettings(BaseModel):
     # the crawler validates this across many leagues before we rely on it).
     type: int | None = None
     trade_deadline: int | None = None
+    best_ball: int | None = None  # 1 = best ball (no weekly lineup decisions)
+    playoff_week_start: int | None = None  # first playoff week; the regular season ends before it
 
 
 class SleeperLeague(BaseModel):
     """One element of `GET /user/<user_id>/leagues/nfl/<season>`, or `GET /league/<id>`."""
 
     league_id: str
+    # Shown in the league picker only. Never stored: see the data-minimization note in
+    # app/db/models.py.
+    name: str | None = None
     season: int
     status: str  # "pre_draft" | "drafting" | "in_season" | "complete"
     total_rosters: int
@@ -61,10 +66,47 @@ class SleeperLeague(BaseModel):
         return "SUPER_FLEX" in positions or positions.count("QB") >= 2
 
 
+class LeagueMemberMetadata(BaseModel):
+    team_name: str | None = None
+
+
 class SleeperLeagueUser(BaseModel):
-    """One element of `GET /league/<id>/users`. Only the id: it feeds the crawl frontier."""
+    """One element of `GET /league/<id>/users`.
+
+    The crawler keeps only `user_id` (it feeds the crawl frontier). `display_name` and the
+    team name exist for the league analyzer's response and live only in memory: they are
+    never written to the database.
+    """
 
     user_id: str
+    display_name: str | None = None
+    metadata: LeagueMemberMetadata | None = None
+
+
+class RosterSettings(BaseModel):
+    """`roster.settings`: season-to-date totals. Sleeper splits decimals into separate ints."""
+
+    wins: int = 0
+    losses: int = 0
+    ties: int = 0
+    fpts: int = 0
+    fpts_decimal: int = 0
+    fpts_against: int = 0
+    fpts_against_decimal: int = 0
+    # "Max points for": the points of each week's best possible lineup, summed. Missing in
+    # some leagues, so optional.
+    ppts: int | None = None
+    ppts_decimal: int | None = None
+
+    @property
+    def points_for(self) -> float:
+        return self.fpts + self.fpts_decimal / 100
+
+    @property
+    def max_points_for(self) -> float | None:
+        if self.ppts is None:
+            return None
+        return self.ppts + (self.ppts_decimal or 0) / 100
 
 
 class SleeperRoster(BaseModel):
@@ -73,6 +115,10 @@ class SleeperRoster(BaseModel):
     roster_id: int
     owner_id: str | None = None
     players: list[str] | None = None
+    starters: list[str] | None = None
+    reserve: list[str] | None = None  # injured reserve
+    co_owners: list[str] | None = None
+    settings: RosterSettings = RosterSettings()
 
 
 class DraftPickMove(BaseModel):

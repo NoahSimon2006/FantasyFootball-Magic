@@ -75,6 +75,10 @@ class League(Base):
     is_superflex: Mapped[bool]
     trade_deadline: Mapped[int | None]
     previous_league_id: Mapped[str | None]
+    # Sleeper's `roster_positions` (e.g. ["QB","RB","RB","WR","WR","TE","FLEX","BN",...]).
+    # Needed to rebuild a league's lineup slots for the grade-validation snapshots. NULL until
+    # the crawler or the roster-snapshot job sees the league's full settings.
+    roster_positions: Mapped[list[str] | None] = mapped_column(JSONB)
     discovered_at: Mapped[datetime] = mapped_column(server_default=func.now())
     # Crawl progress: NULL = not done yet. Lets every job resume where it stopped.
     members_fetched_at: Mapped[datetime | None]
@@ -87,6 +91,48 @@ class League(Base):
     trades: Mapped[list["Trade"]] = relationship(
         back_populates="league", cascade="all, delete-orphan", passive_deletes=True
     )
+
+
+class ValidationLeague(Base):
+    """A league drawn (once, with a fixed seed) for the grade-validation study.
+
+    Storing the draw makes the sample fixed and reproducible: later snapshots follow the
+    same leagues instead of whichever the crawler happens to know that week.
+    """
+
+    __tablename__ = "validation_leagues"
+
+    league_id: Mapped[str] = mapped_column(
+        ForeignKey("leagues.league_id", ondelete="CASCADE"), primary_key=True
+    )
+    sampled_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    reason: Mapped[str]  # e.g. "seed=2026 type0 in_season >=8 teams no-IDP"
+
+
+class LeagueRosterSnapshot(Base):
+    """One roster of a validation league as it stood on `snapshot_date`. Append-only by date.
+
+    Ids and numbers only: no owner id, display name, or team name. Differencing two dates'
+    `max_points_for` gives each team's best-possible-lineup points over that window, which is
+    the target the team grades are scored against. Re-running on the same day overwrites
+    that day's rows, never an earlier day's.
+    """
+
+    __tablename__ = "league_roster_snapshots"
+
+    snapshot_date: Mapped[date] = mapped_column(primary_key=True)
+    league_id: Mapped[str] = mapped_column(
+        ForeignKey("leagues.league_id", ondelete="CASCADE"), primary_key=True
+    )
+    roster_id: Mapped[int] = mapped_column(primary_key=True)
+    players: Mapped[list[str]] = mapped_column(JSONB)
+    starters: Mapped[list[str]] = mapped_column(JSONB)
+    wins: Mapped[int]
+    losses: Mapped[int]
+    ties: Mapped[int]
+    points_for: Mapped[float]
+    max_points_for: Mapped[float | None]  # NULL when Sleeper omits ppts
+    fetched_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Trade(Base):

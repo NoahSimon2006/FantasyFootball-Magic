@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     sleeper_seed_usernames: str = ""
     # Ceiling on Sleeper API calls. Sleeper asks clients to stay under 1000/minute.
     sleeper_max_requests_per_minute: int = 600
+    # The web API's own, smaller budget for live league lookups. The ingest jobs run in a
+    # separate process at up to 600/min, so 300 + 600 stays under Sleeper's 1000/min.
+    sleeper_api_max_requests_per_minute: int = 300
     # Local cache directory (gitignored), e.g. for the daily ~15 MB /players/nfl download.
     cache_dir: Path = Path(".cache")
 
