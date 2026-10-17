@@ -222,10 +222,10 @@ export function PositionStrip({
         Position groups
       </h2>
       <p className="mt-1 max-w-prose text-sm text-pretty text-ink-muted">
-        Starting points per week over a replacement-level player. The large dark
-        dot is this team, the small dots are the other {otherCount} teams, and
-        the yellow tick is the league median. Each row has its own scale, from
-        the league&rsquo;s lowest score to its highest.
+        Starting points per week over a replacement-level player. The large dot
+        is this team, the small dots are the other {otherCount} teams, and the
+        yellow tick is the league median. Each row has its own scale, from the
+        league&rsquo;s lowest score to its highest.
       </p>
 
       {rows.length > 0 ? (

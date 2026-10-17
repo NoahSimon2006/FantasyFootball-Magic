@@ -154,7 +154,7 @@ export function PowerChart({
                     />
                   </svg>
                   <span
-                    className="absolute top-1/2 -translate-y-1/2 pl-1.5 font-mono text-sm text-ink"
+                    className="absolute top-1/2 -translate-y-1/2 pl-1.5 font-mono text-sm text-ink [text-shadow:0_0_3px_var(--color-paper),0_0_3px_var(--color-paper),0_0_3px_var(--color-paper)]"
                     style={{ left: `calc((100% - 3.5rem) * ${barX / 100})` }}
                   >
                     {formatPoints(team.lineup_points_per_week)}
