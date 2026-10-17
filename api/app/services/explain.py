@@ -6,11 +6,14 @@ silently inside a total. The UI and the AI advisor both consume this same list.
 
 from typing import Literal
 
+from app.schemas.players import PlayerRef
 from app.schemas.trades import DriverOut
 from app.valuation.trade import EVEN_THRESHOLD, SideValue, TradeEvaluation
 
 # Below this many points a depth adjustment is rounding noise, not worth a chip.
 MIN_DEPTH_DISCOUNT = 0.005
+# A lineup change smaller than this would display as "0.0 pts/week", so it reads "unchanged".
+MIN_LINEUP_CHANGE = 0.05
 
 
 def build_drivers(evaluation: TradeEvaluation) -> list[DriverOut]:
@@ -62,3 +65,32 @@ def build_drivers(evaluation: TradeEvaluation) -> list[DriverOut]:
                 )
             )
     return drivers
+
+
+# In-league trades are told from one team's seat: side "a" is the team asking ("you"), side
+# "b" its trade partner ("they"). The market drivers above keep their "Team A/B" wording, so
+# the calculator and the league pages say the same thing about the same values.
+
+
+def lineup_change_driver(side: Literal["a", "b"], change: float) -> DriverOut:
+    """'Your lineup gains 3.1 pts/week'. `amount` is the change in lineup points per week,
+    after any player the trade forces the team to cut."""
+    owner = "Your" if side == "a" else "Their"
+    if abs(change) < MIN_LINEUP_CHANGE:
+        label = f"{owner} lineup is unchanged"
+    else:
+        verb = "gains" if change > 0 else "loses"
+        label = f"{owner} lineup {verb} {abs(change):.1f} pts/week"
+    return DriverOut(kind="lineup_change", side=side, amount=round(change, 2), label=label)
+
+
+def roster_drop_driver(side: Literal["a", "b"], player: PlayerRef, value: float) -> DriverOut:
+    """'You'd drop X to make room': a cut the roster limit forces, never made silently.
+    `amount` is the market value of the player cut."""
+    who = "You'd" if side == "a" else "They'd"
+    return DriverOut(
+        kind="roster_drop",
+        side=side,
+        amount=round(value, 2),
+        label=f"{who} drop {player.name} to make room",
+    )

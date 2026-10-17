@@ -86,6 +86,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sleeper/leagues/{league_id}/teams/{roster_id}/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trade Targets
+         * @description Trades with the other teams that raise this team's best weekly lineup without lowering
+         *     the partner's, where the market value gap is at most 15% of the larger side. Best for
+         *     this team first.
+         */
+        get: operations["trade_targets_api_v1_sleeper_leagues__league_id__teams__roster_id__targets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sleeper/leagues/{league_id}/teams/{roster_id}/waivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Waiver Pickups
+         * @description Unrostered players who would most improve this team's best weekly lineup, each with
+         *     the player to drop when the roster is full.
+         */
+        get: operations["waiver_pickups_api_v1_sleeper_leagues__league_id__teams__roster_id__waivers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sleeper/leagues/{league_id}/trades/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate Trade In League
+         * @description A trade between two teams of a league: the calculator's market verdict plus how each
+         *     team's best weekly lineup changes, including any player it must drop to make room.
+         */
+        post: operations["evaluate_trade_in_league_api_v1_sleeper_leagues__league_id__trades_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sleeper/users/{username}/leagues": {
         parameters: {
             query?: never;
@@ -301,6 +365,47 @@ export interface components {
             unsupported_reason: string | null;
         };
         /**
+         * LeagueTradeRequest
+         * @description A trade between two rosters of one league: what each side receives. `roster_a` is the
+         *     team asking ("your" lineup in the drivers), `roster_b` its trade partner.
+         */
+        LeagueTradeRequest: {
+            /** Receives A */
+            receives_a: string[];
+            /** Receives B */
+            receives_b: string[];
+            /** Roster A */
+            roster_a: number;
+            /** Roster B */
+            roster_b: number;
+        };
+        /**
+         * LeagueTradeResponse
+         * @description The market verdict (same fields as the calculator) plus each team's lineup change.
+         */
+        LeagueTradeResponse: {
+            lineup_a: components["schemas"]["LineupImpactOut"];
+            lineup_b: components["schemas"]["LineupImpactOut"];
+            market: components["schemas"]["TradeEvaluationResponse"];
+        };
+        /** LineupImpactOut */
+        LineupImpactOut: {
+            /** After */
+            after: number;
+            /** Before */
+            before: number;
+            /** By Position */
+            by_position: {
+                [key: string]: number;
+            };
+            /** Change */
+            change: number;
+            /** Dropped */
+            dropped: components["schemas"]["PlayerRef"][];
+            /** Roster Id */
+            roster_id: number;
+        };
+        /**
          * LineupOut
          * @description Starting slots per team, by Sleeper slot code, e.g. {"QB": 1, "FLEX": 1}.
          */
@@ -504,6 +609,39 @@ export interface components {
             /** Raw Total */
             raw_total: number;
         };
+        /** TradeSuggestionOut */
+        TradeSuggestionOut: {
+            /** Drivers */
+            drivers: components["schemas"]["DriverOut"][];
+            /** Get */
+            get: components["schemas"]["PlayerRef"][];
+            /** Give */
+            give: components["schemas"]["PlayerRef"][];
+            /** My Lineup Change */
+            my_lineup_change: number;
+            /** Partner Lineup Change */
+            partner_lineup_change: number;
+            /** Partner Manager */
+            partner_manager: string;
+            /** Partner Roster Id */
+            partner_roster_id: number;
+            /** Value Gap */
+            value_gap: number;
+        };
+        /** TradeTargetsResponse */
+        TradeTargetsResponse: {
+            /** Roster Id */
+            roster_id: number;
+            /** Searched */
+            searched: number;
+            /**
+             * Snapshot Date
+             * Format: date
+             */
+            snapshot_date: string;
+            /** Suggestions */
+            suggestions: components["schemas"]["TradeSuggestionOut"][];
+        };
         /** TradedPlayerOut */
         TradedPlayerOut: {
             /** Change */
@@ -573,6 +711,25 @@ export interface components {
             through_week: number;
             /** Total */
             total: number;
+        };
+        /** WaiverPickupOut */
+        WaiverPickupOut: {
+            drop: components["schemas"]["PlayerRef"] | null;
+            /** Lineup Gain */
+            lineup_gain: number;
+            player: components["schemas"]["PlayerValueOut"];
+        };
+        /** WaiverResponse */
+        WaiverResponse: {
+            /** Pickups */
+            pickups: components["schemas"]["WaiverPickupOut"][];
+            /** Roster Id */
+            roster_id: number;
+            /**
+             * Snapshot Date
+             * Format: date
+             */
+            snapshot_date: string;
         };
     };
     responses: never;
@@ -675,6 +832,190 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeagueAnalysisResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    trade_targets_api_v1_sleeper_leagues__league_id__teams__roster_id__targets_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                league_id: string;
+                roster_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TradeTargetsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    waiver_pickups_api_v1_sleeper_leagues__league_id__teams__roster_id__waivers_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                league_id: string;
+                roster_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaiverResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    evaluate_trade_in_league_api_v1_sleeper_leagues__league_id__trades_evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                league_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeagueTradeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueTradeResponse"];
                 };
             };
             /** @description Not Found */

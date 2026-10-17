@@ -7,12 +7,12 @@ cache. Nothing here is ever written to the database.
 """
 
 from datetime import date
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.players import PlayerRef
-from app.schemas.trades import DriverOut, TradeEvaluationResponse
+from app.schemas.trades import MAX_PLAYERS_PER_SIDE, DriverOut, TradeEvaluationResponse
 from app.schemas.values import LeagueFormatOut, PlayerValueOut
 
 LeagueKind = Literal["redraft", "keeper", "dynasty", "unknown"]
@@ -137,12 +137,27 @@ class WaiverResponse(BaseModel):
 
 
 class LeagueTradeRequest(BaseModel):
-    """A trade between two rosters of one league: what each side receives."""
+    """A trade between two rosters of one league: what each side receives. `roster_a` is the
+    team asking ("your" lineup in the drivers), `roster_b` its trade partner."""
 
-    roster_a: int
-    roster_b: int
-    receives_a: list[str]  # must all be on roster_b
-    receives_b: list[str]  # must all be on roster_a
+    roster_a: int = Field(ge=1)
+    roster_b: int = Field(ge=1)
+    receives_a: list[str] = Field(max_length=MAX_PLAYERS_PER_SIDE)  # must all be on roster_b
+    receives_b: list[str] = Field(max_length=MAX_PLAYERS_PER_SIDE)  # must all be on roster_a
+
+    @model_validator(mode="after")
+    def _a_real_trade(self) -> Self:
+        if self.roster_a == self.roster_b:
+            raise ValueError("a team can't trade with itself")
+        if not self.receives_a and not self.receives_b:
+            raise ValueError("the trade has no players")
+        for side in (self.receives_a, self.receives_b):
+            if len(set(side)) != len(side):
+                raise ValueError("a player is listed twice on the same side")
+        both = sorted(set(self.receives_a) & set(self.receives_b))
+        if both:
+            raise ValueError(f"player(s) on both sides of the trade: {', '.join(both)}")
+        return self
 
 
 class LineupImpactOut(BaseModel):
@@ -150,8 +165,10 @@ class LineupImpactOut(BaseModel):
     before: float  # lineup points per week
     after: float
     change: float
-    by_position: dict[str, float]  # change per position group
-    dropped: PlayerRef | None  # forced drop when the roster would overflow; never silent
+    by_position: dict[str, float]  # change per position group (QB, RB, WR, TE)
+    # Players the team must cut to get back under the roster limit, in the order they are
+    # cut; empty when nobody is. A list, since taking in three players for one forces two.
+    dropped: list[PlayerRef]
 
 
 class LeagueTradeResponse(BaseModel):

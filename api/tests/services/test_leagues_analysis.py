@@ -340,7 +340,25 @@ def test_unvalued_players_are_counted_in_a_notice(seeded: Session) -> None:
 
     notices = {n.code: n.message for n in analyze(seeded, unvalued_fake()).notices}
 
-    assert notices["UNVALUED_PLAYERS"].startswith("2 rostered players aren't valued")
+    assert notices["UNVALUED_PLAYERS"] == (
+        "2 rostered players aren't valued (kickers, defenses, IDP, or no projection) and "
+        "don't count toward lineups or grades."
+    )
+
+
+def test_a_single_unvalued_player_gets_a_singular_notice(seeded: Session) -> None:
+    rosters = [
+        roster_json(1, ["q1", "r1", "w1", "t1", "9999999"]),
+        roster_json(2, ["q2", "r3", "w2", "t2"]),
+    ]
+    fake = league_sleeper(league_json(total_rosters=2), rosters, users_json(1, 2))
+
+    notices = {n.code: n.message for n in analyze(seeded, fake).notices}
+
+    assert notices["UNVALUED_PLAYERS"] == (
+        "1 rostered player isn't valued (kickers, defenses, IDP, or no projection) and "
+        "doesn't count toward lineups or grades."
+    )
 
 
 def test_a_league_of_valued_players_has_no_unvalued_notice(seeded: Session) -> None:

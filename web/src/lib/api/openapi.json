@@ -316,6 +316,110 @@
         "title": "LeagueSummaryOut",
         "type": "object"
       },
+      "LeagueTradeRequest": {
+        "description": "A trade between two rosters of one league: what each side receives. `roster_a` is the\nteam asking (\"your\" lineup in the drivers), `roster_b` its trade partner.",
+        "properties": {
+          "receives_a": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Receives A",
+            "type": "array"
+          },
+          "receives_b": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Receives B",
+            "type": "array"
+          },
+          "roster_a": {
+            "minimum": 1.0,
+            "title": "Roster A",
+            "type": "integer"
+          },
+          "roster_b": {
+            "minimum": 1.0,
+            "title": "Roster B",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roster_a",
+          "roster_b",
+          "receives_a",
+          "receives_b"
+        ],
+        "title": "LeagueTradeRequest",
+        "type": "object"
+      },
+      "LeagueTradeResponse": {
+        "description": "The market verdict (same fields as the calculator) plus each team's lineup change.",
+        "properties": {
+          "lineup_a": {
+            "$ref": "#/components/schemas/LineupImpactOut"
+          },
+          "lineup_b": {
+            "$ref": "#/components/schemas/LineupImpactOut"
+          },
+          "market": {
+            "$ref": "#/components/schemas/TradeEvaluationResponse"
+          }
+        },
+        "required": [
+          "market",
+          "lineup_a",
+          "lineup_b"
+        ],
+        "title": "LeagueTradeResponse",
+        "type": "object"
+      },
+      "LineupImpactOut": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "number"
+          },
+          "before": {
+            "title": "Before",
+            "type": "number"
+          },
+          "by_position": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "By Position",
+            "type": "object"
+          },
+          "change": {
+            "title": "Change",
+            "type": "number"
+          },
+          "dropped": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerRef"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "roster_id": {
+            "title": "Roster Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roster_id",
+          "before",
+          "after",
+          "change",
+          "by_position",
+          "dropped"
+        ],
+        "title": "LineupImpactOut",
+        "type": "object"
+      },
       "LineupOut": {
         "description": "Starting slots per team, by Sleeper slot code, e.g. {\"QB\": 1, \"FLEX\": 1}.",
         "properties": {
@@ -864,6 +968,95 @@
         "title": "TradeSideOut",
         "type": "object"
       },
+      "TradeSuggestionOut": {
+        "properties": {
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/DriverOut"
+            },
+            "title": "Drivers",
+            "type": "array"
+          },
+          "get": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerRef"
+            },
+            "title": "Get",
+            "type": "array"
+          },
+          "give": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerRef"
+            },
+            "title": "Give",
+            "type": "array"
+          },
+          "my_lineup_change": {
+            "title": "My Lineup Change",
+            "type": "number"
+          },
+          "partner_lineup_change": {
+            "title": "Partner Lineup Change",
+            "type": "number"
+          },
+          "partner_manager": {
+            "title": "Partner Manager",
+            "type": "string"
+          },
+          "partner_roster_id": {
+            "title": "Partner Roster Id",
+            "type": "integer"
+          },
+          "value_gap": {
+            "title": "Value Gap",
+            "type": "number"
+          }
+        },
+        "required": [
+          "partner_roster_id",
+          "partner_manager",
+          "give",
+          "get",
+          "my_lineup_change",
+          "partner_lineup_change",
+          "value_gap",
+          "drivers"
+        ],
+        "title": "TradeSuggestionOut",
+        "type": "object"
+      },
+      "TradeTargetsResponse": {
+        "properties": {
+          "roster_id": {
+            "title": "Roster Id",
+            "type": "integer"
+          },
+          "searched": {
+            "title": "Searched",
+            "type": "integer"
+          },
+          "snapshot_date": {
+            "format": "date",
+            "title": "Snapshot Date",
+            "type": "string"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/TradeSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "roster_id",
+          "snapshot_date",
+          "searched",
+          "suggestions"
+        ],
+        "title": "TradeTargetsResponse",
+        "type": "object"
+      },
       "TradedPlayerOut": {
         "properties": {
           "change": {
@@ -1071,6 +1264,61 @@
         ],
         "title": "ValuesResponse",
         "type": "object"
+      },
+      "WaiverPickupOut": {
+        "properties": {
+          "drop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayerRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lineup_gain": {
+            "title": "Lineup Gain",
+            "type": "number"
+          },
+          "player": {
+            "$ref": "#/components/schemas/PlayerValueOut"
+          }
+        },
+        "required": [
+          "player",
+          "lineup_gain",
+          "drop"
+        ],
+        "title": "WaiverPickupOut",
+        "type": "object"
+      },
+      "WaiverResponse": {
+        "properties": {
+          "pickups": {
+            "items": {
+              "$ref": "#/components/schemas/WaiverPickupOut"
+            },
+            "title": "Pickups",
+            "type": "array"
+          },
+          "roster_id": {
+            "title": "Roster Id",
+            "type": "integer"
+          },
+          "snapshot_date": {
+            "format": "date",
+            "title": "Snapshot Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "roster_id",
+          "snapshot_date",
+          "pickups"
+        ],
+        "title": "WaiverResponse",
+        "type": "object"
       }
     }
   },
@@ -1275,6 +1523,282 @@
           }
         },
         "summary": "League Analysis",
+        "tags": [
+          "leagues"
+        ]
+      }
+    },
+    "/api/v1/sleeper/leagues/{league_id}/teams/{roster_id}/targets": {
+      "get": {
+        "description": "Trades with the other teams that raise this team's best weekly lineup without lowering\nthe partner's, where the market value gap is at most 15% of the larger side. Best for\nthis team first.",
+        "operationId": "trade_targets_api_v1_sleeper_leagues__league_id__teams__roster_id__targets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{1,20}$",
+              "title": "League Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "roster_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Roster Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeTargetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Trade Targets",
+        "tags": [
+          "leagues"
+        ]
+      }
+    },
+    "/api/v1/sleeper/leagues/{league_id}/teams/{roster_id}/waivers": {
+      "get": {
+        "description": "Unrostered players who would most improve this team's best weekly lineup, each with\nthe player to drop when the roster is full.",
+        "operationId": "waiver_pickups_api_v1_sleeper_leagues__league_id__teams__roster_id__waivers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{1,20}$",
+              "title": "League Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "roster_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Roster Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaiverResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Waiver Pickups",
+        "tags": [
+          "leagues"
+        ]
+      }
+    },
+    "/api/v1/sleeper/leagues/{league_id}/trades/evaluate": {
+      "post": {
+        "description": "A trade between two teams of a league: the calculator's market verdict plus how each\nteam's best weekly lineup changes, including any player it must drop to make room.",
+        "operationId": "evaluate_trade_in_league_api_v1_sleeper_leagues__league_id__trades_evaluate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{1,20}$",
+              "title": "League Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeagueTradeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeagueTradeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Evaluate Trade In League",
         "tags": [
           "leagues"
         ]

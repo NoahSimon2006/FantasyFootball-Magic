@@ -1,6 +1,7 @@
 import pytest
 
-from app.services.explain import build_drivers
+from app.schemas.players import PlayerRef
+from app.services.explain import build_drivers, lineup_change_driver, roster_drop_driver
 from app.valuation.trade import evaluate_trade
 
 VALUES = {"star": 50.0, "mid1": 30.0, "mid2": 30.0, "near_mid": 29.0}
@@ -47,3 +48,38 @@ def test_both_sides_can_carry_a_depth_driver(receives: list[str]) -> None:
 
     sides = sorted(d.side or "" for d in drivers if d.kind == "depth_adjustment")
     assert sides == ["a", "b"]
+
+
+@pytest.mark.parametrize(
+    ("side", "change", "label"),
+    [
+        ("a", 3.14159, "Your lineup gains 3.1 pts/week"),
+        ("b", -2.0, "Their lineup loses 2.0 pts/week"),
+        ("a", 0.04, "Your lineup is unchanged"),
+    ],
+)
+def test_a_lineup_change_reads_from_the_asking_teams_seat(
+    side: str, change: float, label: str
+) -> None:
+    driver = lineup_change_driver("a" if side == "a" else "b", change)
+
+    assert (driver.kind, driver.side, driver.amount, driver.label) == (
+        "lineup_change",
+        side,
+        round(change, 2),
+        label,
+    )
+
+
+@pytest.mark.parametrize(("side", "who"), [("a", "You'd"), ("b", "They'd")])
+def test_a_forced_drop_names_the_player_cut_and_his_value(side: str, who: str) -> None:
+    cut = PlayerRef(player_id="4046", name="Backup Back", position="RB", team=None)
+
+    driver = roster_drop_driver("a" if side == "a" else "b", cut, 12.346)
+
+    assert (driver.kind, driver.side, driver.amount, driver.label) == (
+        "roster_drop",
+        side,
+        12.35,
+        f"{who} drop Backup Back to make room",
+    )
