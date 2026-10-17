@@ -65,6 +65,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sleeper/leagues/{league_id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * League Analysis
+         * @description Every team in a Sleeper league ranked by its projected best weekly lineup, with a
+         *     rank per position group. Redraft and keeper leagues of the current season only.
+         */
+        get: operations["league_analysis_api_v1_sleeper_leagues__league_id__analysis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sleeper/users/{username}/leagues": {
         parameters: {
             query?: never;
@@ -196,10 +217,58 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
         };
+        /**
+         * GradeOut
+         * @description A team's standing in one position group, relative to the rest of ITS league.
+         *
+         *     Shown as "3rd of 12" (`rank`, `of`) or "T-3rd" when `tied`. `z` only drives heatmap
+         *     shading; the headline is always the rank.
+         */
+        GradeOut: {
+            /** League Median */
+            league_median: number;
+            /** Of */
+            of: number;
+            /**
+             * Position
+             * @enum {string}
+             */
+            position: "QB" | "RB" | "WR" | "TE" | "BENCH";
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            /** Tied */
+            tied: boolean;
+            /** Z */
+            z: number;
+        };
         /** HealthResponse */
         HealthResponse: {
             /** Status */
             status: string;
+        };
+        /** LeagueAnalysisResponse */
+        LeagueAnalysisResponse: {
+            /** From Week */
+            from_week: number;
+            league: components["schemas"]["LeagueSummaryOut"];
+            /**
+             * Method
+             * @constant
+             */
+            method: "projection_vor_v0";
+            /** Notices */
+            notices: components["schemas"]["NoticeOut"][];
+            /**
+             * Snapshot Date
+             * Format: date
+             */
+            snapshot_date: string;
+            /** Teams */
+            teams: components["schemas"]["TeamOut"][];
+            /** Through Week */
+            through_week: number;
         };
         /** LeagueFormatOut */
         LeagueFormatOut: {
@@ -272,6 +341,16 @@ export interface components {
             /** Valued Positions */
             valued_positions: string[];
         };
+        /** NoticeOut */
+        NoticeOut: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "KEEPER_LEAGUE" | "BEST_BALL" | "CUSTOM_SCORING" | "TE_PREMIUM" | "K_DEF_NOT_VALUED" | "IDP_NOT_VALUED" | "UNVALUED_PLAYERS" | "SEASON_COMPLETE";
+            /** Message */
+            message: string;
+        };
         /**
          * PlayerRef
          * @description The few fields every list of players needs to display one.
@@ -309,6 +388,60 @@ export interface components {
             team: string | null;
             /** Value */
             value: number;
+        };
+        /** RosterPlayerOut */
+        RosterPlayerOut: {
+            /** Age */
+            age: number | null;
+            /** Lineup Cost */
+            lineup_cost: number;
+            player: components["schemas"]["PlayerValueOut"];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "starter" | "bench" | "reserve";
+            /** Start Share */
+            start_share: number;
+            /** Valued */
+            valued: boolean;
+        };
+        /** TeamOut */
+        TeamOut: {
+            /** Grades */
+            grades: components["schemas"]["GradeOut"][];
+            /** Lineup Points Per Week */
+            lineup_points_per_week: number;
+            /** Losses */
+            losses: number;
+            /** Manager */
+            manager: string;
+            /** Max Points For */
+            max_points_for: number | null;
+            /** Needs */
+            needs: string[];
+            /** Owner Id */
+            owner_id: string | null;
+            /** Players */
+            players: components["schemas"]["RosterPlayerOut"][];
+            /** Points For */
+            points_for: number;
+            /** Power Rank */
+            power_rank: number;
+            /** Roster Id */
+            roster_id: number;
+            /** Roster Value */
+            roster_value: number;
+            /** Surplus */
+            surplus: string[];
+            /** Team Name */
+            team_name: string | null;
+            /** Ties */
+            ties: number;
+            /** Value Weighted Age */
+            value_weighted_age: number | null;
+            /** Wins */
+            wins: number;
         };
         /**
          * TradeEvaluateRequest
@@ -515,6 +648,64 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    league_analysis_api_v1_sleeper_leagues__league_id__analysis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                league_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueAnalysisResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

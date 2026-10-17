@@ -119,6 +119,57 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "GradeOut": {
+        "description": "A team's standing in one position group, relative to the rest of ITS league.\n\nShown as \"3rd of 12\" (`rank`, `of`) or \"T-3rd\" when `tied`. `z` only drives heatmap\nshading; the headline is always the rank.",
+        "properties": {
+          "league_median": {
+            "title": "League Median",
+            "type": "number"
+          },
+          "of": {
+            "title": "Of",
+            "type": "integer"
+          },
+          "position": {
+            "enum": [
+              "QB",
+              "RB",
+              "WR",
+              "TE",
+              "BENCH"
+            ],
+            "title": "Position",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "tied": {
+            "title": "Tied",
+            "type": "boolean"
+          },
+          "z": {
+            "title": "Z",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position",
+          "score",
+          "rank",
+          "tied",
+          "of",
+          "z",
+          "league_median"
+        ],
+        "title": "GradeOut",
+        "type": "object"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -130,6 +181,56 @@
           "status"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "LeagueAnalysisResponse": {
+        "properties": {
+          "from_week": {
+            "title": "From Week",
+            "type": "integer"
+          },
+          "league": {
+            "$ref": "#/components/schemas/LeagueSummaryOut"
+          },
+          "method": {
+            "const": "projection_vor_v0",
+            "title": "Method",
+            "type": "string"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/components/schemas/NoticeOut"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "snapshot_date": {
+            "format": "date",
+            "title": "Snapshot Date",
+            "type": "string"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "through_week": {
+            "title": "Through Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "league",
+          "method",
+          "snapshot_date",
+          "from_week",
+          "through_week",
+          "notices",
+          "teams"
+        ],
+        "title": "LeagueAnalysisResponse",
         "type": "object"
       },
       "LeagueFormatOut": {
@@ -304,6 +405,34 @@
         "title": "ModelParameters",
         "type": "object"
       },
+      "NoticeOut": {
+        "properties": {
+          "code": {
+            "enum": [
+              "KEEPER_LEAGUE",
+              "BEST_BALL",
+              "CUSTOM_SCORING",
+              "TE_PREMIUM",
+              "K_DEF_NOT_VALUED",
+              "IDP_NOT_VALUED",
+              "UNVALUED_PLAYERS",
+              "SEASON_COMPLETE"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "NoticeOut",
+        "type": "object"
+      },
       "PlayerRef": {
         "description": "The few fields every list of players needs to display one.",
         "properties": {
@@ -423,6 +552,188 @@
           "position_rank"
         ],
         "title": "PlayerValueOut",
+        "type": "object"
+      },
+      "RosterPlayerOut": {
+        "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "lineup_cost": {
+            "title": "Lineup Cost",
+            "type": "number"
+          },
+          "player": {
+            "$ref": "#/components/schemas/PlayerValueOut"
+          },
+          "role": {
+            "enum": [
+              "starter",
+              "bench",
+              "reserve"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "start_share": {
+            "title": "Start Share",
+            "type": "number"
+          },
+          "valued": {
+            "title": "Valued",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "player",
+          "age",
+          "role",
+          "start_share",
+          "lineup_cost",
+          "valued"
+        ],
+        "title": "RosterPlayerOut",
+        "type": "object"
+      },
+      "TeamOut": {
+        "properties": {
+          "grades": {
+            "items": {
+              "$ref": "#/components/schemas/GradeOut"
+            },
+            "title": "Grades",
+            "type": "array"
+          },
+          "lineup_points_per_week": {
+            "title": "Lineup Points Per Week",
+            "type": "number"
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "manager": {
+            "title": "Manager",
+            "type": "string"
+          },
+          "max_points_for": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Points For"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/RosterPlayerOut"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "points_for": {
+            "title": "Points For",
+            "type": "number"
+          },
+          "power_rank": {
+            "title": "Power Rank",
+            "type": "integer"
+          },
+          "roster_id": {
+            "title": "Roster Id",
+            "type": "integer"
+          },
+          "roster_value": {
+            "title": "Roster Value",
+            "type": "number"
+          },
+          "surplus": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Surplus",
+            "type": "array"
+          },
+          "team_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Name"
+          },
+          "ties": {
+            "title": "Ties",
+            "type": "integer"
+          },
+          "value_weighted_age": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Weighted Age"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roster_id",
+          "owner_id",
+          "manager",
+          "team_name",
+          "wins",
+          "losses",
+          "ties",
+          "points_for",
+          "max_points_for",
+          "lineup_points_per_week",
+          "power_rank",
+          "roster_value",
+          "value_weighted_age",
+          "grades",
+          "needs",
+          "surplus",
+          "players"
+        ],
+        "title": "TeamOut",
         "type": "object"
       },
       "TradeEvaluateRequest": {
@@ -892,6 +1203,80 @@
         "summary": "Find Players",
         "tags": [
           "players"
+        ]
+      }
+    },
+    "/api/v1/sleeper/leagues/{league_id}/analysis": {
+      "get": {
+        "description": "Every team in a Sleeper league ranked by its projected best weekly lineup, with a\nrank per position group. Redraft and keeper leagues of the current season only.",
+        "operationId": "league_analysis_api_v1_sleeper_leagues__league_id__analysis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{1,20}$",
+              "title": "League Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeagueAnalysisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "League Analysis",
+        "tags": [
+          "leagues"
         ]
       }
     },
