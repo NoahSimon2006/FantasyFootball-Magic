@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { formatDate } from "@/components/rankings/format";
 import { hrefWith, type SearchParams } from "@/components/rankings/href";
 import { ACTION_CLASSES, StatePanel } from "@/components/rankings/state-panel";
-import type { Outcome } from "@/components/rankings/types";
+import type { Outcome } from "@/lib/api/read-api";
 
 import { HistoryNotice } from "./history-notice";
 import { MostTradedTable } from "./most-traded-table";

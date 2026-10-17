@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 
-import { API_TIMEOUT_MS, readApi } from "@/app/rankings/read-api";
-import type { Outcome } from "@/components/rankings/types";
+import { API_TIMEOUT_MS, readApi } from "@/lib/api/read-api";
+import type { Outcome } from "@/lib/api/read-api";
 import type {
   MoversHistory,
   TrendingData,

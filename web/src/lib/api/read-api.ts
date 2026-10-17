@@ -1,6 +1,19 @@
-// Shared by the /rankings and /trending data modules. It lives here because those two pages
-// own this folder; move it to src/lib/api/ if a third page needs it.
-import type { Outcome } from "@/components/rankings/types";
+// Shared by every page that reads the API on the server (/rankings, /trending, the league pages).
+
+/**
+ * What a page can show for one API read. Each kind is a designed state, so a view switches
+ * on `kind` instead of catching exceptions.
+ */
+export type Outcome<T> =
+  | { kind: "ok"; data: T }
+  /** 503 VALUES_UNAVAILABLE: no projections loaded yet, the normal state before the first data load. */
+  | { kind: "unavailable" }
+  /**
+   * The API was unreachable, timed out, or answered with something unusable. `status` and
+   * `code` (the API's error code, e.g. LEAGUE_NOT_FOUND) are set when it did answer, so a
+   * page can explain a known failure instead of showing a generic one.
+   */
+  | { kind: "error"; status?: number; code?: string };
 
 /** How long a read may take before the page shows its error state instead of loading forever. */
 export const API_TIMEOUT_MS = 10_000;
@@ -53,5 +66,5 @@ export async function readApi<T>(
   console.error(
     `${label}: the API answered ${response.status}${code ? ` ${code}` : ""}`,
   );
-  return { kind: "error" };
+  return { kind: "error", status: response.status, code };
 }

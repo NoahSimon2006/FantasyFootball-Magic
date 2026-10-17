@@ -1,11 +1,12 @@
 import { cacheLife } from "next/cache";
 
-import type { Outcome, ValuesResponse } from "@/components/rankings/types";
+import type { Outcome } from "@/lib/api/read-api";
+import type { ValuesResponse } from "@/components/rankings/types";
 import { api, type ApiClient } from "@/lib/api/client";
 import { formatToQuery } from "@/lib/league-format";
 
 import { PAGE_SIZE, type RankingsQuery } from "./query";
-import { API_TIMEOUT_MS, readApi } from "./read-api";
+import { API_TIMEOUT_MS, readApi } from "@/lib/api/read-api";
 
 export type RankingsResult = Outcome<ValuesResponse>;
 

@@ -19,14 +19,3 @@ export const POSITIONS = [
   "WR",
   "TE",
 ] as const satisfies readonly Position[];
-
-/**
- * What a page can show for one API read (shared with /trending). Each kind is a designed
- * state, so a view switches on `kind` instead of catching exceptions.
- */
-export type Outcome<T> =
-  | { kind: "ok"; data: T }
-  /** 503 VALUES_UNAVAILABLE: no projections loaded yet, the normal state before the first data load. */
-  | { kind: "unavailable" }
-  /** The API was unreachable, timed out, or answered with something unusable. */
-  | { kind: "error" };

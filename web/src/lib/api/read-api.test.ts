@@ -64,15 +64,19 @@ describe("readApi", () => {
       apiResult(503, makeApiError("MAINTENANCE")),
     );
 
-    expect(result).toEqual({ kind: "error" });
+    expect(result).toEqual({ kind: "error", status: 503, code: "MAINTENANCE" });
   });
 
-  it("treats a validation error as an error", async () => {
+  it("keeps the status and code of a known failure so a page can explain it", async () => {
     const result = await readApi("test", async () =>
       apiResult(422, makeApiError("VALIDATION_ERROR")),
     );
 
-    expect(result).toEqual({ kind: "error" });
+    expect(result).toEqual({
+      kind: "error",
+      status: 422,
+      code: "VALIDATION_ERROR",
+    });
   });
 
   it("turns an unreachable API into an error instead of throwing", async () => {

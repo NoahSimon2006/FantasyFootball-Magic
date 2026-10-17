@@ -7,7 +7,8 @@ import { hrefWith, type SearchParams } from "./href";
 import { Pagination, pageWindow } from "./pagination";
 import { RankingsTable } from "./rankings-table";
 import { ACTION_CLASSES, StatePanel } from "./state-panel";
-import type { Outcome, Position, ValuesResponse } from "./types";
+import type { Outcome } from "@/lib/api/read-api";
+import type { Position, ValuesResponse } from "./types";
 import { ValueExplainer } from "./value-explainer";
 
 const PATHNAME = "/rankings";
