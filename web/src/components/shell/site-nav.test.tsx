@@ -11,8 +11,29 @@ describe("NavLinks", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Rankings" })).not.toHaveAttribute(
       "aria-current",
+    );
+  });
+
+  it("offers League, Calculator, Rankings and Trending, with no Home item", () => {
+    render(<NavLinks pathname={null} />);
+
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      ["League", "Calculator", "Rankings", "Trending"],
+    );
+    expect(screen.getByRole("link", { name: "League" })).toHaveAttribute(
+      "href",
+      "/leagues",
+    );
+  });
+
+  it("marks League on the pages inside the league section", () => {
+    render(<NavLinks pathname="/leagues/123" />);
+
+    expect(screen.getByRole("link", { name: "League" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
   });
 

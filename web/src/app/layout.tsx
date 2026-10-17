@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,18 +18,18 @@ export const metadata: Metadata = {
 // Browser chrome (mobile address bar) matches the page background in either theme.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f2e9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0c24" },
+    { media: "(prefers-color-scheme: light)", color: "#eef0ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d110f" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body className="flex flex-col">
         <a
           href="#main"
-          className="sr-only rounded-md bg-card px-4 py-2 font-medium text-ink shadow-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+          className="sr-only rounded-sm border border-rule-strong bg-card px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
         >
           Skip to content
         </a>

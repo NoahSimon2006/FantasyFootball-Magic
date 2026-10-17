@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { StarMark } from "@/components/ui/star-mark";
-
 const FOOTER_LINKS = [
+  { href: "/leagues", label: "League" },
   { href: "/calculator", label: "Calculator" },
   { href: "/rankings", label: "Rankings" },
   { href: "/trending", label: "Trending" },
@@ -10,15 +9,14 @@ const FOOTER_LINKS = [
 ] as const;
 
 const LINK_CLASSES =
-  "rounded-sm text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-gold";
+  "rounded-sm text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-rule">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-sm text-ink-muted sm:px-6 md:flex-row md:justify-between lg:px-8">
         <div className="max-w-xl space-y-2">
-          <p className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-            <StarMark className="size-4 text-gold" />
+          <p className="font-display text-base font-bold text-ink">
             Fantasy Magic
           </p>
           <p>
@@ -31,7 +29,7 @@ export function SiteFooter() {
           </p>
           {/* Sleeper's terms ask for this credit wherever its data is shown. */}
           <p>
-            Player and league data from{" "}
+            Data from{" "}
             <a href="https://sleeper.com" className={LINK_CLASSES}>
               Sleeper
             </a>
