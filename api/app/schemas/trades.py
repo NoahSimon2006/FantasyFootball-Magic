@@ -41,7 +41,7 @@ class DriverOut(BaseModel):
     # lineup_change / roster_drop only appear on in-league trades (/sleeper/leagues/.../trades).
     kind: Literal["value_gap", "depth_adjustment", "lineup_change", "roster_drop"]
     side: Literal["a", "b"] | None  # which team it favors or applies to; None when even
-    amount: float  # value points
+    amount: float  # value points; projected points per week for lineup_change
     label: str  # plain-English sentence for display
 
 
