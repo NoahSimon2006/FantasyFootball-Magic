@@ -31,9 +31,17 @@ describe("TradeTargets", () => {
 
     expect(
       within(screen.getByRole("list", { name: "Why" })).getByText(
-        "Your lineup gains 3.1 pts/week",
+        "Test User 2 loses 1.4 value points to roster depth",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("does not repeat the lineup deltas as a driver sentence", () => {
+    render(<TradeTargets targets={makeTargets()} leagueId={LEAGUE_ID} />);
+
+    expect(
+      screen.queryByText("Your lineup gains 3.1 pts/week"),
+    ).not.toBeInTheDocument();
   });
 
   it("links each suggestion to the builder, prefilled", () => {

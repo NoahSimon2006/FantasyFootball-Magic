@@ -55,6 +55,12 @@ export function makeSuggestion(
         amount: 3.1,
         label: "Your lineup gains 3.1 pts/week",
       },
+      {
+        kind: "depth_adjustment",
+        side: "b",
+        amount: 1.4,
+        label: "Test User 2 loses 1.4 value points to roster depth",
+      },
     ],
     ...overrides,
   };

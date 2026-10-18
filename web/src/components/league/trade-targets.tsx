@@ -79,6 +79,10 @@ function SuggestionRow({
     give: suggestion.give.map((player) => player.player_id),
     get: suggestion.get.map((player) => player.player_id),
   });
+  // The two lineup deltas are already shown above, so their driver sentences would repeat them.
+  const reasons = suggestion.drivers.filter(
+    (driver) => driver.kind !== "lineup_change",
+  );
 
   return (
     <li className="border-t border-rule py-4 first:border-t-0">
@@ -123,12 +127,12 @@ function SuggestionRow({
           </dd>
         </div>
       </dl>
-      {suggestion.drivers.length > 0 ? (
+      {reasons.length > 0 ? (
         <ul
           aria-label="Why"
           className="mt-2 space-y-0.5 text-sm text-ink-muted"
         >
-          {suggestion.drivers.map((driver, index) => (
+          {reasons.map((driver, index) => (
             <li key={`${driver.kind}-${driver.side ?? "none"}-${index}`}>
               {driver.label}
             </li>
