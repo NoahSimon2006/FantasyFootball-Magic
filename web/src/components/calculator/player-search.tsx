@@ -227,7 +227,10 @@ export function PlayerSearch({
 
   return (
     <div>
-      <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium">
+      <label
+        htmlFor={inputId}
+        className="mb-1 block text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
+      >
         {label}
       </label>
       <div className="relative">
@@ -268,7 +271,7 @@ export function PlayerSearch({
           onKeyDown={handleKeyDown}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
-          className="h-11 w-full rounded-lg border border-rule-strong bg-well pr-3 pl-9 text-base text-ink placeholder:text-ink-faint aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+          className="h-11 w-full rounded-xs border border-rule-strong bg-card pr-3 pl-9 text-base text-ink placeholder:text-ink-faint aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
         />
         <ul
           ref={listRef}
@@ -276,7 +279,7 @@ export function PlayerSearch({
           role="listbox"
           aria-label="Matching players"
           hidden={!expanded}
-          className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-rule bg-card p-1 shadow-xl shadow-black/10"
+          className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 overflow-y-auto border border-rule-strong bg-card"
         >
           {players.map((player, index) => {
             const tag = tagFor?.(player) ?? null;
@@ -291,7 +294,7 @@ export function PlayerSearch({
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(player)}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border-l-2 border-transparent px-3 py-2 aria-disabled:cursor-default aria-selected:border-gold aria-selected:bg-gold-soft"
+                className="flex cursor-pointer items-center justify-between gap-3 border-l-2 border-transparent px-3 py-2 aria-disabled:cursor-default aria-selected:border-signal aria-selected:bg-well"
               >
                 <span className="min-w-0">
                   <span
@@ -312,7 +315,7 @@ export function PlayerSearch({
       <p
         id={statusId}
         role="status"
-        className={`mt-1.5 min-h-5 text-sm ${status?.tone === "warning" ? "text-negative" : "text-ink-muted"}`}
+        className={`mt-1.5 min-h-5 text-sm ${status?.tone === "warning" ? "text-fall" : "text-ink-muted"}`}
       >
         {status?.text}
       </p>

@@ -1,4 +1,4 @@
-import { StarMark } from "@/components/ui/star-mark";
+import { ACTION_CLASSES } from "@/components/league/styles";
 
 import type { EvaluationProblem } from "./evaluate-trade";
 import type { PlayerRef, TradePicks } from "./trade-rules";
@@ -89,16 +89,25 @@ export function EvaluationProblemPanel({
   return (
     <div
       role={expected ? "status" : "alert"}
-      className={`rounded-3xl border p-6 sm:p-8 ${expected ? "border-violet/30 bg-violet-soft" : "border-negative/30 bg-negative-soft"}`}
+      className="border-y border-rule py-8"
     >
-      <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight">
+      <h2 className="flex items-center gap-2.5 font-display text-2xl font-bold text-balance text-ink">
         {expected ? (
-          <StarMark className="size-5 text-violet" />
+          <svg
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            className="size-5 shrink-0 text-link"
+          >
+            <path
+              fill="currentColor"
+              d="M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm-.9 3.6a.9.9 0 1 1 1.8 0 .9.9 0 0 1-1.8 0Zm.1 2.7h1.6v6.6H9.2V7.8Z"
+            />
+          </svg>
         ) : (
           <svg
             viewBox="0 0 20 20"
             aria-hidden="true"
-            className="size-5 text-negative"
+            className="size-5 shrink-0 text-fall"
           >
             <path
               fill="currentColor"
@@ -108,12 +117,12 @@ export function EvaluationProblemPanel({
         )}
         {copy.title}
       </h2>
-      <p className="mt-2 max-w-prose text-ink-muted">{copy.body}</p>
+      <p className="mt-2 max-w-prose text-pretty text-ink-muted">{copy.body}</p>
       {copy.retry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-5 inline-flex h-10 items-center rounded-full border border-rule-strong bg-card px-5 text-sm font-semibold text-ink transition-colors hover:border-gold"
+          className={`${ACTION_CLASSES} mt-6`}
         >
           Try again
         </button>

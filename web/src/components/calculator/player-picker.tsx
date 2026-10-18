@@ -8,7 +8,7 @@ import { PlayerSearch } from "./player-search";
 import {
   MAX_PLAYERS_PER_SIDE,
   pickRejection,
-  SIDE_DOT,
+  SIDE_MARK,
   sideOf,
   TEAM_NAME,
   type PlayerRef,
@@ -55,20 +55,20 @@ export function PlayerPicker({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-2xl border border-rule bg-card p-5 sm:p-6"
+      className="border-t border-rule py-5 md:px-6 md:first:pl-0 md:last:pr-0"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2
           id={headingId}
-          className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight"
+          className="flex items-center gap-2.5 font-display text-xl font-bold text-ink"
         >
           <span
             aria-hidden="true"
-            className={`size-2.5 shrink-0 rounded-full ${SIDE_DOT[side]}`}
+            className={`size-3 shrink-0 border border-ink ${SIDE_MARK[side]}`}
           />
           {team} receives
         </h2>
-        <p className="text-sm whitespace-nowrap text-ink-muted">
+        <p className="font-mono text-sm whitespace-nowrap text-ink-muted">
           {players.length} / {MAX_PLAYERS_PER_SIDE} players
         </p>
       </div>
@@ -89,7 +89,7 @@ export function PlayerPicker({
       </div>
 
       {players.length === 0 ? (
-        <p className="mt-2 rounded-xl border border-dashed border-rule px-4 py-5 text-center text-sm text-ink-muted">
+        <p className="mt-2 border-y border-rule px-4 py-5 text-sm text-ink-muted">
           No players yet. Search above to add who {team} gets.
         </p>
       ) : (
@@ -100,7 +100,7 @@ export function PlayerPicker({
           {players.map((player) => (
             <li
               key={player.player_id}
-              className="inline-flex items-center gap-2 rounded-full border border-rule bg-well py-1 pr-1 pl-3.5"
+              className="inline-flex items-center gap-2 rounded-xs border border-rule bg-well py-1 pr-1 pl-3"
             >
               <span className="text-sm font-medium text-ink">
                 {player.name}
@@ -116,7 +116,7 @@ export function PlayerPicker({
                   // The button is about to disappear; keep keyboard focus in this side.
                   inputRef.current?.focus();
                 }}
-                className="grid size-7 place-items-center rounded-full text-ink-muted transition-colors hover:bg-paper hover:text-ink"
+                className="grid size-7 place-items-center rounded-xs text-ink-muted hover:bg-paper hover:text-ink"
               >
                 <svg
                   viewBox="0 0 16 16"

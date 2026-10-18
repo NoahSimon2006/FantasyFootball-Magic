@@ -156,7 +156,7 @@ function Section({
 }) {
   return (
     <section>
-      <h2 className="font-display text-2xl font-semibold tracking-tight">
+      <h2 className="font-display text-2xl font-bold text-balance text-ink">
         {title}
       </h2>
       <div className="mt-3 text-ink-muted">{children}</div>

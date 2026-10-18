@@ -16,10 +16,15 @@ export const TEAM_NAME: Record<TradeSide, string> = {
   b: "Team B",
 };
 
-/** Each side's colour: gold for A, violet for B. Always paired with the team's name. */
-export const SIDE_DOT: Record<TradeSide, string> = {
-  a: "bg-gold",
-  b: "bg-violet",
+/**
+ * Each side's fill, told apart by pattern rather than colour: Team A is solid ink and
+ * Team B hatched ink, so the two read apart in greyscale and in both themes. Always paired
+ * with the team's name.
+ * Both are ink on the page, so they clear 3:1 against it in light and dark.
+ */
+export const SIDE_MARK: Record<TradeSide, string> = {
+  a: "bg-ink",
+  b: "bg-[repeating-linear-gradient(135deg,var(--color-ink)_0_2px,transparent_2px_4px)]",
 };
 
 /** Which side a player is already on, if any. */

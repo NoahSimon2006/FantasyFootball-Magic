@@ -23,10 +23,6 @@
  *                           blue above). Print ink on top: every step is >= 4.5:1 for it.
  *   focus                   keyboard focus ring
  *
- * Legacy names (gold, gold-ink, gold-soft, on-gold, violet, positive, negative, and their
- * -soft tints) are ALIASES kept so pages migrate one file at a time; they re-point at the
- * palette above. Delete them once a grep shows no uses (plan D7).
- *
  * Type: fonts come from app/fonts.ts (local files, no network). Display is Bricolage
  * Grotesque for titles, Instrument Sans for UI, JetBrains Mono for every number.
  */
@@ -76,18 +72,6 @@
   --color-heat-1: #d3e0ec;
   --color-heat-2: #bcd3e8;
   --color-heat-3: #9cc0e0;
-
-  /* Legacy aliases (see header). A filled "gold" thing is now solid ink with paper text. */
-  --color-gold: var(--color-ink);
-  --color-gold-ink: var(--color-ink);
-  --color-gold-soft: var(--color-well);
-  --color-on-gold: var(--color-paper);
-  --color-violet: var(--color-link);
-  --color-violet-soft: var(--color-link-soft);
-  --color-positive: var(--color-rise);
-  --color-positive-soft: var(--color-rise-soft);
-  --color-negative: var(--color-fall);
-  --color-negative-soft: var(--color-fall-soft);
 }
 
 @media (prefers-color-scheme: dark) {

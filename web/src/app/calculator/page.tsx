@@ -45,9 +45,7 @@ async function CalculatorForUrl({
   const format = parseFormatParams(await searchParams);
   return (
     <div className="space-y-8">
-      <div className="rounded-2xl border border-rule bg-card/70 px-4 py-3 sm:px-5">
-        <FormatPicker format={format} />
-      </div>
+      <FormatPicker format={format} />
       <TradeCalculator format={format} />
     </div>
   );

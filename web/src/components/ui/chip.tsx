@@ -1,27 +1,14 @@
 import type { ReactNode } from "react";
 
-export type ChipTone =
-  | "neutral"
-  | "rise"
-  | "fall"
-  | "info"
-  // Deprecated aliases for rise/fall, still used by components/calculator/trade-result.tsx.
-  // Remove when the calculator is migrated.
-  | "positive"
-  | "negative";
-
-const RISE_CLASSES = "bg-rise-soft text-rise border-rise/30";
-const FALL_CLASSES = "bg-fall-soft text-fall border-fall/30";
+export type ChipTone = "neutral" | "rise" | "fall" | "info";
 
 // Each tone is a tinted fill + matching text + a faint border, all from the tokens in
 // globals.css, so every chip follows the light/dark theme on its own.
 const TONE_CLASSES: Record<ChipTone, string> = {
   neutral: "bg-well text-ink-muted border-rule",
-  rise: RISE_CLASSES,
-  fall: FALL_CLASSES,
+  rise: "bg-rise-soft text-rise border-rise/30",
+  fall: "bg-fall-soft text-fall border-fall/30",
   info: "bg-link-soft text-link border-link/30",
-  positive: RISE_CLASSES,
-  negative: FALL_CLASSES,
 };
 
 /**

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-import { StarMark } from "@/components/ui/star-mark";
+import { ACTION_CLASSES } from "@/components/league/styles";
 import { browserApi, type ApiClient } from "@/lib/api/client";
 import { describeFormat, type LeagueFormatParams } from "@/lib/league-format";
 
@@ -136,7 +136,7 @@ export function TradeCalculator({
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+      <div className="grid border-b border-rule md:grid-cols-2 md:divide-x md:divide-rule">
         {(["a", "b"] as const).map((side) => (
           <PlayerPicker
             key={side}
@@ -156,13 +156,13 @@ export function TradeCalculator({
           // Stays enabled while loading: disabling a focused button can drop keyboard focus
           // to <body>, and a second press just restarts the request (evaluate() aborts).
           disabled={!ready}
-          className="inline-flex h-12 items-center gap-2 rounded-full bg-gold px-7 font-semibold text-on-gold shadow-sm transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:bg-well disabled:text-ink-faint disabled:shadow-none disabled:hover:brightness-100"
+          className={`${ACTION_CLASSES} gap-2 disabled:cursor-not-allowed disabled:bg-well disabled:text-ink-faint disabled:hover:no-underline`}
         >
           {loading ? (
             <>
               <span
                 aria-hidden="true"
-                className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
               />
               Evaluating…
             </>
@@ -174,7 +174,7 @@ export function TradeCalculator({
           <button
             type="button"
             onClick={clear}
-            className="h-10 rounded-full px-3 text-sm font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+            className="h-10 rounded-xs px-3 text-sm font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline"
           >
             Clear trade
           </button>
@@ -214,18 +214,15 @@ function ResultArea({
       return state.previous !== null ? (
         <TradeResult evaluation={state.previous} stale />
       ) : (
-        <div className="grid min-h-56 place-items-center rounded-3xl border border-rule bg-card p-8 text-ink-muted">
-          <p className="flex items-center gap-3">
-            <StarMark className="size-5 animate-pulse text-gold" />
-            Weighing the trade…
-          </p>
+        <div className="grid min-h-56 place-items-center border-y border-rule p-8 text-ink-muted">
+          <p>Weighing the trade…</p>
         </div>
       );
     case "done":
       return (
         <div className="space-y-3">
           {!isCurrent ? (
-            <p className="rounded-xl border border-gold/40 bg-gold-soft px-4 py-3 text-sm text-ink">
+            <p className="border-l-2 border-signal py-1 pl-3 text-sm text-ink">
               The trade or league format has changed since this verdict.
               Evaluate again to update it.
             </p>
@@ -251,9 +248,8 @@ function ResultArea({
 
 function EmptyResult() {
   return (
-    <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-rule-strong/60 p-8 text-center">
-      <StarMark className="size-6 text-gold" />
-      <p className="max-w-md text-ink-muted">
+    <div className="flex min-h-56 items-center border-y border-rule py-8">
+      <p className="max-w-md text-pretty text-ink-muted">
         Add players to both sides, then evaluate. You&apos;ll see who receives
         more value, by how much, and every reason behind the verdict.
       </p>

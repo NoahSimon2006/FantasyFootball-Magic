@@ -44,10 +44,7 @@ function count(value: number): string {
 export function LiveNumbers({ result }: { result: MethodologyResult }) {
   if (result.kind === "error") {
     return (
-      <div
-        role="status"
-        className="rounded-2xl border border-rule bg-well p-6 text-ink-muted"
-      >
+      <div role="status" className="border-y border-rule py-6 text-ink-muted">
         <p className="font-semibold text-ink">Live numbers unavailable</p>
         <p className="mt-1">
           The API couldn&apos;t be reached, so the exact settings and data
@@ -93,7 +90,7 @@ export function LiveNumbers({ result }: { result: MethodologyResult }) {
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-8 md:grid-cols-2 md:gap-12">
       <NumberCard title="Settings in use" rows={settings} />
       <NumberCard title="Data behind them" rows={freshness} />
     </div>
@@ -108,18 +105,15 @@ function NumberCard({
   rows: Array<[string, string]>;
 }) {
   return (
-    <section
-      aria-label={title}
-      className="rounded-2xl border border-rule bg-card p-6"
-    >
-      <h3 className="text-sm font-semibold tracking-wide text-gold-ink uppercase">
+    <section aria-label={title} className="border-t border-rule pt-4">
+      <h3 className="text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase">
         {title}
       </h3>
       <dl className="mt-4 space-y-3">
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm text-ink-muted">{label}</dt>
-            <dd className="font-medium text-ink tabular-nums">{value}</dd>
+            <dd className="font-mono text-sm font-medium text-ink">{value}</dd>
           </div>
         ))}
       </dl>

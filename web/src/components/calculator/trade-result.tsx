@@ -2,7 +2,6 @@ import Link from "next/link";
 import { useId } from "react";
 
 import { Chip } from "@/components/ui/chip";
-import { StarMark } from "@/components/ui/star-mark";
 import { describeFormat } from "@/lib/league-format";
 
 import type { TradeEvaluation } from "./evaluate-trade";
@@ -11,7 +10,7 @@ import {
   formatPoints,
   formatSnapshotDate,
 } from "./number-format";
-import { SIDE_DOT, TEAM_NAME, type TradeSide } from "./trade-rules";
+import { SIDE_MARK, TEAM_NAME, type TradeSide } from "./trade-rules";
 
 type Verdict = TradeEvaluation["verdict"];
 type Driver = TradeEvaluation["drivers"][number];
@@ -21,13 +20,6 @@ const HEADLINE: Record<Verdict, string> = {
   a: "Team A wins",
   b: "Team B wins",
   even: "Too close to call",
-};
-
-// The margin numeral takes the winner's colour; the headline above it names the winner.
-const MARGIN_COLOUR: Record<Verdict, string> = {
-  a: "text-gold-ink",
-  b: "text-violet",
-  even: "text-ink",
 };
 
 /**
@@ -65,25 +57,22 @@ export function TradeResult({
   return (
     <article
       aria-labelledby={headingId}
-      className={`rounded-3xl border border-rule bg-card p-5 transition-opacity sm:p-8 ${stale ? "opacity-55" : "animate-rise"}`}
+      className={`border-y border-rule py-6 transition-opacity sm:py-8 ${stale ? "opacity-55" : ""}`}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div>
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-ink-faint uppercase">
-            <StarMark className="size-3 text-gold" />
+          <p className="text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase">
             Verdict · {describeFormat(evaluation.league_format)}
           </p>
           <h2
             id={headingId}
-            className="mt-2 font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl"
+            className="mt-2 font-display text-4xl leading-tight font-bold text-balance text-ink sm:text-5xl"
           >
             {HEADLINE[verdict]}
           </h2>
         </div>
         <p className="sm:text-right">
-          <span
-            className={`block font-display text-6xl leading-none font-semibold tracking-tight sm:text-7xl ${MARGIN_COLOUR[verdict]}`}
-          >
+          <span className="block font-mono text-6xl leading-none font-semibold text-ink sm:text-7xl">
             {formatPoints(margin)}
           </span>
           <span className="mt-2 block text-sm text-ink-muted">
@@ -100,7 +89,7 @@ export function TradeResult({
 
       <Drivers drivers={evaluation.drivers} />
 
-      <div className="mt-8 grid gap-8 md:grid-cols-2">
+      <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
         <SideTable side="a" values={evaluation.side_a} />
         <SideTable side="b" values={evaluation.side_b} />
       </div>
@@ -113,7 +102,7 @@ export function TradeResult({
         .{" "}
         <Link
           href="/methodology"
-          className="rounded-sm text-ink underline decoration-rule-strong underline-offset-2 hover:decoration-gold"
+          className="rounded-xs text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2"
         >
           How the values work
         </Link>
@@ -124,7 +113,9 @@ export function TradeResult({
 
 /**
  * Each side's share of the trade's adjusted value. The bar is decorative; the caption under
- * it carries the same numbers as text. The star marks 50%, where an even trade balances.
+ * it carries the same numbers as text. Team A is solid ink and Team B hatched ink, so the
+ * sides differ by pattern as well as position, and the tick marks 50%, where an even trade
+ * balances.
  */
 function BalanceBar({ a, b }: { a: number; b: number }) {
   const total = a + b;
@@ -134,14 +125,14 @@ function BalanceBar({ a, b }: { a: number; b: number }) {
   return (
     <figure className="mt-8">
       <div aria-hidden="true" className="relative">
-        <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-well">
+        <div className="flex h-4 overflow-hidden rounded-xs border border-rule-strong bg-card">
           <div
-            className="bg-gold transition-[width] duration-500 ease-out"
+            className={`${SIDE_MARK.a} border-r border-rule-strong`}
             style={{ width: `${shareA * 100}%` }}
           />
-          <div className="flex-1 bg-violet" />
+          <div className={`${SIDE_MARK.b} flex-1`} />
         </div>
-        <StarMark className="absolute top-1/2 left-1/2 size-5 -translate-x-1/2 -translate-y-1/2 text-ink" />
+        <div className="absolute -top-1 -bottom-1 left-1/2 w-0.5 -translate-x-1/2 bg-signal" />
       </div>
       <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm text-ink-muted">
         <span className="sr-only">
@@ -149,11 +140,17 @@ function BalanceBar({ a, b }: { a: number; b: number }) {
         </span>
         <span>
           <span className="font-semibold text-ink">Team A</span>{" "}
-          {formatPercent(shareA)} · {formatPoints(a)} points
+          <span className="font-mono">
+            {formatPercent(shareA)} · {formatPoints(a)}
+          </span>{" "}
+          points
         </span>
         <span>
           <span className="font-semibold text-ink">Team B</span>{" "}
-          {formatPercent(1 - shareA)} · {formatPoints(b)} points
+          <span className="font-mono">
+            {formatPercent(1 - shareA)} · {formatPoints(b)}
+          </span>{" "}
+          points
         </span>
       </figcaption>
     </figure>
@@ -168,7 +165,7 @@ function Drivers({ drivers }: { drivers: Driver[] }) {
     <section aria-labelledby={headingId} className="mt-8">
       <h3
         id={headingId}
-        className="text-xs font-semibold tracking-[0.18em] text-ink-faint uppercase"
+        className="text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
       >
         Why
       </h3>
@@ -254,15 +251,15 @@ function DriverChip({ driver }: { driver: Driver }) {
 function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
   return (
     <table className="w-full text-sm">
-      <caption className="mb-2 text-left font-display text-lg font-semibold">
+      <caption className="mb-2 text-left font-display text-lg font-bold">
         <span
           aria-hidden="true"
-          className={`mr-2 inline-block size-2 rounded-full align-middle ${SIDE_DOT[side]}`}
+          className={`mr-2 inline-block size-2.5 border border-ink align-middle ${SIDE_MARK[side]}`}
         />
         {TEAM_NAME[side]} receives
       </caption>
       <thead>
-        <tr className="border-b border-rule text-xs text-ink-faint">
+        <tr className="border-b border-rule text-xs tracking-[0.06em] text-ink-muted uppercase">
           <th scope="col" className="py-2 text-left font-medium">
             Player
           </th>
@@ -290,13 +287,13 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
                   : ""}
               </span>
             </th>
-            <td className="py-2.5 pl-2 text-right text-ink-muted">
+            <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
               {formatPoints(player.ros_points)}
             </td>
-            <td className="py-2.5 pl-2 text-right font-semibold text-ink">
+            <td className="py-2.5 pl-2 text-right font-mono font-semibold text-ink">
               {formatPoints(player.value)}
             </td>
-            <td className="py-2.5 pl-2 text-right text-ink-muted">
+            <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
               {player.overall_rank !== null ? (
                 `#${player.overall_rank}`
               ) : (
@@ -318,7 +315,7 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
           >
             Raw total
           </th>
-          <td className="pt-3 pl-2 text-right text-ink-muted">
+          <td className="pt-3 pl-2 text-right font-mono text-ink-muted">
             {formatPoints(values.raw_total)}
           </td>
           <td />
@@ -327,7 +324,7 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
           <th scope="row" colSpan={2} className="pt-1 text-left font-semibold">
             Adjusted total
           </th>
-          <td className="pt-1 pl-2 text-right font-semibold">
+          <td className="pt-1 pl-2 text-right font-mono font-semibold">
             {formatPoints(values.adjusted_total)}
           </td>
           <td />
