@@ -11,6 +11,12 @@ import { TEXT_LINK_CLASSES, TeamHeader } from "@/components/league/team-header";
 import { TeamSkeleton } from "@/components/league/team-skeleton";
 
 import { parseRosterId, teamPageView, type TeamProblem } from "./team";
+import {
+  TargetsSection,
+  TargetsSkeleton,
+  WaiversSection,
+  WaiversSkeleton,
+} from "./team-sections";
 
 export const metadata: Metadata = {
   title: "Team analysis",
@@ -57,6 +63,17 @@ async function TeamContent({ params }: Pick<TeamPageProps, "params">) {
         caption={`${team.team_name ?? team.manager} roster, grouped by position`}
       />
       <NeedsSurplus team={team} />
+      {/* Each streams separately, so a slow trade search never holds the roster back. */}
+      <Suspense
+        fallback={
+          <TargetsSkeleton leagueId={leagueId} rosterId={team.roster_id} />
+        }
+      >
+        <TargetsSection leagueId={leagueId} rosterId={team.roster_id} />
+      </Suspense>
+      <Suspense fallback={<WaiversSkeleton />}>
+        <WaiversSection leagueId={leagueId} rosterId={team.roster_id} />
+      </Suspense>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/ui/page-header";
 import type { Outcome } from "@/lib/api/read-api";
 
+import { CompositionBars } from "./composition-bars";
 import { GradeHeatmap } from "./grade-heatmap";
 import { leagueHref } from "./href";
 import { LeagueHeader } from "./league-header";
@@ -79,7 +80,7 @@ export function LeagueAnalysisView({
               />
             </div>
           </section>
-          <section aria-labelledby="groups-title" className="mt-12 pb-12">
+          <section aria-labelledby="groups-title" className="mt-12">
             <h2 id="groups-title" className={SECTION_TITLE_CLASSES}>
               Position groups
             </h2>
@@ -92,6 +93,22 @@ export function LeagueAnalysisView({
                 teams={teams}
                 leagueId={leagueId}
                 ownerRosterId={ownerRosterId}
+                owner={owner}
+              />
+            </div>
+          </section>
+          <section aria-labelledby="composition-title" className="mt-12 pb-12">
+            <h2 id="composition-title" className={SECTION_TITLE_CLASSES}>
+              Where each team’s trade value sits
+            </h2>
+            <p className="mt-1 max-w-prose text-sm text-pretty text-ink-muted">
+              Each bar splits a roster’s total player value by position: QB, RB,
+              WR and TE, left to right.
+            </p>
+            <div className="mt-4">
+              <CompositionBars
+                teams={teams}
+                leagueId={leagueId}
                 owner={owner}
               />
             </div>

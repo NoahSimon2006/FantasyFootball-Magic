@@ -188,7 +188,10 @@ function Drivers({ drivers }: { drivers: Driver[] }) {
   );
 }
 
-/** Value gaps (who comes out ahead) and depth discounts (an adjustment) look different. */
+/**
+ * Value gaps (who comes out ahead), depth discounts (an adjustment), and, for a trade inside
+ * a league, lineup changes and forced roster drops each get their own chip.
+ */
 function DriverChip({ driver }: { driver: Driver }) {
   if (driver.kind === "value_gap") {
     return (
@@ -216,6 +219,22 @@ function DriverChip({ driver }: { driver: Driver }) {
     );
   }
   const team = driver.side !== null ? ` · ${TEAM_NAME[driver.side]}` : "";
+  if (driver.kind === "lineup_change") {
+    // A lineup can get worse, so the sign is printed either way (never colour alone).
+    const sign = driver.amount > 0 ? "+" : driver.amount < 0 ? "−" : "";
+    return (
+      <Chip
+        tone={
+          driver.amount > 0 ? "rise" : driver.amount < 0 ? "fall" : "neutral"
+        }
+      >
+        {`Lineup${team} ${sign}${formatPoints(Math.abs(driver.amount))} pts/wk`}
+      </Chip>
+    );
+  }
+  if (driver.kind === "roster_drop") {
+    return <Chip tone="neutral">{`Roster drop${team}`}</Chip>;
+  }
   return (
     <Chip tone="neutral">
       <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3">

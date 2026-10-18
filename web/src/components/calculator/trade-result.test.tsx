@@ -44,6 +44,40 @@ describe("TradeResult", () => {
     );
   });
 
+  it("shows a league trade's lineup changes, signed, and its forced drop", () => {
+    render(
+      <TradeResult
+        evaluation={makeEvaluation({
+          drivers: [
+            {
+              kind: "lineup_change",
+              side: "a",
+              amount: 3.1,
+              label: "Your lineup gains 3.1 pts/week",
+            },
+            {
+              kind: "lineup_change",
+              side: "b",
+              amount: -0.8,
+              label: "Their lineup loses 0.8 pts/week",
+            },
+            {
+              kind: "roster_drop",
+              side: "b",
+              amount: 0,
+              label: "Team B would drop Test Player 2-7 to make room",
+            },
+          ],
+        })}
+      />,
+    );
+
+    const why = within(screen.getByRole("region", { name: "Why" }));
+    expect(why.getByText("Lineup · Team A +3.1 pts/wk")).toBeInTheDocument();
+    expect(why.getByText("Lineup · Team B −0.8 pts/wk")).toBeInTheDocument();
+    expect(why.getByText("Roster drop · Team B")).toBeInTheDocument();
+  });
+
   it("shows value gaps and depth discounts as different chips, with their reasons", () => {
     render(
       <TradeResult

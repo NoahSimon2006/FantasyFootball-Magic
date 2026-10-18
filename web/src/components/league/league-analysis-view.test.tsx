@@ -26,6 +26,7 @@ describe("LeagueAnalysisView", () => {
       "Notes on this league",
       "Power rankings",
       "Position groups",
+      "Where each team’s trade value sits",
     ]);
   });
 
