@@ -6,7 +6,7 @@ Redraft fantasy football trade values, built from real trades.
 
 Fantasy Magic studies trades that actually happened in public Sleeper leagues to estimate what each player is worth. Those values power a trade calculator ("am I getting value?"), a trending page (who's rising and falling), and trade targets for your own Sleeper roster.
 
-**Status:** early development, working end to end. The data pipeline, value model v0, API and website exist; value model v1 (learned from real trades) and the AI trade advisor are next. See the [roadmap](#roadmap).
+**Status:** early development, working end to end. The data pipeline, value model v0, league analyzer, API and website exist; validating the team grades, value model v1 (learned from real trades) and the AI trade advisor are next. See the [roadmap](#roadmap).
 
 ## How values work today (v0)
 
@@ -33,6 +33,11 @@ Interactive docs at `/docs` when the API is running. The website calls it throug
 | `POST /api/v1/trades/evaluate` | Who wins a trade, by how much, and why |
 | `GET /api/v1/trending` | Most-traded players, plus risers and fallers in value |
 | `GET /api/v1/players?q=` | Find players by name |
+| `GET /api/v1/sleeper/users/{username}/leagues` | A user's current-season leagues |
+| `GET /api/v1/sleeper/leagues/{id}/analysis` | Every team's power score and per-position rank in the league |
+| `GET /api/v1/sleeper/leagues/{id}/teams/{roster_id}/targets` | Trades that raise this team's best lineup at a fair market price |
+| `GET /api/v1/sleeper/leagues/{id}/teams/{roster_id}/waivers` | Free agents who would raise the lineup, and who to drop |
+| `POST /api/v1/sleeper/leagues/{id}/trades/evaluate` | A trade between two teams in a league: market verdict plus both lineup changes |
 | `GET /api/v1/health` | Liveness check |
 
 ## Run it locally
@@ -84,13 +89,49 @@ The API tests run against a real Postgres (a separate `fantasy_magic_test` datab
 
 ## Roadmap
 
+Done:
+
 - [x] Skeleton: Postgres in Docker, FastAPI with migrations, Next.js site, tests and CI
 - [x] Data: rate-limited Sleeper client, league crawler, trade and projection ingest
-- [x] Value model v0 (projections over replacement) with trade calculator, rankings, and trending endpoints
-- [ ] Website: trade calculator, rankings, and trending pages
-- [ ] Trade targets from your own Sleeper roster (lineup-aware verdicts)
-- [ ] Value model v1 learned from real trades, backtested against v0, with evidence and uncertainty shown for every value
-- [ ] AI trade advisor, with an evaluation suite that scores its answers
+- [x] Value model v0 (projections over replacement) with trade calculator, rankings, and trending
+- [x] League import: enter a Sleeper username, see every team ranked within its league (1st of 12) by position group, with a power chart and rank heatmap
+- [x] Lineup-aware trades inside a league: trade targets, waiver pickups, and a trade builder that shows how both teams' best weekly lineups change
+- [x] Site redesign: one design system across home, league, calculator, rankings, trending, and methodology
+
+Next:
+
+- [ ] Validate the team grades: a pre-registered test on 400 sampled public leagues. Snapshot rosters at week 6, then check whether the rank-based power score predicts weeks 7-14 results better than simple baselines (published with the methodology, whatever the result)
+- [ ] Robustness sweep: how much do the rankings move if the projections, replacement level, or bench weight change?
+- [ ] Measured latency and a short demo recording
+- [ ] Accessibility pass (keyboard, screen reader, 360 px layouts)
+
+Later, by theme:
+
+AI engineering
+
+- [ ] AI trade advisor and a league assistant ("who should I trade for?") that calls the league, targets, and waiver endpoints as tools, with cost and latency tracked per request
+- [ ] Evaluation suite and dashboard: scored cases per prompt and model version, with regressions flagged
+- [ ] MCP server exposing valuation and league analysis to any MCP client
+
+Data and modeling
+
+- [ ] Value model v1 learned from real trades, backtested against v0, with calibrated uncertainty shown for every value
+- [ ] Monte Carlo playoff and title odds for every team, checked against real outcomes
+- [ ] Public methodology notebook: data, baselines, the pre-registered validation result, and failure cases
+
+Engineering
+
+- [ ] Deploy with CI/CD (respecting the data source's non-commercial terms)
+- [ ] Browser end-to-end tests (Playwright) and automated accessibility checks in CI
+- [ ] Caching and scheduled jobs for weekly projection and roster snapshots
+- [ ] Structured logs, request tracing, and a load test with the latency numbers published
+
+Product
+
+- [ ] Weekly start/sit assistant built on the existing lineup optimizer
+- [ ] Shareable read-only league report
+- [ ] Trade-deadline alerts when a target's value moves
+- [ ] Keeper and dynasty support (multi-year values; dynasty leagues are refused today on purpose)
 
 ## Data
 
