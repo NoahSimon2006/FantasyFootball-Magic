@@ -116,7 +116,7 @@ Looks up what players are worth, for questions with no trade in them.
 - **Input:** format, plus either `player_ids` (up to 20) or `position` and `limit` (up to 50).
 - **Output:** for each player, projected points, value, overall and position rank, and `value_status`. Also the snapshot date and weeks covered.
 - **Errors:** `PLAYER_NOT_FOUND`, `VALUES_UNAVAILABLE`, `VALIDATION_ERROR`.
-- **Wraps:** `compute_values` in `services/values.py`.
+- **Wraps:** `compute_values` in `services/values.py`. That returns only players with projections, so the tool also looks up the rest in `players`, the way `players_for_trade` does. Otherwise it couldn't tell an unknown id from a player with no projection.
 
 ### `evaluate_trade`
 
@@ -173,7 +173,7 @@ Puka Nacua is a real `no_projection` case: he's on injured reserve and has no ro
 
 ### Missing league format
 
-- **No QB in the trade:** assume 12-team, full PPR, 1QB, and say so. Full PPR with 1QB is the most common setup among the redraft leagues we crawled (4,539 of 6,126).
+- **No QB in the trade:** assume 12-team, full PPR, 1QB, and say so. Full PPR with 1QB is the most common setup among the redraft leagues we crawled (4,539 of 6,126). 12 teams matches the default the API already uses, although 10-team leagues are more common in the crawl (2,269 against 1,576).
 - **A QB in the trade and the user didn't say 1QB or superflex:** ask. The Burrow example shows the answer can reverse.
 - **Unsupported format:** the tools cover 0 to 1 point per reception. For anything else the advisor says it isn't supported and doesn't round to the nearest one. Custom lineups and TE bonuses aren't covered either.
 
