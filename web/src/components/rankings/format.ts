@@ -36,6 +36,21 @@ export function formatPoints(points: number): string {
   return withMinusSign(POINTS.format(points));
 }
 
+/**
+ * True for a player the model has no projection for (injured, or a kicker or defense). The
+ * API sends him value 0 with no rank, while a projected player worth 0 does have a rank, so
+ * showing both as "0.0" would call an unknown player worthless.
+ */
+export function hasNoProjection(player: {
+  value: number;
+  overall_rank: number | null;
+}): boolean {
+  return player.value === 0 && player.overall_rank === null;
+}
+
+/** What to show in place of the numbers for a player with no projection. */
+export const NO_PROJECTION = "No projection";
+
 /** A change in points with its sign spelled out: "+6.2", "−3.0", "0.0". */
 export function formatSignedPoints(change: number): string {
   return withMinusSign(SIGNED_POINTS.format(change));

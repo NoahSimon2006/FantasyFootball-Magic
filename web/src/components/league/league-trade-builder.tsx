@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 import { TradeResult } from "@/components/calculator/trade-result";
-import { formatPoints } from "@/components/rankings/format";
+import { formatPoints, NO_PROJECTION } from "@/components/rankings/format";
 import { browserApi, type ApiClient } from "@/lib/api/client";
 
 import {
@@ -309,7 +309,7 @@ function RosterPicker({
         {full ? " · a side holds at most 10 players" : ""}
       </p>
       <ul className="mt-2 border-y border-rule">
-        {(team?.players ?? []).map(({ player }) => {
+        {(team?.players ?? []).map(({ player, valued }) => {
           const checked = picked.includes(player.player_id);
           return (
             <li
@@ -331,9 +331,15 @@ function RosterPicker({
                     {player.position} · {player.team ?? "FA"}
                   </span>
                 </span>
-                <span className="font-mono text-sm">
-                  {formatPoints(player.value)}
-                </span>
+                {valued ? (
+                  <span className="font-mono text-sm">
+                    {formatPoints(player.value)}
+                  </span>
+                ) : (
+                  <span className="text-sm text-ink-muted">
+                    {NO_PROJECTION}
+                  </span>
+                )}
               </label>
             </li>
           );

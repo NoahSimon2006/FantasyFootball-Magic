@@ -1,8 +1,27 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { makeEvaluation } from "./test-factories";
+import {
+  makeEvaluation,
+  makePlayerValue,
+  makeUnprojected,
+  makeWorthlessSide,
+} from "./test-factories";
 import { TradeResult, verdictSummary } from "./trade-result";
+
+/** What the API sends when neither side has any value: "even", all zeros. */
+const WORTHLESS = makeEvaluation({
+  side_a: makeWorthlessSide(makeUnprojected()),
+  side_b: makeWorthlessSide(
+    makePlayerValue({ value: 0, ros_points: 12.3, overall_rank: 300 }),
+  ),
+  verdict: "even",
+  margin: 0,
+  margin_share: 0,
+  drivers: [
+    { kind: "value_gap", side: null, amount: 0, label: "Nothing to compare" },
+  ],
+});
 
 describe("TradeResult", () => {
   it.each([
@@ -123,6 +142,28 @@ describe("TradeResult", () => {
     ).toHaveTextContent("60.5");
   });
 
+  it("says there is nothing to compare when both sides total 0", () => {
+    render(<TradeResult evaluation={WORTHLESS} />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Nothing to compare" }),
+    ).toBeInTheDocument();
+    // No 50/50 balance bar, "0.0 points apart" or "Value gap 0.0": each reads as a fair trade.
+    expect(screen.queryByRole("figure")).not.toBeInTheDocument();
+    expect(screen.queryByText(/value points apart/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Value gap/)).not.toBeInTheDocument();
+  });
+
+  it("shows “No projection” for an unprojected player but 0.0 for a projected one", () => {
+    render(<TradeResult evaluation={WORTHLESS} />);
+
+    const unprojected = screen.getByRole("row", { name: /Denver Broncos/ });
+    expect(unprojected).toHaveTextContent("No projection");
+    expect(unprojected).not.toHaveTextContent("0.0");
+    const projected = screen.getByRole("row", { name: /Ja'Marr Chase/ });
+    expect(projected).toHaveTextContent("12.30.0#300");
+  });
+
   it("explains the v0 method in plain English and dates the snapshot", () => {
     render(<TradeResult evaluation={makeEvaluation()} />);
 
@@ -139,6 +180,12 @@ describe("TradeResult", () => {
 });
 
 describe("verdictSummary", () => {
+  it("announces that there is nothing to compare, not a close call", () => {
+    expect(verdictSummary(WORTHLESS)).toBe(
+      "Nothing to compare: neither side has any trade value.",
+    );
+  });
+
   it("reads a win and a draw as one sentence each", () => {
     expect(verdictSummary(makeEvaluation({ verdict: "b", margin: 3 }))).toBe(
       "Team B wins by 3.0 value points.",

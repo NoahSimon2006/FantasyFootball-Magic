@@ -69,6 +69,14 @@ function problemFor(status: number, body: unknown): LeagueTradeProblem {
         body: "The rosters come from Sleeper, and it didn’t respond in time. Evaluate again in a minute.",
         retry: true,
       };
+    case "VALIDATION_ERROR":
+      // The API's message names request fields ("body.receives_a: ..."), so it isn't shown.
+      return {
+        title: "The trade couldn’t be evaluated",
+        body: "The API didn’t accept this trade. Reload the page, pick the players again, then evaluate.",
+        retry: false,
+        code: error.code,
+      };
     default:
       return {
         title: "The trade couldn’t be evaluated",

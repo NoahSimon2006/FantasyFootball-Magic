@@ -160,6 +160,38 @@ describe("TradeCalculator", () => {
     );
   });
 
+  it("offers a retry on a 500 the API itself answered", async () => {
+    renderCalculator(() =>
+      apiErrorResponse(500, "INTERNAL_ERROR", "Something went wrong."),
+    );
+
+    await buildTradeAndEvaluate();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The evaluation failed",
+    );
+    expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+  });
+
+  it("explains a refused trade (422) in words, without a retry", async () => {
+    renderCalculator(() =>
+      apiErrorResponse(
+        422,
+        "VALIDATION_ERROR",
+        "body: Value error, each team must receive at least one player",
+      ),
+    );
+
+    await buildTradeAndEvaluate();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Check that each side has 1 to 10 players",
+    );
+    expect(
+      screen.queryByRole("button", { name: "Try again" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("says the API can't be reached when the request fails", async () => {
     renderCalculator(() => {
       throw new TypeError("Failed to fetch");

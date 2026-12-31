@@ -23,6 +23,22 @@ export type MoversHistory =
   /** No projections have been loaded at all yet. */
   | { kind: "no-projections" };
 
+/** Whole days between two of the API's calendar dates; null if either can't be read. */
+export function daysBetween(earlier: string, later: string): number | null {
+  const ms =
+    Date.parse(`${later}T00:00:00Z`) - Date.parse(`${earlier}T00:00:00Z`);
+  return Number.isNaN(ms) ? null : Math.round(ms / 86_400_000);
+}
+
+/**
+ * The API compares with the newest snapshot at least `days` old, so after a break in data
+ * loading the gap can be far longer than the window asked for. A few extra days is normal;
+ * from double the window on, the page says so.
+ */
+export function isLongGap(gap: number, days: number): boolean {
+  return gap >= 2 * days;
+}
+
 export interface TrendingData {
   trending: TrendingResponse;
   history: MoversHistory;

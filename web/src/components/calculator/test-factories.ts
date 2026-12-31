@@ -39,6 +39,30 @@ export function makePlayerValue(
   };
 }
 
+/** An injured player, kicker or defense: the API sends zeros and no ranks. */
+export function makeUnprojected(
+  overrides: Partial<PlayerValue> = {},
+): PlayerValue {
+  return makePlayerValue({
+    player_id: "DEN",
+    name: "Denver Broncos",
+    position: "DEF",
+    team: "DEN",
+    ros_points: 0,
+    value: 0,
+    overall_rank: null,
+    position_rank: null,
+    ...overrides,
+  });
+}
+
+/** A side whose players are all worth 0. */
+export function makeWorthlessSide(
+  player: PlayerValue,
+): TradeEvaluation["side_a"] {
+  return { players: [player], raw_total: 0, adjusted_total: 0 };
+}
+
 /** A 1-for-1 trade that Team A wins by 10.5 value points. */
 export function makeEvaluation(
   overrides: Partial<TradeEvaluation> = {},

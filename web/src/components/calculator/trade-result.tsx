@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useId } from "react";
 
+import { hasNoProjection, NO_PROJECTION } from "@/components/rankings/format";
 import { Chip } from "@/components/ui/chip";
 import { describeFormat } from "@/lib/league-format";
 
@@ -31,8 +32,24 @@ const METHOD_DESCRIPTION: Record<TradeEvaluation["method"], string> = {
     "Values come from model v0: each player's projected rest-of-season fantasy points above a replacement-level player in this league format. It uses projections only, with no evidence from real trades yet.",
 };
 
+const NOTHING_TO_COMPARE = "Nothing to compare";
+
+/**
+ * Two sides worth nothing. The API's verdict is "even" here too, but "Too close to call"
+ * would read as a fair trade when there is no value on either side to weigh.
+ */
+function isWorthless(evaluation: TradeEvaluation): boolean {
+  return (
+    evaluation.side_a.adjusted_total === 0 &&
+    evaluation.side_b.adjusted_total === 0
+  );
+}
+
 /** One sentence for screen readers when a verdict arrives. */
 export function verdictSummary(evaluation: TradeEvaluation): string {
+  if (isWorthless(evaluation)) {
+    return `${NOTHING_TO_COMPARE}: neither side has any trade value.`;
+  }
   const margin = formatPoints(evaluation.margin);
   return evaluation.verdict === "even"
     ? `Too close to call: the sides are ${margin} value points apart.`
@@ -53,6 +70,11 @@ export function TradeResult({
 }) {
   const headingId = useId();
   const { verdict, margin, margin_share: marginShare } = evaluation;
+  const worthless = isWorthless(evaluation);
+  const unprojected = [
+    ...evaluation.side_a.players,
+    ...evaluation.side_b.players,
+  ].some(hasNoProjection);
 
   return (
     <article
@@ -68,31 +90,55 @@ export function TradeResult({
             id={headingId}
             className="mt-2 font-display text-4xl leading-tight font-bold text-balance text-ink sm:text-5xl"
           >
-            {HEADLINE[verdict]}
+            {worthless ? NOTHING_TO_COMPARE : HEADLINE[verdict]}
           </h2>
         </div>
-        <p className="sm:text-right">
-          <span className="block font-mono text-6xl leading-none font-semibold text-ink sm:text-7xl">
-            {formatPoints(margin)}
-          </span>
-          <span className="mt-2 block text-sm text-ink-muted">
-            {verdict === "even" ? "value points apart" : "value points ahead"} ·{" "}
-            {formatPercent(marginShare)} of the larger side
-          </span>
-        </p>
+        {worthless ? null : (
+          <p className="sm:text-right">
+            <span className="block font-mono text-6xl leading-none font-semibold text-ink sm:text-7xl">
+              {formatPoints(margin)}
+            </span>
+            <span className="mt-2 block text-sm text-ink-muted">
+              {verdict === "even" ? "value points apart" : "value points ahead"}{" "}
+              · {formatPercent(marginShare)} of the larger side
+            </span>
+          </p>
+        )}
       </div>
 
-      <BalanceBar
-        a={evaluation.side_a.adjusted_total}
-        b={evaluation.side_b.adjusted_total}
-      />
+      {worthless ? (
+        <p className="mt-4 max-w-prose text-pretty text-ink-muted">
+          Nobody on either side is projected to beat a free agent, so there is
+          no value to weigh. This doesn&apos;t mean the trade is fair.
+        </p>
+      ) : (
+        <BalanceBar
+          a={evaluation.side_a.adjusted_total}
+          b={evaluation.side_b.adjusted_total}
+        />
+      )}
 
-      <Drivers drivers={evaluation.drivers} />
+      {/* With no value on either side, a "Value gap 0.0" reason would only repeat the headline. */}
+      <Drivers
+        drivers={
+          worthless
+            ? evaluation.drivers.filter((driver) => driver.kind !== "value_gap")
+            : evaluation.drivers
+        }
+      />
 
       <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
         <SideTable side="a" values={evaluation.side_a} />
         <SideTable side="b" values={evaluation.side_b} />
       </div>
+
+      {unprojected ? (
+        <p className="mt-4 text-sm text-pretty text-ink-muted">
+          &ldquo;No projection&rdquo; means the model can&apos;t value that
+          player, not that he is worthless: he may be injured, or be a kicker or
+          defense. He adds 0 to his side&apos;s total.
+        </p>
+      ) : null}
 
       <p className="mt-8 border-t border-rule pt-4 text-xs leading-relaxed text-ink-muted">
         {METHOD_DESCRIPTION[evaluation.method]} Projections as of{" "}
@@ -118,9 +164,8 @@ export function TradeResult({
  * balances.
  */
 function BalanceBar({ a, b }: { a: number; b: number }) {
-  const total = a + b;
-  // Values are never negative, so the only degenerate case is two worthless sides.
-  const shareA = total > 0 ? a / total : 0.5;
+  // Never 0 / 0: two worthless sides get no bar (see isWorthless).
+  const shareA = a / (a + b);
 
   return (
     <figure className="mt-8">
@@ -287,22 +332,30 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
                   : ""}
               </span>
             </th>
-            <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
-              {formatPoints(player.ros_points)}
-            </td>
-            <td className="py-2.5 pl-2 text-right font-mono font-semibold text-ink">
-              {formatPoints(player.value)}
-            </td>
-            <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
-              {player.overall_rank !== null ? (
-                `#${player.overall_rank}`
-              ) : (
-                <>
-                  <span aria-hidden="true">—</span>
-                  <span className="sr-only">Unranked</span>
-                </>
-              )}
-            </td>
+            {hasNoProjection(player) ? (
+              <td colSpan={3} className="py-2.5 pl-2 text-right text-ink-muted">
+                {NO_PROJECTION}
+              </td>
+            ) : (
+              <>
+                <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
+                  {formatPoints(player.ros_points)}
+                </td>
+                <td className="py-2.5 pl-2 text-right font-mono font-semibold text-ink">
+                  {formatPoints(player.value)}
+                </td>
+                <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
+                  {player.overall_rank !== null ? (
+                    `#${player.overall_rank}`
+                  ) : (
+                    <>
+                      <span aria-hidden="true">—</span>
+                      <span className="sr-only">Unranked</span>
+                    </>
+                  )}
+                </td>
+              </>
+            )}
           </tr>
         ))}
       </tbody>

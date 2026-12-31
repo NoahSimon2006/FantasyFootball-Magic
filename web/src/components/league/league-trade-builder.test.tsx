@@ -56,6 +56,32 @@ describe("LeagueTradeBuilder", () => {
     });
   });
 
+  it("shows “No projection” for a rostered player the model can't value", () => {
+    const [first] = teams;
+    if (!first) throw new Error("fixture has no teams");
+    render(
+      <LeagueTradeBuilder
+        leagueId={LEAGUE_ID}
+        teams={[
+          {
+            ...first,
+            players: [
+              makeRosterPlayer({
+                valued: false,
+                player: { name: "Test Kicker", position: "K", value: 0 },
+              }),
+            ],
+          },
+        ]}
+        initial={NO_QUERY}
+      />,
+    );
+
+    expect(
+      screen.getByRole("checkbox", { name: /Test Kicker.*No projection/ }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the market verdict and both lineup deltas", async () => {
     renderBuilder({ a: 1, b: 2, give: ["test-player-1-2"], get: [] });
 

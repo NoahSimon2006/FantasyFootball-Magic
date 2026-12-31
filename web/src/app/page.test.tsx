@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { connection } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LiveTopValues } from "@/components/home/live-top-values";
@@ -12,6 +13,8 @@ import HomePage from "./page";
 
 // Outside Next.js there is no cache to configure.
 vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+// connection() resolves once there is a request; during `next build` it never does.
+vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
 const PLAYERS = Array.from({ length: 10 }, (_, index) =>
   makePlayerValue({
@@ -95,6 +98,16 @@ describe("Home page", () => {
 
     const table = await screen.findByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(11);
+  });
+
+  it("doesn't call the API until there is a request, so the build works without it", async () => {
+    vi.mocked(connection).mockReturnValueOnce(new Promise<void>(() => {}));
+
+    void LiveTopValues();
+    // Long enough for a read that didn't wait to have reached fetch.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("says plainly when no projections are loaded yet", async () => {

@@ -65,8 +65,8 @@ describe("TrendingView", () => {
   it("says which two snapshots risers and fallers compare", () => {
     renderView();
 
-    expect(screen.getByText(/Projection changes since/).textContent).toMatch(
-      /^Projection changes since Oct 7, 2026, using projections from Oct 14, 2026\. Players are ranked by the change in their own projected rest-of-season points\./,
+    expect(screen.getByText(/^Projection changes over/).textContent).toMatch(
+      /^Projection changes over 7 days, from Oct 7, 2026 to Oct 14, 2026\. Players are ranked by the change in their own projected rest-of-season points\./,
     );
   });
 
@@ -164,7 +164,7 @@ describe("TrendingView", () => {
     });
 
     expect(
-      screen.getByText("No redraft trades recorded in the last 7 days yet."),
+      screen.getByText("No redraft trades recorded in the last 7 days."),
     ).toBeInTheDocument();
   });
 
@@ -181,9 +181,45 @@ describe("TrendingView", () => {
 
     expect(
       screen.getByText(
-        "No player's projection rose by half a point or more over this window.",
+        "No player's projection rose by half a point or more over 7 days.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("describes the movers by the real gap between snapshots, and says it's long", () => {
+    renderView({
+      result: {
+        kind: "ok",
+        data: {
+          trending: makeTrendingResponse(),
+          history: {
+            kind: "ready",
+            snapshotDate: "2026-12-31",
+            comparedTo: "2026-10-16",
+          },
+        },
+      },
+    });
+
+    expect(
+      screen.getByRole("table", {
+        name: "Risers: biggest projected-points gains over 76 days",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", {
+        name: "Fallers: biggest projected-points drops over 76 days",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Risers and fallers cover 76 days, not 7.",
+    );
+  });
+
+  it("adds no note when the gap matches the window", () => {
+    renderView();
+
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
 
   it("credits Sleeper as the source of the data", () => {

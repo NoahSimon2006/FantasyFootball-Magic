@@ -8,6 +8,8 @@ interface ProblemCopy {
   body: string;
   /** Whether trying the same trade again can help (vs. the trade itself needing a change). */
   retry: boolean;
+  /** The API's own words, shown small: exact, but written for developers. */
+  detail?: string;
 }
 
 const LIST = new Intl.ListFormat("en-US", {
@@ -52,14 +54,16 @@ export function describeProblem(
     case "rejected":
       return {
         title: "This trade can't be evaluated",
-        body: `The API turned it down: ${problem.message}`,
+        body: "The API didn't accept it. Check that each side has 1 to 10 players and that nobody is listed twice. If that all looks right, reload the page and build the trade again.",
         retry: false,
+        detail: problem.message,
       };
     case "server":
       return {
         title: "The evaluation failed",
-        body: `The API hit an error (${problem.message}). Try again in a moment.`,
+        body: "The API is running, but it hit an error on this trade. Try again in a moment.",
         retry: true,
+        detail: problem.message,
       };
     case "unreachable":
       return {
@@ -126,6 +130,11 @@ export function EvaluationProblemPanel({
         >
           Try again
         </button>
+      ) : null}
+      {copy.detail ? (
+        <p className="mt-3 font-mono text-xs break-words text-ink-faint">
+          API message: {copy.detail}
+        </p>
       ) : null}
     </div>
   );

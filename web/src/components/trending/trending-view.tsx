@@ -8,7 +8,13 @@ import type { Outcome } from "@/lib/api/read-api";
 import { HistoryNotice } from "./history-notice";
 import { MostTradedTable } from "./most-traded-table";
 import { MoversTable } from "./movers-table";
-import type { TrendingData } from "./types";
+import {
+  daysBetween,
+  isLongGap,
+  type MoversHistory,
+  type TrendingData,
+  type TrendingResponse,
+} from "./types";
 
 /**
  * Everything below the controls on /trending, for whichever outcome the API read had.
@@ -70,62 +76,13 @@ export function TrendingView({
           <MostTradedTable players={trending.most_traded} days={days} />
         ) : (
           <EmptyNote>
-            No redraft trades recorded in the last {days} days yet.
+            No redraft trades recorded in the last {days} days.
           </EmptyNote>
         )}
       </section>
 
       {history.kind === "ready" ? (
-        <div className="space-y-6">
-          <p className="text-sm text-ink-muted">
-            Projection changes since{" "}
-            <time dateTime={history.comparedTo}>
-              {formatDate(history.comparedTo)}
-            </time>
-            , using projections from{" "}
-            <time dateTime={history.snapshotDate}>
-              {formatDate(history.snapshotDate)}
-            </time>
-            . Players are ranked by the change in their own projected
-            rest-of-season points. Value is shown too, but it also moves when
-            the position&apos;s replacement level does, so it isn&apos;t what
-            the lists are ranked by.
-          </p>
-          <div className="grid gap-12 lg:grid-cols-2">
-            <section aria-labelledby="risers-title">
-              <SectionHeading id="risers-title" title="Risers">
-                Biggest gains in projected points.
-              </SectionHeading>
-              {trending.risers.length > 0 ? (
-                <MoversTable
-                  moves={trending.risers}
-                  caption={`Risers: biggest projected-points gains over ${days} days`}
-                />
-              ) : (
-                <EmptyNote>
-                  No player&apos;s projection rose by half a point or more over
-                  this window.
-                </EmptyNote>
-              )}
-            </section>
-            <section aria-labelledby="fallers-title">
-              <SectionHeading id="fallers-title" title="Fallers">
-                Biggest drops in projected points.
-              </SectionHeading>
-              {trending.fallers.length > 0 ? (
-                <MoversTable
-                  moves={trending.fallers}
-                  caption={`Fallers: biggest projected-points drops over ${days} days`}
-                />
-              ) : (
-                <EmptyNote>
-                  No player&apos;s projection fell by half a point or more over
-                  this window.
-                </EmptyNote>
-              )}
-            </section>
-          </div>
-        </div>
+        <Movers trending={trending} history={history} days={days} />
       ) : (
         <HistoryNotice history={history} days={days} />
       )}
@@ -133,6 +90,83 @@ export function TrendingView({
       <p className="text-xs text-ink-muted">
         Trades come from public Sleeper leagues; projections come from Sleeper.
       </p>
+    </div>
+  );
+}
+
+/** Risers and fallers, described by the gap between the two snapshots really compared. */
+function Movers({
+  trending,
+  history,
+  days,
+}: {
+  trending: TrendingResponse;
+  history: Extract<MoversHistory, { kind: "ready" }>;
+  days: number;
+}) {
+  const gap = daysBetween(history.comparedTo, history.snapshotDate);
+  const span =
+    gap === null
+      ? `since ${formatDate(history.comparedTo)}`
+      : `over ${gap} ${gap === 1 ? "day" : "days"}`;
+  return (
+    <div className="space-y-6">
+      {gap !== null && isLongGap(gap, days) ? (
+        <p
+          role="note"
+          className="border-l-2 border-signal py-1 pl-3 text-sm text-ink"
+        >
+          Risers and fallers cover {gap} days, not {days}. The newest earlier
+          projections that are at least {days} days old are from{" "}
+          {formatDate(history.comparedTo)}, so these lists show a much longer
+          stretch than the window you picked.
+        </p>
+      ) : null}
+      <p className="text-sm text-ink-muted">
+        Projection changes {gap === null ? "" : `${span}, `}from{" "}
+        <time dateTime={history.comparedTo}>
+          {formatDate(history.comparedTo)}
+        </time>{" "}
+        to{" "}
+        <time dateTime={history.snapshotDate}>
+          {formatDate(history.snapshotDate)}
+        </time>
+        . Players are ranked by the change in their own projected rest-of-season
+        points. Value is shown too, but it also moves when the position&apos;s
+        replacement level does, so it isn&apos;t what the lists are ranked by.
+      </p>
+      <div className="grid gap-12 lg:grid-cols-2">
+        <section aria-labelledby="risers-title">
+          <SectionHeading id="risers-title" title="Risers">
+            Biggest gains in projected points.
+          </SectionHeading>
+          {trending.risers.length > 0 ? (
+            <MoversTable
+              moves={trending.risers}
+              caption={`Risers: biggest projected-points gains ${span}`}
+            />
+          ) : (
+            <EmptyNote>
+              No player&apos;s projection rose by half a point or more {span}.
+            </EmptyNote>
+          )}
+        </section>
+        <section aria-labelledby="fallers-title">
+          <SectionHeading id="fallers-title" title="Fallers">
+            Biggest drops in projected points.
+          </SectionHeading>
+          {trending.fallers.length > 0 ? (
+            <MoversTable
+              moves={trending.fallers}
+              caption={`Fallers: biggest projected-points drops ${span}`}
+            />
+          ) : (
+            <EmptyNote>
+              No player&apos;s projection fell by half a point or more {span}.
+            </EmptyNote>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { formatPoints } from "./format";
+import { formatPoints, hasNoProjection, NO_PROJECTION } from "./format";
 import { PlayerName } from "./player-name";
 import {
   TABLE_CELL_CLASSES as CELL_CLASSES,
@@ -69,28 +69,36 @@ export function RankingsTable({
               <th scope="row" className={`${CELL_CLASSES} font-normal`}>
                 <PlayerName player={player} />
               </th>
-              <td className={`${CELL_CLASSES} ${NUMERIC}`}>
-                {formatPoints(player.ros_points)}
-              </td>
-              <td className={CELL_CLASSES}>
-                <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="block h-1 w-20 shrink-0 overflow-hidden rounded-xs bg-well sm:w-40"
-                  >
-                    <span
-                      data-testid="value-bar"
-                      className="block h-full bg-ink-muted"
-                      style={{
-                        width: `${(valueShare(player.value, topValue) * 100).toFixed(1)}%`,
-                      }}
-                    />
-                  </span>
-                  <span className="font-mono font-semibold text-ink">
-                    {formatPoints(player.value)}
-                  </span>
-                </div>
-              </td>
+              {hasNoProjection(player) ? (
+                <td colSpan={2} className={`${CELL_CLASSES} text-ink-muted`}>
+                  {NO_PROJECTION}
+                </td>
+              ) : (
+                <>
+                  <td className={`${CELL_CLASSES} ${NUMERIC}`}>
+                    {formatPoints(player.ros_points)}
+                  </td>
+                  <td className={CELL_CLASSES}>
+                    <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="block h-1 w-20 shrink-0 overflow-hidden rounded-xs bg-well sm:w-40"
+                      >
+                        <span
+                          data-testid="value-bar"
+                          className="block h-full bg-ink-muted"
+                          style={{
+                            width: `${(valueShare(player.value, topValue) * 100).toFixed(1)}%`,
+                          }}
+                        />
+                      </span>
+                      <span className="font-mono font-semibold text-ink">
+                        {formatPoints(player.value)}
+                      </span>
+                    </div>
+                  </td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>

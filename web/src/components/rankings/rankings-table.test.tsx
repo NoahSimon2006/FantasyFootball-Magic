@@ -67,6 +67,21 @@ describe("RankingsTable", () => {
     ).toEqual(["100%", "25%"]);
   });
 
+  it("shows “No projection” instead of a bare 0 for an unprojected player", () => {
+    render(
+      <RankingsTable
+        caption={CAPTION}
+        players={[
+          makePlayerValue({ value: 0, ros_points: 0, overall_rank: null }),
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(
+      ["—", "No projection"],
+    );
+  });
+
   it("marks a player without a team as a free agent", () => {
     render(
       <RankingsTable

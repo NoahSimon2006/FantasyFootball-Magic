@@ -55,6 +55,24 @@ describe("evaluateLeagueTrade", () => {
     });
   });
 
+  it.each([
+    ["INTERNAL_ERROR", 500, true],
+    ["VALIDATION_ERROR", 422, false],
+  ])("offers a retry on %s: %s → %s", async (code, status, retry) => {
+    const { client } = fakeApiClient(() =>
+      apiErrorResponse(status, code, "test error"),
+    );
+
+    const outcome = await evaluateLeagueTrade(
+      client,
+      "123",
+      SELECTION,
+      new AbortController().signal,
+    );
+
+    expect(outcome).toMatchObject({ ok: false, problem: { retry, code } });
+  });
+
   it("reports an unreachable API as retryable", async () => {
     const { client } = fakeApiClient(() => {
       throw new TypeError("fetch failed");
