@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 
 from app.errors import register_error_handlers
+from app.logging_config import install_access_log_redaction
 from app.routers import health, leagues, methodology, players, trades, trending, values
+
+install_access_log_redaction()
 
 app = FastAPI(
     title="Fantasy Magic API",

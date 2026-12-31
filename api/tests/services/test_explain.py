@@ -27,6 +27,23 @@ def test_an_even_trade_says_too_close_to_call() -> None:
     assert drivers[0].label.startswith("Too close to call")
 
 
+def test_two_worthless_sides_say_there_is_nothing_to_compare() -> None:
+    values = {"bench1": 0.0, "bench2": 0.0}
+
+    drivers = build_drivers(evaluate_trade(["bench1"], ["bench2"], values))
+
+    assert [(d.kind, d.side, d.amount) for d in drivers] == [("value_gap", None, 0.0)]
+    assert drivers[0].label == (
+        "Nothing to compare: neither side has any projected value over a free agent"
+    )
+
+
+def test_an_exact_tie_between_valued_players_is_still_too_close_to_call() -> None:
+    drivers = build_drivers(evaluate_trade(["mid1"], ["mid2"], VALUES))
+
+    assert drivers[0].label.startswith("Too close to call")
+
+
 def test_extra_players_show_their_depth_discount_as_its_own_driver() -> None:
     drivers = build_drivers(evaluate_trade(["star"], ["mid1", "mid2"], VALUES))
 

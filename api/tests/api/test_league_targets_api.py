@@ -169,6 +169,11 @@ def test_bad_team_route_params_are_validation_errors(serve: Serve, url: str) -> 
         {"receives_b": ["w3"]},  # w3 on both sides
         {"receives_a": [f"p{i}" for i in range(20)]},
         {"roster_a": 0},
+        {"receives_a": ["\u0000"]},
+        {"receives_a": ["\u0669"]},  # an Arabic digit
+        {"receives_a": ["w3\n"]},
+        {"receives_a": ["9" * 21]},
+        {"side_a": ["w3"]},  # not a field
     ],
 )
 def test_a_malformed_trade_is_a_validation_error(serve: Serve, change: dict[str, Any]) -> None:
@@ -181,6 +186,15 @@ def test_a_malformed_trade_is_a_validation_error(serve: Serve, change: dict[str,
         "VALIDATION_ERROR",
         [],
     )
+
+
+@pytest.mark.parametrize("empty_side", ["receives_a", "receives_b"])
+def test_a_one_sided_league_trade_is_allowed(serve: Serve, empty_side: str) -> None:
+    # On purpose, unlike the calculator: the lineup change answers a real question here ("what
+    # if I give him away?"), and the web builder asks for a player "on either side".
+    response = serve(three_team_sleeper()).post(TRADE_URL, json={**PLANTED_SWAP, empty_side: []})
+
+    assert response.status_code == 200
 
 
 @pytest.mark.parametrize("route", ROUTES)

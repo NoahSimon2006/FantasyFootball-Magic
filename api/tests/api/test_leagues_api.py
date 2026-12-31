@@ -230,7 +230,7 @@ def test_a_grade_is_a_rank_in_the_league(analysis: Serve) -> None:
     assert (rb["rank"], rb["of"], rb["tied"]) == (1, 3, False)
 
 
-@pytest.mark.parametrize("league_id", ["abc", "1" * 21, "12 34", "-5"])
+@pytest.mark.parametrize("league_id", ["abc", "1" * 21, "12 34", "-5", "\u0661\u0662"])
 def test_a_league_id_that_is_not_digits_is_a_validation_error(
     analysis: Serve, league_id: str
 ) -> None:

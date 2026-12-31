@@ -317,10 +317,12 @@
         "type": "object"
       },
       "LeagueTradeRequest": {
-        "description": "A trade between two rosters of one league: what each side receives. `roster_a` is the\nteam asking (\"your\" lineup in the drivers), `roster_b` its trade partner.",
+        "additionalProperties": false,
+        "description": "A trade between two rosters of one league: what each side receives. `roster_a` is the\nteam asking (\"your\" lineup in the drivers), `roster_b` its trade partner. One side may be\nempty (giving a player away): the lineup changes still answer a real question.",
         "properties": {
           "receives_a": {
             "items": {
+              "pattern": "^[A-Za-z0-9]{1,20}$",
               "type": "string"
             },
             "maxItems": 10,
@@ -329,6 +331,7 @@
           },
           "receives_b": {
             "items": {
+              "pattern": "^[A-Za-z0-9]{1,20}$",
               "type": "string"
             },
             "maxItems": 10,
@@ -841,6 +844,7 @@
         "type": "object"
       },
       "TradeEvaluateRequest": {
+        "additionalProperties": false,
         "description": "What each team RECEIVES, plus the league format to value it in.",
         "properties": {
           "ppr": {
@@ -852,6 +856,7 @@
           },
           "receives_a": {
             "items": {
+              "pattern": "^[A-Za-z0-9]{1,20}$",
               "type": "string"
             },
             "maxItems": 10,
@@ -860,6 +865,7 @@
           },
           "receives_b": {
             "items": {
+              "pattern": "^[A-Za-z0-9]{1,20}$",
               "type": "string"
             },
             "maxItems": 10,
@@ -879,6 +885,10 @@
             "type": "integer"
           }
         },
+        "required": [
+          "receives_a",
+          "receives_b"
+        ],
         "title": "TradeEvaluateRequest",
         "type": "object"
       },
@@ -1351,6 +1361,38 @@
         ]
       }
     },
+    "/api/v1/health/ready": {
+      "get": {
+        "description": "Readiness check: the API can also reach its database.",
+        "operationId": "ready_api_v1_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Ready",
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/api/v1/methodology": {
       "get": {
         "description": "How values are computed, read straight from the code's constants, plus how much data\nstands behind them right now.",
@@ -1464,7 +1506,7 @@
             "name": "league_id",
             "required": true,
             "schema": {
-              "pattern": "^\\d{1,20}$",
+              "pattern": "^[0-9]{1,20}$",
               "title": "League Id",
               "type": "string"
             }
@@ -1538,7 +1580,7 @@
             "name": "league_id",
             "required": true,
             "schema": {
-              "pattern": "^\\d{1,20}$",
+              "pattern": "^[0-9]{1,20}$",
               "title": "League Id",
               "type": "string"
             }
@@ -1634,7 +1676,7 @@
             "name": "league_id",
             "required": true,
             "schema": {
-              "pattern": "^\\d{1,20}$",
+              "pattern": "^[0-9]{1,20}$",
               "title": "League Id",
               "type": "string"
             }
@@ -1730,7 +1772,7 @@
             "name": "league_id",
             "required": true,
             "schema": {
-              "pattern": "^\\d{1,20}$",
+              "pattern": "^[0-9]{1,20}$",
               "title": "League Id",
               "type": "string"
             }

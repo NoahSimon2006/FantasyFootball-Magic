@@ -1,24 +1,34 @@
 from datetime import date
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.schemas.values import LeagueFormatOut, PlayerValueOut
 
 MAX_PLAYERS_PER_SIDE = 10
 
+# Sleeper ids are digits ("9493") or, for a team defense, its code ("DEN"). Anything else is
+# refused here, before it can reach Postgres (which errors on a NUL character). The classes
+# are spelled out because \d and \w also match non-ASCII digits and letters.
+PlayerId = Annotated[str, Field(pattern=r"^[A-Za-z0-9]{1,20}$")]
+
 
 class TradeEvaluateRequest(BaseModel):
     """What each team RECEIVES, plus the league format to value it in."""
 
-    receives_a: list[str] = Field(default_factory=list, max_length=MAX_PLAYERS_PER_SIDE)
-    receives_b: list[str] = Field(default_factory=list, max_length=MAX_PLAYERS_PER_SIDE)
+    # A misspelled field must be an error: ignored, it would silently change the answer.
+    model_config = ConfigDict(extra="forbid")
+
+    receives_a: list[PlayerId] = Field(max_length=MAX_PLAYERS_PER_SIDE)
+    receives_b: list[PlayerId] = Field(max_length=MAX_PLAYERS_PER_SIDE)
     teams: int = Field(default=12, ge=2, le=32)
     ppr: float = Field(default=1.0, ge=0.0, le=1.0)
     superflex: bool = False
 
     @model_validator(mode="after")
-    def _each_player_once(self) -> Self:
+    def _a_real_trade(self) -> Self:
+        if not self.receives_a or not self.receives_b:
+            raise ValueError("each team must receive at least one player")
         for side in (self.receives_a, self.receives_b):
             if len(set(side)) != len(side):
                 raise ValueError("a player is listed twice on the same side")

@@ -130,3 +130,77 @@ def test_trade_without_projections_is_a_503(client: TestClient) -> None:
 
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "VALUES_UNAVAILABLE"
+
+
+# --- request validation ----------------------------------------------------------------------
+
+BAD_PLAYER_IDS = ["\u0000", "94\u000093", "\u0669\u0664", "9493\n", "a b", "é", "", "9" * 21]
+
+
+@pytest.mark.parametrize("player_id", BAD_PLAYER_IDS)
+def test_a_malformed_player_id_is_a_validation_error(
+    client: TestClient, seeded: Session, player_id: str
+) -> None:
+    response = client.post(
+        "/api/v1/trades/evaluate", json={"receives_a": [player_id], "receives_b": ["q1"]}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_a_team_code_is_a_valid_player_id(client: TestClient, seeded: Session) -> None:
+    response = client.post(
+        "/api/v1/trades/evaluate", json={"receives_a": ["DEN"], "receives_b": ["q1"]}
+    )
+
+    assert response.json()["error"]["code"] == "PLAYER_NOT_FOUND"  # well formed, just not seeded
+
+
+def test_an_unknown_field_is_rejected_by_name(client: TestClient, seeded: Session) -> None:
+    response = client.post(
+        "/api/v1/trades/evaluate",
+        json={"receives_a": ["q1"], "receives_b": ["q2"], "super_flex": True},
+    )
+
+    assert response.status_code == 422
+    assert "super_flex" in response.json()["error"]["message"]
+
+
+def test_misnamed_sides_are_rejected_instead_of_reading_as_an_even_trade(
+    client: TestClient, seeded: Session
+) -> None:
+    response = client.post("/api/v1/trades/evaluate", json={"side_a": ["q1"], "side_b": ["q2"]})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_a_field_name_that_is_not_valid_unicode_is_still_a_validation_error(
+    client: TestClient,
+) -> None:
+    # The message repeats the unknown field's name, and a lone surrogate can't be sent as UTF-8.
+    response = client.post(
+        "/api/v1/trades/evaluate",
+        content=b'{"receives_a": ["q1"], "receives_b": ["q2"], "\\ud800": 1}',
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "sides",
+    [
+        {"receives_a": ["q1"], "receives_b": []},
+        {"receives_a": [], "receives_b": ["q1"]},
+        {"receives_a": [], "receives_b": []},
+    ],
+)
+def test_a_trade_with_an_empty_side_is_rejected_with_a_clear_message(
+    client: TestClient, seeded: Session, sides: dict[str, list[str]]
+) -> None:
+    response = client.post("/api/v1/trades/evaluate", json=sides)
+
+    assert response.status_code == 422
+    assert "each team must receive at least one player" in response.json()["error"]["message"]

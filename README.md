@@ -32,13 +32,14 @@ Interactive docs at `/docs` when the API is running. The website calls it throug
 | `GET /api/v1/values` | Players ranked by value for a league format |
 | `POST /api/v1/trades/evaluate` | Who wins a trade, by how much, and why |
 | `GET /api/v1/trending` | Most-traded players, plus risers and fallers in value |
-| `GET /api/v1/players?q=` | Find players by name |
+| `GET /api/v1/players?q=` | Find players by name (ignores accents, spaces and punctuation) |
 | `GET /api/v1/sleeper/users/{username}/leagues` | A user's current-season leagues |
 | `GET /api/v1/sleeper/leagues/{id}/analysis` | Every team's power score and per-position rank in the league |
 | `GET /api/v1/sleeper/leagues/{id}/teams/{roster_id}/targets` | Trades that raise this team's best lineup at a fair market price |
 | `GET /api/v1/sleeper/leagues/{id}/teams/{roster_id}/waivers` | Free agents who would raise the lineup, and who to drop |
 | `POST /api/v1/sleeper/leagues/{id}/trades/evaluate` | A trade between two teams in a league: market verdict plus both lineup changes |
 | `GET /api/v1/health` | Liveness check |
+| `GET /api/v1/health/ready` | Readiness check: the API can reach its database |
 
 ## Run it locally
 

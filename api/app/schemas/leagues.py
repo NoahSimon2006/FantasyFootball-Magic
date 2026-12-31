@@ -9,10 +9,15 @@ cache. Nothing here is ever written to the database.
 from datetime import date
 from typing import Literal, Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.schemas.players import PlayerRef
-from app.schemas.trades import MAX_PLAYERS_PER_SIDE, DriverOut, TradeEvaluationResponse
+from app.schemas.trades import (
+    MAX_PLAYERS_PER_SIDE,
+    DriverOut,
+    PlayerId,
+    TradeEvaluationResponse,
+)
 from app.schemas.values import LeagueFormatOut, PlayerValueOut
 
 LeagueKind = Literal["redraft", "keeper", "dynasty", "unknown"]
@@ -138,12 +143,15 @@ class WaiverResponse(BaseModel):
 
 class LeagueTradeRequest(BaseModel):
     """A trade between two rosters of one league: what each side receives. `roster_a` is the
-    team asking ("your" lineup in the drivers), `roster_b` its trade partner."""
+    team asking ("your" lineup in the drivers), `roster_b` its trade partner. One side may be
+    empty (giving a player away): the lineup changes still answer a real question."""
+
+    model_config = ConfigDict(extra="forbid")  # a misspelled field is an error, not ignored
 
     roster_a: int = Field(ge=1)
     roster_b: int = Field(ge=1)
-    receives_a: list[str] = Field(max_length=MAX_PLAYERS_PER_SIDE)  # must all be on roster_b
-    receives_b: list[str] = Field(max_length=MAX_PLAYERS_PER_SIDE)  # must all be on roster_a
+    receives_a: list[PlayerId] = Field(max_length=MAX_PLAYERS_PER_SIDE)  # must all be on roster_b
+    receives_b: list[PlayerId] = Field(max_length=MAX_PLAYERS_PER_SIDE)  # must all be on roster_a
 
     @model_validator(mode="after")
     def _a_real_trade(self) -> Self:

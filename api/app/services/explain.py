@@ -20,6 +20,18 @@ def build_drivers(evaluation: TradeEvaluation) -> list[DriverOut]:
     drivers: list[DriverOut] = []
 
     match evaluation.verdict:
+        case "even" if evaluation.side_a.adjusted_total == evaluation.side_b.adjusted_total == 0:
+            # "Too close to call" would read as two well-matched sides.
+            drivers.append(
+                DriverOut(
+                    kind="value_gap",
+                    side=None,
+                    amount=0.0,
+                    label=(
+                        "Nothing to compare: neither side has any projected value over a free agent"
+                    ),
+                )
+            )
         case "even":
             drivers.append(
                 DriverOut(

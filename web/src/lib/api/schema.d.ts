@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ready
+         * @description Readiness check: the API can also reach its database.
+         */
+        get: operations["ready_api_v1_health_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/methodology": {
         parameters: {
             query?: never;
@@ -367,7 +387,8 @@ export interface components {
         /**
          * LeagueTradeRequest
          * @description A trade between two rosters of one league: what each side receives. `roster_a` is the
-         *     team asking ("your" lineup in the drivers), `roster_b` its trade partner.
+         *     team asking ("your" lineup in the drivers), `roster_b` its trade partner. One side may be
+         *     empty (giving a player away): the lineup changes still answer a real question.
          */
         LeagueTradeRequest: {
             /** Receives A */
@@ -559,9 +580,9 @@ export interface components {
              */
             ppr: number;
             /** Receives A */
-            receives_a?: string[];
+            receives_a: string[];
             /** Receives B */
-            receives_b?: string[];
+            receives_b: string[];
             /**
              * Superflex
              * @default false
@@ -756,6 +777,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    ready_api_v1_health_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

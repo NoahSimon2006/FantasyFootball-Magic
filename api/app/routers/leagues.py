@@ -33,7 +33,8 @@ router = APIRouter(tags=["leagues"], responses=error_responses(422, 502))
 # Sleeper usernames are letters, digits and underscores. Rejecting anything else here also
 # keeps odd input from ever being put into a Sleeper URL.
 Username = Annotated[str, Path(pattern=r"^[A-Za-z0-9_]{1,40}$")]
-LeagueId = Annotated[str, Path(pattern=r"^\d{1,20}$")]
+# [0-9], not \d, which also matches non-ASCII digits.
+LeagueId = Annotated[str, Path(pattern=r"^[0-9]{1,20}$")]
 RosterId = Annotated[int, Path(ge=1)]
 Limit = Annotated[int, Query(ge=1, le=20)]
 

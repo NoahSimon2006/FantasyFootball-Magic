@@ -122,7 +122,7 @@ Looks up what players are worth, for questions with no trade in them.
 
 Compares both sides and returns the verdict with its reasons.
 
-- **Input:** format, `receives_a`, `receives_b` (1 to 10 ids each). The API accepts an empty side today; the tool must reject it.
+- **Input:** format, `receives_a`, `receives_b` (1 to 10 ids each). The API rejects an empty side, and so must the tool.
 - **Output:** both sides (players, plain total, adjusted total), `verdict`, margin, margin share, drivers, `value_status` per player and snapshot date. `verdict` is `null` when the trade can't be evaluated (section 5).
 - **Errors:** `PLAYER_NOT_FOUND`, `VALUES_UNAVAILABLE`, `VALIDATION_ERROR` (empty side, or a player listed twice).
 - **Wraps:** `players_for_trade`, `evaluate_trade` and `build_drivers`.
@@ -140,7 +140,7 @@ Shows who is being traded most and whose projection moved.
 
 ### Names
 
-Today's search is a plain "contains" match. "Jamarr Chase", "Amon Ra" and "AJ Brown" all return nothing because of the punctuation. It also skips kickers, defenses and players without a team. Aaron Rodgers has projections in this snapshot but no team, so he can't be found.
+Today's search ignores case, accents, spaces and punctuation, so "Jamarr Chase", "Amon Ra" and "AJ Brown" work. It has no fuzzy step, so real misspellings such as "Jeferson" return nothing. It also skips kickers, defenses and players without a team. Aaron Rodgers has projections in this snapshot but no team, so he can't be found.
 
 **Decision:** the tool searches all six positions and includes players without a team, listing players on a team first. The website's search stays as it is. The tool tries three steps in order:
 
@@ -180,7 +180,7 @@ Puka Nacua is a real `no_projection` case: he's on injured reserve and has no ro
 ### Trending with thin data
 
 - With no trades in the window and no older snapshot, the advisor says there isn't enough data. It doesn't fill the gap from memory.
-- `most_traded` can be non-empty with no recent trades, because it includes players traded only in the window before. On 2026-12-31 it listed Puka Nacua with 0 trades in the last 7 days. The trade status is `not_enough_data` unless someone was traded inside the window.
+- The API's `most_traded` lists only players traded inside the window, so an empty list means no recent trades. The trade status is `not_enough_data` unless someone was traded inside the window.
 - `days` is a minimum gap between snapshots, not the real one. Asking for 7 days on 2026-12-31 compares against 2026-10-16, which is 76 days. The advisor must quote the `compared_to` date and never call that "this week".
 - Trade counts depend on the current time, so they can't be reproduced later. The eval database has no trades and one snapshot, which makes `not_enough_data` the expected answer.
 
