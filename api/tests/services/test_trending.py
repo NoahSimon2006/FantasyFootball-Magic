@@ -40,7 +40,7 @@ def test_trade_volume_counts_distinct_redraft_trades_in_each_window(db_session: 
     assert [(v.player_id, v.trades, v.previous_trades) for v in result] == [
         ("p1", 2, 1),  # t1 + t2 recently, t3 before
         ("p2", 1, 0),
-        ("p3", 0, 1),  # only traded in the earlier window: falling interest
+        # p3 was only traded in the earlier window, so it isn't trending now.
     ]
 
 

@@ -61,8 +61,9 @@ def trade_volume(session: Session, *, now: datetime, days: int) -> list[TradeVol
     """Players ranked by how many redraft trades they appeared in over the last `days` days.
 
     Only league_type 0 (redraft) trades count, since dynasty trading follows different
-    logic. Each trade counts once per player however many assets moved. Players seen only
-    in the earlier window are included (with `trades=0`) so falling interest is visible too.
+    logic. Each trade counts once per player however many assets moved. Players traded
+    only in the earlier window are left out: nobody is trading them now, so they aren't
+    "most traded". `previous_trades` shows whether interest in the rest is rising or falling.
     """
     recent_start = now - timedelta(days=days)
     previous_start = now - timedelta(days=2 * days)
@@ -82,6 +83,7 @@ def trade_volume(session: Session, *, now: datetime, days: int) -> list[TradeVol
             Trade.created_at < now,
         )
         .group_by(TradeAsset.player_id)
+        .having(func.count().filter(in_recent) > 0)
     ).all()
     volumes = [
         TradeVolume(player_id=player_id, trades=recent, previous_trades=previous)

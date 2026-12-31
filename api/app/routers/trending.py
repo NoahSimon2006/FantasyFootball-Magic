@@ -73,6 +73,8 @@ def trending(
         # shift in a position's replacement level moves every player there equally and would
         # crowd the lists with players whose projections barely changed.
         # Only players with trade value in at least one snapshot (see matters_for_trades).
+        # value_moves returns the biggest points changes first, so each cut to `limit` below
+        # keeps the biggest movers.
         relevant = [m for m in moves.moves if m.matters_for_trades]
         risers = [
             move_out(m, moves.players) for m in relevant if m.points_change >= MIN_POINTS_MOVE

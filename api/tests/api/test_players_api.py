@@ -23,7 +23,7 @@ def seeded(db_session: Session) -> Session:
     add_players(
         db_session,
         {
-            "jefferson": "WR",  # "Player jefferson": matches by substring only
+            "jefferson": "WR",  # "Player jefferson": matches at the start of a word
             "q_jeff": "QB",
             "rb_jeff": "RB",
             "kicker": "K",
@@ -79,7 +79,7 @@ def test_search_is_case_insensitive_and_ranks_prefix_matches_first(
     result = names(client, q="JEFF")
 
     assert result[0] == "Jeff Starts"  # starts with the query
-    assert "Zeke Jeffries" in result  # merely contains it
+    assert "Zeke Jeffries" in result  # the last name starts with it
     assert result.index("Jeff Starts") < result.index("Zeke Jeffries")
 
 
@@ -93,15 +93,85 @@ def test_players_without_a_team_and_kickers_are_not_searchable(
 
 
 def test_position_filter_and_limit(client: TestClient, seeded: Session) -> None:
-    assert names(client, q="jeff", position="RB") == ["Player rb_jeff", "Zeke Jeffries"]
+    # "Jeffries" starts a word; in "rb_jeff" the match is mid-word, so it ranks second.
+    assert names(client, q="jeff", position="RB") == ["Zeke Jeffries", "Player rb_jeff"]
     assert len(names(client, q="jeff", limit=1)) == 1
 
 
-def test_like_wildcards_in_the_query_are_taken_literally(
+def test_like_wildcards_in_the_query_never_match_everything(
     client: TestClient, seeded: Session
 ) -> None:
     assert names(client, q="50%_") == ["Pat 50%_Off"]
-    assert names(client, q="%%") == []  # would match everything if not escaped
+    assert names(client, q="%%") == []
+    assert names(client, q="j%f") == []  # as a wildcard, this would match every "jeff"
+
+
+def add_named(session: Session, *full_names: str) -> None:
+    for number, full_name in enumerate(full_names):
+        session.add(
+            Player(
+                player_id=f"n{number}",
+                full_name=full_name,
+                position="WR",
+                team="DEN",
+                updated_at=datetime(2026, 10, 15, tzinfo=UTC),
+            )
+        )
+    session.flush()
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("Jamarr Chase", "Ja'Marr Chase"),
+        ("Ja\u2019Marr", "Ja'Marr Chase"),  # curly apostrophe, as phones type it
+        ("Amon Ra", "Amon-Ra St. Brown"),
+        ("St Brown", "Amon-Ra St. Brown"),
+        ("AJ Brown", "A.J. Brown"),
+        ("Pena", "Trebor Pe\u00f1a"),
+        ("Pe\u00f1a", "Trebor Pe\u00f1a"),
+        ("Pen\u0303a", "Trebor Pe\u00f1a"),  # n + combining tilde
+    ],
+)
+def test_punctuation_spacing_and_accents_do_not_matter(
+    client: TestClient, db_session: Session, query: str, expected: str
+) -> None:
+    add_named(
+        db_session, "Ja'Marr Chase", "Amon-Ra St. Brown", "A.J. Brown", "Trebor Pe\u00f1a", "Al Oak"
+    )
+
+    assert names(client, q=query) == [expected]
+
+
+def test_ranking_is_name_start_then_word_start_then_mid_word(
+    client: TestClient, db_session: Session
+) -> None:
+    add_named(db_session, "Al Mcallen", "Bo Smith-Allen", "Cy Allen", "Zed Oak", "Allen Zed")
+
+    assert names(client, q="allen") == ["Allen Zed", "Bo Smith-Allen", "Cy Allen", "Al Mcallen"]
+
+
+def test_equal_names_are_ordered_by_player_id(client: TestClient, db_session: Session) -> None:
+    add_named(db_session, "Same Name", "Same Name", "Same Name")
+
+    response = client.get("/api/v1/players", params={"q": "same"})
+
+    assert [p["player_id"] for p in response.json()["players"]] == ["n0", "n1", "n2"]
+
+
+@pytest.mark.parametrize("query", ["  ", "a ", "a.", "--", "\u00f1'", "\x00\x00"])
+def test_fewer_than_two_searchable_characters_finds_nobody(
+    client: TestClient, db_session: Session, query: str
+) -> None:
+    add_named(db_session, "Ana A. Pe\u00f1a")
+
+    assert names(client, q=query) == []
+
+
+def test_a_nul_character_in_the_query_is_ignored(client: TestClient, db_session: Session) -> None:
+    add_named(db_session, "Abe Oak", "Zed Oak")
+
+    assert names(client, q="ab\x00") == ["Abe Oak"]
 
 
 def test_response_has_the_display_fields(client: TestClient, seeded: Session) -> None:
