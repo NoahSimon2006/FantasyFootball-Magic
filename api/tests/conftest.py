@@ -47,6 +47,13 @@ def _create_database_if_missing(url: str) -> None:
         admin_engine.dispose()
 
 
+@pytest.fixture(autouse=True)
+def _no_snapshot_cache(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Turn the process-wide snapshot cache off: tests reuse the same dates with different
+    rows, so one test's snapshot would otherwise answer the next test's request."""
+    monkeypatch.setattr("app.services.values._snapshots.ttl", 0.0)
+
+
 @pytest.fixture(scope="session")
 def alembic_config() -> Config:
     """Alembic's config from alembic.ini, pointed at the test database."""

@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Player, ProjectionSnapshot
+from app.services.snapshot_cache import SnapshotCache
 from app.valuation.formats import STANDARD_1QB, STANDARD_SUPERFLEX, LeagueFormat
 from app.valuation.projection_values import (
     PlayerValue,
@@ -55,29 +56,54 @@ def latest_snapshot_date(session: Session) -> date:
 class Snapshot:
     """One day's weekly projections, loaded once so several computations can share them.
 
-    The league analyzer needs the same rows for player values and for week-by-week lineups;
-    loading them once keeps that to a single query.
+    The league analyzer needs the same rows for player values and for week-by-week lineups.
+    Snapshots are shared between requests (see `snapshot_cache`): treat them as read-only.
     """
 
     snapshot_date: date
     season: int
     first_week: int  # the snapshot's earliest week: the "current" week when it was taken
     projections: list[WeeklyProjection]
+    players: dict[str, Player]  # a row for every projected player we know
+
+
+_snapshots: SnapshotCache[Snapshot] = SnapshotCache()
 
 
 def load_snapshot(session: Session, snapshot_date: date | None = None) -> Snapshot:
     """The weekly projections of one snapshot (the newest unless `snapshot_date` is given)."""
-    if snapshot_date is None:
-        snapshot_date = latest_snapshot_date(session)
-    rows = session.scalars(
-        select(ProjectionSnapshot).where(ProjectionSnapshot.snapshot_date == snapshot_date)
+    day = latest_snapshot_date(session) if snapshot_date is None else snapshot_date
+    return _snapshots.get(day, lambda: _read_snapshot(session, day))
+
+
+def _read_snapshot(session: Session, day: date) -> Snapshot:
+    # Plain columns, not ORM objects: these rows are only copied into WeeklyProjection.
+    rows = session.execute(
+        select(
+            ProjectionSnapshot.season,
+            ProjectionSnapshot.player_id,
+            ProjectionSnapshot.week,
+            ProjectionSnapshot.pts_ppr,
+            ProjectionSnapshot.pts_half_ppr,
+            ProjectionSnapshot.pts_std,
+        ).where(ProjectionSnapshot.snapshot_date == day)
     ).all()
     if not rows:
-        raise ValuesUnavailableError(f"no projections in the {snapshot_date} snapshot")
+        raise ValuesUnavailableError(f"no projections in the {day} snapshot")
     season = max(row.season for row in rows)
     rows = [row for row in rows if row.season == season]
+    projected = {row.player_id for row in rows}
+    players = {
+        player.player_id: player
+        for player in session.scalars(select(Player).where(Player.player_id.in_(projected)))
+    }
+    if _snapshots.ttl > 0:
+        # These rows outlive this request's session, so cut them loose from it: otherwise its
+        # rollback could expire them while another request is reading them.
+        for player in players.values():
+            session.expunge(player)
     return Snapshot(
-        snapshot_date=snapshot_date,
+        snapshot_date=day,
         season=season,
         first_week=min(row.week for row in rows),
         projections=[
@@ -90,6 +116,7 @@ def load_snapshot(session: Session, snapshot_date: date | None = None) -> Snapsh
             )
             for row in rows
         ],
+        players=players,
     )
 
 
@@ -117,10 +144,7 @@ def compute_values(
     totals = ros_points(
         snapshot.projections, ppr=fmt.ppr, from_week=from_week, through_week=LAST_FANTASY_WEEK
     )
-    players = {
-        player.player_id: player
-        for player in session.scalars(select(Player).where(Player.player_id.in_(list(totals))))
-    }
+    players = {pid: snapshot.players[pid] for pid in totals if pid in snapshot.players}
     positions = {player_id: player.position or "" for player_id, player in players.items()}
     return ValuesResult(
         snapshot_date=snapshot.snapshot_date,

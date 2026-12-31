@@ -329,6 +329,17 @@ class _Loaded:
         raise RosterNotFoundError(f"This league has no roster {roster_id}.")
 
 
+def _release_connection(session: Session) -> None:
+    """Hand the database connection back to the pool before waiting on Sleeper.
+
+    A Session keeps its connection until its transaction ends. Sleeper can take seconds to
+    answer and the pool is small, so a slow Sleeper would otherwise use up every connection
+    and block requests that never needed Sleeper. We only read, so nothing is being saved;
+    the next query simply takes a connection again.
+    """
+    session.commit()
+
+
 def _load(
     session: Session, reader: CachedSleeperReader, league_id: str, *, free_agents: bool = False
 ) -> _Loaded:
@@ -354,6 +365,7 @@ def _load(
         )
     if league.status in ("pre_draft", "drafting"):
         raise LeagueNotDraftedError("This league hasn't finished its draft yet.")
+    _release_connection(session)
     rosters = reader.get_league_rosters(league_id)
     if all(not roster.players for roster in rosters):
         raise LeagueNotDraftedError("Every roster in this league is empty.")
@@ -414,6 +426,7 @@ def analyze_league(
     projections are ingested, and lets `SleeperError` through for the router to map.
     """
     loaded = _load(session, reader, league_id)
+    _release_connection(session)
     users = reader.get_league_users(league_id)
     league, kind, fmt, weeks = loaded.league, loaded.kind, loaded.fmt, loaded.weeks
     values, rostered, players = loaded.values, loaded.rostered, loaded.players
@@ -673,6 +686,7 @@ def team_targets(
     """
     loaded = _load(session, reader, league_id)
     loaded.squad(roster_id)  # refuse an unknown roster before spending a request on users
+    _release_connection(session)
     users = reader.get_league_users(league_id)
     search = suggest_trades(
         roster_id,
