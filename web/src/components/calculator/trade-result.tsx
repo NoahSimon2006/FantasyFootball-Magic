@@ -11,6 +11,7 @@ import {
   formatPoints,
   formatSnapshotDate,
 } from "./number-format";
+import { PlayerContextSection } from "./player-context";
 import { SIDE_MARK, TEAM_NAME, type TradeSide } from "./trade-rules";
 
 type Verdict = TradeEvaluation["verdict"];
@@ -139,6 +140,8 @@ export function TradeResult({
           defense. He adds 0 to his side&apos;s total.
         </p>
       ) : null}
+
+      <PlayerContextSection evaluation={evaluation} />
 
       <p className="mt-8 border-t border-rule pt-4 text-xs leading-relaxed text-ink-muted">
         {METHOD_DESCRIPTION[evaluation.method]} Projections as of{" "}

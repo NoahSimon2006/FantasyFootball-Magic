@@ -33,7 +33,15 @@ export function SiteFooter() {
             <a href="https://sleeper.com" className={LINK_CLASSES}>
               Sleeper
             </a>
-            . Not affiliated with Sleeper.
+            , with injury reports and usage from{" "}
+            {/* nflverse's CC BY 4.0 licence asks for this credit. */}
+            <a
+              href="https://github.com/nflverse/nflverse-data"
+              className={LINK_CLASSES}
+            >
+              nflverse
+            </a>{" "}
+            (CC BY 4.0). Not affiliated with either.
           </p>
         </div>
         <nav aria-label="Footer">

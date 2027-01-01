@@ -151,6 +151,7 @@ export function makeLeagueTrade(
       margin: 2.2,
       margin_share: 0.043,
       drivers: [],
+      player_context: [],
       method: "projection_vor_v0",
       snapshot_date: "2026-10-20",
       league_format: { teams: 12, ppr: 1, superflex: false },

@@ -5,6 +5,8 @@ import type { TradeEvaluation } from "./evaluate-trade";
 import type { PlayerRef } from "./trade-rules";
 
 type PlayerValue = TradeEvaluation["side_a"]["players"][number];
+type PlayerContext = TradeEvaluation["player_context"][number];
+type Availability = PlayerContext["availability"];
 
 export function makePlayer(overrides: Partial<PlayerRef> = {}): PlayerRef {
   return {
@@ -63,6 +65,48 @@ export function makeWorthlessSide(
   return { players: [player], raw_total: 0, adjusted_total: 0 };
 }
 
+/** A week-17 listing with no details; override what the test is about. */
+export function makeReport(
+  overrides: Partial<Availability["report"]> = {},
+): Availability["report"] {
+  return {
+    state: "listed",
+    season: 2026,
+    week: 17,
+    injury: null,
+    non_injury_reason: null,
+    practice_status: null,
+    game_status: null,
+    published_at: "2027-01-01T07:01:06Z",
+    ...overrides,
+  };
+}
+
+export function makeAvailability(
+  overrides: Partial<Availability> = {},
+): Availability {
+  return {
+    sleeper_status: null,
+    sleeper_body_part: null,
+    sleeper_as_of: "2026-12-31T12:00:00Z",
+    report: makeReport(),
+    ...overrides,
+  };
+}
+
+/** Facts for makePlayerValue()'s player: no usage, no teammates. */
+export function makePlayerContext(
+  overrides: Partial<PlayerContext> = {},
+): PlayerContext {
+  return {
+    player_id: "7564",
+    availability: makeAvailability(),
+    usage: null,
+    supporting_cast: [],
+    ...overrides,
+  };
+}
+
 /** A 1-for-1 trade that Team A wins by 10.5 value points. */
 export function makeEvaluation(
   overrides: Partial<TradeEvaluation> = {},
@@ -101,6 +145,7 @@ export function makeEvaluation(
           "Team A receives 10.5 more value points (17% of the larger side)",
       },
     ],
+    player_context: [],
     method: "projection_vor_v0",
     snapshot_date: "2026-10-14",
     league_format: { teams: 12, ppr: 1, superflex: false },

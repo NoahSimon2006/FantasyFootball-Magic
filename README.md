@@ -61,13 +61,16 @@ npm install
 npm run dev
 ```
 
-### Load data from Sleeper
+### Load data
 
 The website shows "no data yet" states until you load some. From `api/`:
 
 ```bash
 uv run python -m app.ingest players       # NFL players (one ~15 MB download per day at most)
 uv run python -m app.ingest projections   # weekly projections, snapshotted under today's date
+
+uv run python -m app.ingest injuries      # weekly injury reports and practice status (nflverse)
+uv run python -m app.ingest usage         # weekly passes, carries and targets (nflverse)
 
 # Crawl public leagues outward from a few Sleeper usernames, then collect their trades.
 # Both commands stop at a request budget and resume where they left off.
@@ -97,6 +100,7 @@ Done:
 - [x] Value model v0 (projections over replacement) with trade calculator, rankings, and trending
 - [x] League import: enter a Sleeper username, see every team ranked within its league (1st of 12) by position group, with a power chart and rank heatmap
 - [x] Lineup-aware trades inside a league: trade targets, waiver pickups, and a trade builder that shows how both teams' best weekly lineups change
+- [x] Facts beside every verdict: injury report, practice status, target and carry share, and the teammates that matter, kept apart from the value so nothing is counted twice
 - [x] Site redesign: one design system across home, league, calculator, rankings, trending, and methodology
 
 Next:
@@ -137,3 +141,5 @@ Product
 ## Data
 
 Player, league, and trade data comes from the [Sleeper API](https://docs.sleeper.com/), which is free for non-commercial use. Fantasy Magic is a non-commercial project and is not affiliated with Sleeper. Only Sleeper ids, league settings, and trade contents are stored; no usernames, display names, avatars, or league names.
+
+Injury reports and weekly usage come from [nflverse](https://github.com/nflverse/nflverse-data), published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made: rows are matched to Sleeper's player and team ids, and only the fields the site shows are kept. Trimmed samples of the same files are in `api/tests/fixtures/nflverse/`.

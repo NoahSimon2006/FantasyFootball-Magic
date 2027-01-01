@@ -77,6 +77,27 @@ export default function MethodologyPage() {
           </p>
         </Section>
 
+        <Section title="Facts beside the verdict">
+          <p>
+            Under a trade you&apos;ll find what to know about each player: their
+            roster status on Sleeper, their team&apos;s weekly injury report
+            with practice participation, their share of the team&apos;s targets
+            (and carries, for running backs), and the teammates their production
+            depends on. None of it changes a value or a verdict. The projections
+            may already account for an injury, and subtracting it again would
+            count it twice.
+          </p>
+          <p className="mt-4">
+            Teammates are picked by what they did this season: the top targets
+            still on the team, the next back in carries, and the quarterback
+            (the current starter, plus whoever has thrown most if that&apos;s
+            someone else). Shares cover the games a player recorded a stat in. A
+            player missing from a report is described as exactly that, never as
+            healthy, and there are no return dates, because we have no source
+            for them.
+          </p>
+        </Section>
+
         <Section title="How trending is measured">
           <p>
             &ldquo;Most traded&rdquo; counts the redraft trades a player was
@@ -97,14 +118,23 @@ export default function MethodologyPage() {
 
         <Section title="Where the data comes from">
           <p>
-            Everything comes from Sleeper&apos;s public API. The NFL player list
-            is refreshed at most once a day. Weekly projections are saved as a
-            dated snapshot each time they are loaded, which is what lets the
-            trending page compare this week with last week. Trades come from
-            public redraft leagues found by a crawler that starts from a few
-            usernames and follows league members outward, stores only Sleeper
-            ids and league settings (never names), and stays well under
-            Sleeper&apos;s rate limit.
+            Projections, trades and roster status come from Sleeper&apos;s
+            public API. Weekly injury reports and usage come from{" "}
+            <a
+              href="https://github.com/nflverse/nflverse-data"
+              className="rounded-xs text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2"
+            >
+              nflverse
+            </a>
+            , published under CC BY 4.0; teams are matched to Sleeper&apos;s
+            codes and each listing is shortened to its injury, practice status
+            and game status. The NFL player list is refreshed at most once a
+            day. Weekly projections are saved as a dated snapshot each time they
+            are loaded, which is what lets the trending page compare this week
+            with last week. Trades come from public redraft leagues found by a
+            crawler that starts from a few usernames and follows league members
+            outward, stores only Sleeper ids and league settings (never names),
+            and stays well under Sleeper&apos;s rate limit.
           </p>
         </Section>
 
