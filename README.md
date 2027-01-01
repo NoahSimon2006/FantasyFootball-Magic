@@ -104,7 +104,7 @@ Done:
 - [x] League import: enter a Sleeper username, see every team ranked within its league (1st of 12) by position group, with a power chart and rank heatmap
 - [x] Lineup-aware trades inside a league: trade targets, waiver pickups, and a trade builder that shows how both teams' best weekly lineups change
 - [x] Facts beside every verdict: injury report, practice status, target and carry share, and the teammates that matter, kept apart from the value so nothing is counted twice
-- [x] Experimental outcome model (scikit-learn): learns from five NFL seasons which side of a trade comes out ahead. On 5,325 real 2026 trades it had never seen, it picked the better side 60.3% of the time against 56.9% for season averages, but its percentages were too cautious, so it missed one of two pre-set targets. They were recalibrated afterwards (`uv run python -m outcome_model evaluate`), and that version still needs a test on new trades
+- [x] Experimental outcome model (scikit-learn): learns from five NFL seasons which side of a trade comes out ahead. On 5,325 real 2026 trades it had never seen, it picked the better side 60.3% of the time against 56.9% for season averages, but its percentages were too cautious, so it missed one of two pre-set targets. The version in the app drops the tested one's adjustment for earlier trade prices (60.7% without it on the same trades) and has recalibrated percentages (`uv run python -m outcome_model evaluate`), so it still needs a test on new trades
 - [x] Site redesign: one design system across home, league, calculator, rankings, trending, and methodology
 
 Next:

@@ -93,9 +93,15 @@ export default function MethodologyPage() {
             60% of the time; simply comparing season averages got 57%. It failed
             one of the two checks we set beforehand: its percentages were too
             cautious, so trades it was fairly sure about went its way more often
-            than it said. We then adjusted the percentages using the 2025 and
-            2026 trades. The adjusted version hasn&apos;t been tested on new
-            trades, which is why it&apos;s labelled experimental.
+            than it said.
+          </p>
+          <p className="mt-4">
+            The version shown here differs from the tested one in two ways. It
+            leaves out an adjustment for prices in earlier trades, which made
+            little difference on those same trades (61% without it). And its
+            percentages were adjusted afterwards using the 2025 and 2026 trades.
+            This version hasn&apos;t been tested on new trades, which is why
+            it&apos;s labelled experimental.
           </p>
           <p className="mt-4">
             It doesn&apos;t cover kickers or defenses, and it can&apos;t see

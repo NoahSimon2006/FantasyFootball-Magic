@@ -207,7 +207,7 @@ def report(scored: pd.DataFrame) -> str:
 
 
 def _fit_scale(x: Any, won: Any) -> LogisticRegression:
-    return LogisticRegression(C=10, fit_intercept=False).fit(x, won)
+    return LogisticRegression(alpha=0.1, fit_intercept=False).fit(x, won)
 
 
 def _held_out(x: Any, won: Any, groups: pd.Series) -> Any:
