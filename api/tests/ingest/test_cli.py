@@ -190,6 +190,18 @@ def test_projections_command_rejects_a_from_week_after_the_to_week(no_db: Sessio
     assert cli.main(argv) == 1
 
 
+def test_projections_command_refuses_a_snapshot_with_no_fantasy_weeks_left(
+    sleeper: FakeSleeper, no_db: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    sleeper.routes[NFL_STATE_PATH] = nfl_state(season=2026, week=18)
+
+    exit_code = cli.main(["projections"])
+
+    assert exit_code == 1
+    assert sleeper.requested == [NFL_STATE_PATH]  # nothing was fetched or written
+    assert "values stop at week 17" in caplog.text
+
+
 def test_stats_command_prints_the_report_to_stdout(
     db: Session, capsys: pytest.CaptureFixture[str]
 ) -> None:

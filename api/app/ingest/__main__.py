@@ -28,6 +28,7 @@ from app.db.session import session_scope
 from app.ingest.players import ingest_players
 from app.ingest.projections import ingest_projections
 from app.ingest.stats import collect_stats, format_stats
+from app.services.values import LAST_FANTASY_WEEK
 from app.sleeper.client import SleeperClient, SleeperError
 
 # Named explicitly: under `python -m`, __name__ is "__main__", which says nothing in a log.
@@ -228,6 +229,13 @@ def _projections(args: argparse.Namespace, session: Session, client: SleeperClie
     to_week: int = args.to_week
     if from_week > to_week:
         raise CommandError(f"no weeks to fetch: from week {from_week} is after week {to_week}")
+    if from_week > LAST_FANTASY_WEEK:
+        # Values add up weeks through LAST_FANTASY_WEEK, so this would become the newest
+        # snapshot and leave every player with no value at all.
+        raise CommandError(
+            f"week {from_week} is after the fantasy season (values stop at week "
+            f"{LAST_FANTASY_WEEK}); keeping the existing snapshot"
+        )
     # A UTC calendar day, like every timestamp in the database, so a snapshot's label
     # doesn't depend on the time zone of the machine that ran the job.
     snapshot_date = utc_now().date()

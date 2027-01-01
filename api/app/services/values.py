@@ -10,6 +10,7 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db.models import Player, ProjectionSnapshot
 from app.services.snapshot_cache import SnapshotCache
 from app.valuation.formats import STANDARD_1QB, STANDARD_SUPERFLEX, LeagueFormat
@@ -46,6 +47,15 @@ class ValuesResult:
 
 
 def latest_snapshot_date(session: Session) -> date:
+    """The snapshot everything is valued from: the newest, unless VALUES_SNAPSHOT_DATE pins one.
+
+    Every caller that doesn't name a date comes through here, so the pin covers values,
+    trades, trending and leagues alike. A pinned day with no rows fails in `_read_snapshot`
+    rather than quietly falling back to another day.
+    """
+    pinned = get_settings().values_snapshot_date
+    if pinned is not None:
+        return pinned
     snapshot_date: date | None = session.scalar(select(func.max(ProjectionSnapshot.snapshot_date)))
     if snapshot_date is None:
         raise ValuesUnavailableError("no projection snapshots yet; run the projections ingest")
