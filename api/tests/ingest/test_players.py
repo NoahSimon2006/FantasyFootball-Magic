@@ -75,6 +75,9 @@ def test_stores_every_column_from_sleeper(db_session: Session) -> None:
             years_exp=9,
             status="Active",
             injury_status="Questionable",
+            injury_body_part="Ankle",
+            depth_chart_position="QB",
+            depth_chart_order=1,
         )
     )
 
@@ -90,6 +93,9 @@ def test_stores_every_column_from_sleeper(db_session: Session) -> None:
             Player.years_exp,
             Player.status,
             Player.injury_status,
+            Player.injury_body_part,
+            Player.depth_chart_position,
+            Player.depth_chart_order,
             Player.updated_at,
         )
     ).one()
@@ -102,6 +108,9 @@ def test_stores_every_column_from_sleeper(db_session: Session) -> None:
         9,
         "Active",
         "Questionable",
+        "Ankle",
+        "QB",
+        1,
         FIRST_RUN,
     )
 

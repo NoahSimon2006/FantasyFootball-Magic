@@ -1,4 +1,4 @@
-"""Database tables for Sleeper data.
+"""Database tables for Sleeper data, plus injury reports and usage from nflverse.
 
 Data minimization: we store Sleeper *ids* needed to crawl and to value trades, never
 usernames, display names, avatars, or league names of other people.
@@ -27,6 +27,11 @@ class Player(Base):
     years_exp: Mapped[int | None]
     status: Mapped[str | None]
     injury_status: Mapped[str | None]
+    injury_body_part: Mapped[str | None]
+    # Place on the team's depth chart: ("QB", 1) is the starting quarterback. Sleeper blanks
+    # the position for some hurt players, so never read "no position" as "not a starter".
+    depth_chart_position: Mapped[str | None]
+    depth_chart_order: Mapped[int | None]
     updated_at: Mapped[datetime]
 
 
@@ -46,6 +51,49 @@ class ProjectionSnapshot(Base):
     pts_ppr: Mapped[float]
     pts_half_ppr: Mapped[float]
     pts_std: Mapped[float]
+
+
+class InjuryReport(Base):
+    """One player on a team's weekly injury report (nflverse, CC-BY-4.0).
+
+    All positions are stored, because a team with no rows at all for a week hasn't posted its
+    report. That must never be confused with "this player isn't on the report".
+    """
+
+    __tablename__ = "injury_reports"
+
+    season: Mapped[int] = mapped_column(primary_key=True)
+    week: Mapped[int] = mapped_column(primary_key=True)
+    gsis_id: Mapped[str] = mapped_column(primary_key=True)  # the NFL's player id
+    player_id: Mapped[str | None] = mapped_column(index=True)  # Sleeper's; NULL = no match
+    full_name: Mapped[str]
+    team: Mapped[str]
+    injury: Mapped[str | None]
+    non_injury_reason: Mapped[str | None]  # e.g. "resting player"; set only without an injury
+    practice_status: Mapped[str | None]  # "full" | "limited" | "did_not_participate"
+    game_status: Mapped[str | None]  # "Questionable" | "Doubtful" | "Out"
+    source_updated_at: Mapped[datetime | None]  # when nflverse published the file
+
+
+class PlayerWeekUsage(Base):
+    """One player's passes, carries and targets in one game (nflverse, CC-BY-4.0).
+
+    `team` is who he played for that week, so a traded player's shares stay correct.
+    """
+
+    __tablename__ = "player_week_usage"
+    __table_args__ = (Index("ix_player_week_usage_season_team", "season", "team"),)
+
+    season: Mapped[int] = mapped_column(primary_key=True)
+    week: Mapped[int] = mapped_column(primary_key=True)
+    gsis_id: Mapped[str] = mapped_column(primary_key=True)
+    player_id: Mapped[str | None] = mapped_column(index=True)
+    full_name: Mapped[str]
+    team: Mapped[str]
+    pass_attempts: Mapped[int]
+    carries: Mapped[int]
+    targets: Mapped[int]
+    source_updated_at: Mapped[datetime | None]
 
 
 class CrawlUser(Base):

@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # defensive players (IDP), and so on, which no trade in such a league can include.
 FANTASY_POSITIONS = frozenset({"QB", "RB", "WR", "TE", "K", "DEF"})
 
-# Rows per INSERT. Each row binds 9 parameters, so a statement stays far below Postgres's
+# Rows per INSERT. Each row binds 12 parameters, so a statement stays far below Postgres's
 # limit of 65,535 parameters, and no single statement grows unboundedly large.
 ROWS_PER_STATEMENT = 1000
 
@@ -72,5 +72,8 @@ def _row(player: SleeperPlayer, now: datetime) -> dict[str, object]:
         "years_exp": player.years_exp,
         "status": player.status,
         "injury_status": player.injury_status,
+        "injury_body_part": player.injury_body_part,
+        "depth_chart_position": player.depth_chart_position,
+        "depth_chart_order": player.depth_chart_order,
         "updated_at": now,
     }

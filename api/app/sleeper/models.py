@@ -167,6 +167,9 @@ class SleeperPlayer(BaseModel):
     years_exp: int | None = None
     status: str | None = None
     injury_status: str | None = None
+    injury_body_part: str | None = None
+    depth_chart_position: str | None = None
+    depth_chart_order: int | None = None
     active: bool | None = None
     fantasy_positions: list[str] | None = None
 

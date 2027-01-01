@@ -7,6 +7,8 @@
     uv run python -m app.ingest trades [--season S] [--max-requests N]
     uv run python -m app.ingest sample [--leagues N] [--seed S] [--season S] [--max-requests N]
     uv run python -m app.ingest rosters [--max-requests N] [--refresh]
+    uv run python -m app.ingest injuries [--season S]
+    uv run python -m app.ingest usage [--season S]
     uv run python -m app.ingest stats
 
 Each run opens one Sleeper client and one `session_scope()`: the command's writes are
@@ -28,6 +30,7 @@ from app.db.session import session_scope
 from app.ingest.players import ingest_players
 from app.ingest.projections import ingest_projections
 from app.ingest.stats import collect_stats, format_stats
+from app.nflverse.client import NflverseClient, NflverseError
 from app.services.values import LAST_FANTASY_WEEK
 from app.sleeper.client import SleeperClient, SleeperError
 
@@ -61,7 +64,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             with session_scope() as session:
                 summary = command(args, session, client)
-        except (SleeperError, CommandError) as exc:
+        except (SleeperError, NflverseError, CommandError) as exc:
             logger.error(
                 "%s failed | %s | Sleeper requests: %d", args.command, exc, client.requests_made
             )
@@ -178,6 +181,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rosters.set_defaults(run=_rosters)
 
+    injuries = commands.add_parser(
+        "injuries", help="replace a season's weekly injury reports (from nflverse)"
+    )
+    injuries.add_argument("--season", type=int, help="default: the current NFL season")
+    injuries.set_defaults(run=_injuries)
+
+    usage = commands.add_parser(
+        "usage", help="replace a season's weekly passes, carries and targets (from nflverse)"
+    )
+    usage.add_argument("--season", type=int, help="default: the current NFL season")
+    usage.set_defaults(run=_usage)
+
     stats = commands.add_parser("stats", help="print row counts and the league-type check")
     stats.set_defaults(run=_stats)
     return parser
@@ -198,6 +213,11 @@ def configure_logging() -> None:
 def open_client() -> SleeperClient:
     """The run's Sleeper client. Tests replace this to serve canned responses instead."""
     return SleeperClient.from_settings(get_settings())
+
+
+def open_nflverse() -> NflverseClient:
+    """The run's nflverse client. Tests replace this to serve canned files instead."""
+    return NflverseClient.from_settings(get_settings())
 
 
 def utc_now() -> datetime:
@@ -334,6 +354,22 @@ def _rosters(args: argparse.Namespace, session: Session, client: SleeperClient) 
         refresh=args.refresh,
     )
     return str(stats)
+
+
+def _injuries(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:
+    from app.ingest.nflverse import ingest_injuries
+
+    season: int = client.get_nfl_state().season if args.season is None else args.season
+    with open_nflverse() as nflverse:
+        return f"injury reports {ingest_injuries(session, nflverse, season=season)}"
+
+
+def _usage(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:
+    from app.ingest.nflverse import ingest_usage
+
+    season: int = client.get_nfl_state().season if args.season is None else args.season
+    with open_nflverse() as nflverse:
+        return f"usage {ingest_usage(session, nflverse, season=season)}"
 
 
 def _stats(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:

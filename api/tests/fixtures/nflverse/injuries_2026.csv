@@ -1,0 +1,5 @@
+season,season_type,game_type,team,week,gsis_id,position,full_name,first_name,last_name,report_primary_injury,report_secondary_injury,report_status,practice_primary_injury,practice_secondary_injury,practice_status
+2026,REG,REG,LA,17,00-0026498,QB,Matthew Stafford,John,Stafford,,,,Elbow,,Full Participation in Practice
+2026,REG,REG,JAX,17,00-0039893,WR,Brian Thomas Jr.,Brian,Thomas,Hamstring,,Out,Hamstring,,Did Not Participate In Practice
+2026,REG,REG,CAR,17,00-0036555,RB,Chuba Hubbard,Chuba,Hubbard,,,,Not injury related - resting player,,Full Participation in Practice
+2026,REG,REG,CLE,2,00-0036287,CB,Noah Igbinoghene,Noah,Igbinoghene,Hand,,Questionable,,,

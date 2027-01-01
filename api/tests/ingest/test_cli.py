@@ -18,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.db.models import Player, ProjectionSnapshot
+from app.db.models import InjuryReport, Player, PlayerWeekUsage, ProjectionSnapshot
 from app.ingest import __main__ as cli
 from app.ingest.crawl import SeedResult
 from app.sleeper.client import SleeperClient
@@ -33,6 +33,8 @@ from tests.ingest.fake_sleeper_basic import (
     sleeper_player,
     sleeper_projection,
 )
+from tests.nflverse.fake_nflverse import FakeNflverse, injury_row, week_row
+from tests.nflverse.fake_nflverse import make_client as make_nflverse_client
 
 # Late on a UTC day, so the snapshot date really comes from this pinned clock.
 NOW = datetime(2026, 10, 15, 23, 30, tzinfo=UTC)
@@ -76,6 +78,14 @@ def client(sleeper: FakeSleeper, monkeypatch: pytest.MonkeyPatch) -> Iterator[Sl
     monkeypatch.setattr(cli, "open_client", lambda: client)
     yield client
     client.close()
+
+
+@pytest.fixture(autouse=True)
+def nflverse(monkeypatch: pytest.MonkeyPatch) -> FakeNflverse:
+    """What nflverse serves in this test. Autouse, so no test can reach the real files."""
+    fake = FakeNflverse(injuries=[injury_row("g1")], weeks=[week_row("g1")])
+    monkeypatch.setattr(cli, "open_nflverse", lambda: make_nflverse_client(fake))
+    return fake
 
 
 def use_session(monkeypatch: pytest.MonkeyPatch, session: Session) -> None:
@@ -200,6 +210,35 @@ def test_projections_command_refuses_a_snapshot_with_no_fantasy_weeks_left(
     assert exit_code == 1
     assert sleeper.requested == [NFL_STATE_PATH]  # nothing was fetched or written
     assert "values stop at week 17" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("command", "file", "table"),
+    [
+        ("injuries", "injuries_2026.csv", InjuryReport),
+        ("usage", "stats_player_week_2026.csv", PlayerWeekUsage),
+    ],
+)
+def test_nflverse_commands_load_the_current_season(
+    nflverse: FakeNflverse,
+    db: Session,
+    command: str,
+    file: str,
+    table: type[InjuryReport] | type[PlayerWeekUsage],
+) -> None:
+    exit_code = cli.main([command])
+
+    assert (exit_code, db.scalar(select(func.count()).select_from(table))) == (0, 1)
+    assert file in nflverse.requested
+
+
+def test_an_nflverse_failure_is_one_log_line_and_exit_code_1(
+    nflverse: FakeNflverse, db: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    nflverse.injuries = []  # a file with a header and nothing else
+
+    assert cli.main(["injuries", "--season", "2026"]) == 1
+    assert "injuries failed | nflverse injuries/injuries_2026.csv has no rows" in caplog.text
 
 
 def test_stats_command_prints_the_report_to_stdout(
