@@ -285,7 +285,7 @@ def test_weeks_are_fetched_through_the_trade_deadline_if_it_comes_first(
 
     ingest(db_session, client, through_week=6)
 
-    assert requested_weeks(fake) == list(range(1, last_week_fetched + 1))
+    assert sorted(requested_weeks(fake)) == list(range(1, last_week_fetched + 1))
 
 
 def test_league_past_its_trade_deadline_is_not_fetched_again(

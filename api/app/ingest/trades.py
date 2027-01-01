@@ -14,6 +14,7 @@ trade row is new, so nothing is ever stored twice.
 
 import logging
 from collections.abc import Collection, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from sqlalchemy import (
@@ -42,6 +43,10 @@ logger = logging.getLogger(__name__)
 # A trade deadline above this means "no deadline" (Sleeper uses 99): the regular season ends
 # by week 18, so no real deadline is later.
 LAST_REGULAR_SEASON_WEEK = 18
+
+# A league's weeks are fetched side by side. The client's rate limiter is shared by the
+# threads, so this hides network latency without raising the request ceiling.
+WEEK_FETCH_THREADS = LAST_REGULAR_SEASON_WEEK
 
 
 @dataclass(frozen=True)
@@ -112,7 +117,7 @@ def ingest_trades(
         try:
             # Every week is fetched before anything is written, so a failure partway through
             # leaves the league untouched rather than half done.
-            transactions = [tx for week in weeks for tx in client.get_transactions(league_id, week)]
+            transactions = _fetch_weeks(client, league_id, weeks)
         except SleeperUnavailableError as exc:
             failures_in_a_row += 1
             logger.warning(
@@ -165,6 +170,15 @@ def ingest_trades(
         requests_used=client.requests_made - requests_at_start,
         leagues_remaining=leagues_remaining,
     )
+
+
+def _fetch_weeks(
+    client: SleeperClient, league_id: str, weeks: Sequence[int]
+) -> list[SleeperTransaction]:
+    """Every transaction of `weeks`, in week order. Any week failing fails the league."""
+    with ThreadPoolExecutor(WEEK_FETCH_THREADS) as pool:
+        by_week = pool.map(lambda week: client.get_transactions(league_id, week), weeks)
+        return [tx for transactions in by_week for tx in transactions]
 
 
 def _last_relevant_week(through_week: int) -> ColumnElement[int]:
