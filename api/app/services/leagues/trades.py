@@ -15,12 +15,14 @@ from app.schemas.leagues import (
     WaiverPickupOut,
     WaiverResponse,
 )
+from app.schemas.player_context import PlayerContextOut
 from app.schemas.players import PlayerRef
 from app.schemas.trades import DriverOut, TradeEvaluationResponse, TradeSideOut
 from app.schemas.values import LeagueFormatOut
 from app.services.explain import build_drivers, lineup_change_driver, roster_drop_driver
 from app.services.leagues.loading import LoadedLeague, load_league, player_out, release_connection
 from app.services.leagues.lookup import PlayerNotOnRosterError
+from app.services.player_context import player_context
 from app.sleeper.cached import CachedSleeperReader
 from app.sleeper.models import SleeperLeagueUser, SleeperRoster
 from app.valuation.league_trade import LineupImpact, evaluate_league_trade
@@ -71,7 +73,11 @@ def _lineup_drivers(
 
 
 def _market_out(
-    evaluation: TradeEvaluation, loaded: LoadedLeague, *, extra_drivers: Sequence[DriverOut] = ()
+    evaluation: TradeEvaluation,
+    loaded: LoadedLeague,
+    *,
+    extra_drivers: Sequence[DriverOut],
+    context: list[PlayerContextOut],
 ) -> TradeEvaluationResponse:
     """The calculator's response for a trade, rounded the way `/trades/evaluate` rounds, with
     `extra_drivers` after the market's own."""
@@ -91,6 +97,7 @@ def _market_out(
         margin=round(evaluation.margin, 2),
         margin_share=round(evaluation.margin_share, 4),
         drivers=[*build_drivers(evaluation), *extra_drivers],
+        player_context=context,
         method="projection_vor_v0",
         snapshot_date=loaded.values.snapshot_date,
         league_format=LeagueFormatOut(teams=fmt.teams, ppr=fmt.ppr, superflex=fmt.is_superflex),
@@ -230,7 +237,12 @@ def evaluate_in_league(
         *_lineup_drivers("b", evaluation.team_b, loaded),
     ]
     return LeagueTradeResponse(
-        market=_market_out(evaluation.market, loaded, extra_drivers=lineup_drivers),
+        market=_market_out(
+            evaluation.market,
+            loaded,
+            extra_drivers=lineup_drivers,
+            context=player_context(session, traded),
+        ),
         lineup_a=_impact_out(team_a.roster_id, evaluation.team_a, loaded),
         lineup_b=_impact_out(team_b.roster_id, evaluation.team_b, loaded),
     )

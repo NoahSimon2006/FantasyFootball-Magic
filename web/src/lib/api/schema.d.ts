@@ -255,6 +255,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AvailabilityOut
+         * @description Two sources side by side, because they can disagree and each knows things the other
+         *     doesn't: Sleeper has injured reserve, the weekly report has practice.
+         */
+        AvailabilityOut: {
+            report: components["schemas"]["InjuryReportOut"];
+            /**
+             * Sleeper As Of
+             * Format: date-time
+             */
+            sleeper_as_of: string;
+            /** Sleeper Body Part */
+            sleeper_body_part: string | null;
+            /** Sleeper Status */
+            sleeper_status: string | null;
+        };
         /** DataFreshness */
         DataFreshness: {
             /** Latest Projection Snapshot */
@@ -331,6 +348,31 @@ export interface components {
         HealthResponse: {
             /** Status */
             status: string;
+        };
+        /**
+         * InjuryReportOut
+         * @description What the newest weekly injury report says. Absence is spelled out, never "healthy".
+         */
+        InjuryReportOut: {
+            /** Game Status */
+            game_status?: string | null;
+            /** Injury */
+            injury?: string | null;
+            /** Non Injury Reason */
+            non_injury_reason?: ("rest" | "other") | null;
+            /** Practice Status */
+            practice_status?: ("full" | "limited" | "did_not_participate") | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Season */
+            season?: number | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "listed" | "not_listed" | "no_report" | "no_team" | "no_data";
+            /** Week */
+            week?: number | null;
         };
         /** LeagueAnalysisResponse */
         LeagueAnalysisResponse: {
@@ -477,6 +519,15 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** PlayerContextOut */
+        PlayerContextOut: {
+            availability: components["schemas"]["AvailabilityOut"];
+            /** Player Id */
+            player_id: string;
+            /** Supporting Cast */
+            supporting_cast: components["schemas"]["TeammateOut"][];
+            usage: components["schemas"]["UsageOut"] | null;
+        };
         /**
          * PlayerRef
          * @description The few fields every list of players needs to display one.
@@ -570,6 +621,26 @@ export interface components {
             wins: number;
         };
         /**
+         * TeammateOut
+         * @description Someone this player's production depends on, or competes with.
+         */
+        TeammateOut: {
+            /** Amount */
+            amount: number;
+            availability: components["schemas"]["AvailabilityOut"];
+            /** Name */
+            name: string;
+            /** Player Id */
+            player_id: string;
+            /** Position */
+            position: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "starting_qb" | "most_pass_attempts" | "target_leader" | "next_rusher";
+        };
+        /**
          * TradeEvaluateRequest
          * @description What each team RECEIVES, plus the league format to value it in.
          */
@@ -608,6 +679,8 @@ export interface components {
              * @constant
              */
             method: "projection_vor_v0";
+            /** Player Context */
+            player_context: components["schemas"]["PlayerContextOut"][];
             side_a: components["schemas"]["TradeSideOut"];
             side_b: components["schemas"]["TradeSideOut"];
             /**
@@ -688,6 +761,32 @@ export interface components {
             risers: components["schemas"]["ValueMoveOut"][];
             /** Snapshot Date */
             snapshot_date: string | null;
+        };
+        /**
+         * UsageOut
+         * @description A player's share of the team's chances, over the games he has a stat line in.
+         */
+        UsageOut: {
+            /** Carries */
+            carries: number | null;
+            /** Carry Share */
+            carry_share: number | null;
+            /** Carry Share Last 4 */
+            carry_share_last_4: number | null;
+            /** Games */
+            games: number;
+            /** Season */
+            season: number;
+            /** Target Share */
+            target_share: number;
+            /** Target Share Last 4 */
+            target_share_last_4: number | null;
+            /** Targets */
+            targets: number;
+            /** Teams */
+            teams: string[];
+            /** Through Week */
+            through_week: number;
         };
         /** UserLeaguesResponse */
         UserLeaguesResponse: {

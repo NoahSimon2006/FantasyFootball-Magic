@@ -1,6 +1,49 @@
 {
   "components": {
     "schemas": {
+      "AvailabilityOut": {
+        "description": "Two sources side by side, because they can disagree and each knows things the other\ndoesn't: Sleeper has injured reserve, the weekly report has practice.",
+        "properties": {
+          "report": {
+            "$ref": "#/components/schemas/InjuryReportOut"
+          },
+          "sleeper_as_of": {
+            "format": "date-time",
+            "title": "Sleeper As Of",
+            "type": "string"
+          },
+          "sleeper_body_part": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleeper Body Part"
+          },
+          "sleeper_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleeper Status"
+          }
+        },
+        "required": [
+          "sleeper_status",
+          "sleeper_body_part",
+          "sleeper_as_of",
+          "report"
+        ],
+        "title": "AvailabilityOut",
+        "type": "object"
+      },
       "DataFreshness": {
         "properties": {
           "latest_projection_snapshot": {
@@ -181,6 +224,114 @@
           "status"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "InjuryReportOut": {
+        "description": "What the newest weekly injury report says. Absence is spelled out, never \"healthy\".",
+        "properties": {
+          "game_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Status"
+          },
+          "injury": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Injury"
+          },
+          "non_injury_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rest",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Non Injury Reason"
+          },
+          "practice_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "limited",
+                  "did_not_participate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Practice Status"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "state": {
+            "enum": [
+              "listed",
+              "not_listed",
+              "no_report",
+              "no_team",
+              "no_data"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "InjuryReportOut",
         "type": "object"
       },
       "LeagueAnalysisResponse": {
@@ -540,6 +691,42 @@
         "title": "NoticeOut",
         "type": "object"
       },
+      "PlayerContextOut": {
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/AvailabilityOut"
+          },
+          "player_id": {
+            "title": "Player Id",
+            "type": "string"
+          },
+          "supporting_cast": {
+            "items": {
+              "$ref": "#/components/schemas/TeammateOut"
+            },
+            "title": "Supporting Cast",
+            "type": "array"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "player_id",
+          "availability",
+          "usage",
+          "supporting_cast"
+        ],
+        "title": "PlayerContextOut",
+        "type": "object"
+      },
       "PlayerRef": {
         "description": "The few fields every list of players needs to display one.",
         "properties": {
@@ -843,6 +1030,50 @@
         "title": "TeamOut",
         "type": "object"
       },
+      "TeammateOut": {
+        "description": "Someone this player's production depends on, or competes with.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/AvailabilityOut"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "player_id": {
+            "title": "Player Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "starting_qb",
+              "most_pass_attempts",
+              "target_leader",
+              "next_rusher"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "player_id",
+          "name",
+          "position",
+          "amount",
+          "availability"
+        ],
+        "title": "TeammateOut",
+        "type": "object"
+      },
       "TradeEvaluateRequest": {
         "additionalProperties": false,
         "description": "What each team RECEIVES, plus the league format to value it in.",
@@ -917,6 +1148,13 @@
             "title": "Method",
             "type": "string"
           },
+          "player_context": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerContextOut"
+            },
+            "title": "Player Context",
+            "type": "array"
+          },
           "side_a": {
             "$ref": "#/components/schemas/TradeSideOut"
           },
@@ -945,6 +1183,7 @@
           "margin",
           "margin_share",
           "drivers",
+          "player_context",
           "method",
           "snapshot_date",
           "league_format"
@@ -1159,6 +1398,96 @@
           "fallers"
         ],
         "title": "TrendingResponse",
+        "type": "object"
+      },
+      "UsageOut": {
+        "description": "A player's share of the team's chances, over the games he has a stat line in.",
+        "properties": {
+          "carries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carries"
+          },
+          "carry_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry Share"
+          },
+          "carry_share_last_4": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carry Share Last 4"
+          },
+          "games": {
+            "title": "Games",
+            "type": "integer"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "target_share": {
+            "title": "Target Share",
+            "type": "number"
+          },
+          "target_share_last_4": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Share Last 4"
+          },
+          "targets": {
+            "title": "Targets",
+            "type": "integer"
+          },
+          "teams": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "through_week": {
+            "title": "Through Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "season",
+          "through_week",
+          "games",
+          "teams",
+          "targets",
+          "target_share",
+          "target_share_last_4",
+          "carries",
+          "carry_share",
+          "carry_share_last_4"
+        ],
+        "title": "UsageOut",
         "type": "object"
       },
       "UserLeaguesResponse": {

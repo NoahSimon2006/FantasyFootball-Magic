@@ -6,13 +6,16 @@ fixture rolls everything back after the test).
 
 from collections.abc import Mapping
 from datetime import UTC, date, datetime
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.db.models import (
+    InjuryReport,
     League,
     LeagueRosterSnapshot,
     Player,
+    PlayerWeekUsage,
     ProjectionSnapshot,
     Trade,
     TradeAsset,
@@ -34,6 +37,55 @@ def add_players(session: Session, positions: Mapping[str, str]) -> None:
                 team="DEN",
                 status="Active",
                 updated_at=now,
+            )
+        )
+    session.flush()
+
+
+def add_player(session: Session, player_id: str, position: str, **columns: Any) -> None:
+    """One Player on DEN named "Player <id>"; `columns` replaces any of its columns."""
+    defaults = {
+        "full_name": f"Player {player_id}",
+        "team": "DEN",
+        "status": "Active",
+        "updated_at": datetime(2026, 12, 31, tzinfo=UTC),
+    }
+    session.add(Player(player_id=player_id, position=position, **{**defaults, **columns}))
+    session.flush()
+
+
+def add_injury(session: Session, player_id: str, **columns: Any) -> None:
+    """A week-17 injury-report row for a DEN player."""
+    defaults = {"season": SEASON, "week": 17, "team": "DEN", "full_name": f"Player {player_id}"}
+    session.add(
+        InjuryReport(gsis_id=f"g-{player_id}", player_id=player_id, **{**defaults, **columns})
+    )
+    session.flush()
+
+
+def add_usage(
+    session: Session,
+    player_id: str | None,
+    weeks: tuple[int, ...],
+    *,
+    team: str = "DEN",
+    pass_attempts: int = 0,
+    carries: int = 0,
+    targets: int = 0,
+) -> None:
+    """The same stat line in each of `weeks`. `player_id=None` is a player Sleeper lacks."""
+    for week in weeks:
+        session.add(
+            PlayerWeekUsage(
+                season=SEASON,
+                week=week,
+                gsis_id=f"g-{player_id}",
+                player_id=player_id,
+                full_name=f"Player {player_id}",
+                team=team,
+                pass_attempts=pass_attempts,
+                carries=carries,
+                targets=targets,
             )
         )
     session.flush()

@@ -5,6 +5,7 @@ from app.errors import ApiError, error_responses
 from app.routers.values import format_out, player_value_out, values_or_503
 from app.schemas.trades import TradeEvaluateRequest, TradeEvaluationResponse, TradeSideOut
 from app.services.explain import build_drivers
+from app.services.player_context import player_context
 from app.services.values import league_format, players_for_trade
 from app.valuation.trade import SideValue, UnknownPlayerError, evaluate_trade
 
@@ -38,6 +39,7 @@ def evaluate(body: TradeEvaluateRequest, db: DbSession) -> TradeEvaluationRespon
         margin=round(evaluation.margin, 2),
         margin_share=round(evaluation.margin_share, 4),
         drivers=build_drivers(evaluation),
+        player_context=player_context(db, [*body.receives_a, *body.receives_b]),
         method="projection_vor_v0",
         snapshot_date=result.snapshot_date,
         league_format=format_out(fmt),

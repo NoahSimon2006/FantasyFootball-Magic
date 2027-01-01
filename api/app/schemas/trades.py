@@ -3,6 +3,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.player_context import PlayerContextOut
 from app.schemas.values import LeagueFormatOut, PlayerValueOut
 
 MAX_PLAYERS_PER_SIDE = 10
@@ -62,6 +63,9 @@ class TradeEvaluationResponse(BaseModel):
     margin: float  # gap in adjusted value points
     margin_share: float  # gap as a share of the larger side, 0 to 1
     drivers: list[DriverOut]
+    # Facts to weigh next to the verdict. Kept out of `drivers` because they moved nothing:
+    # the projections may or may not already reflect them.
+    player_context: list[PlayerContextOut]
     # How the values were computed. v0 uses projections only, with no trade-market
     # evidence yet; the field exists so the UI and advisor can say so honestly.
     method: Literal["projection_vor_v0"]

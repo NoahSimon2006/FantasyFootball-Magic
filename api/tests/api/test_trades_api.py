@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Player, ProjectionSnapshot
 from app.deps import get_db
 from app.main import app
+from tests.seed import add_injury
 
 TODAY = date(2026, 10, 15)
 
@@ -64,6 +65,32 @@ def evaluate(client: TestClient, **body: object) -> dict[str, object]:
     assert response.status_code == 200, response.text
     result: dict[str, object] = response.json()
     return result
+
+
+def test_injury_facts_come_with_the_verdict_and_do_not_change_it(
+    client: TestClient, seeded: Session
+) -> None:
+    before = evaluate(client, receives_a=["q1"], receives_b=["q2"])
+    add_injury(seeded, "q1", injury="Knee", game_status="Out")
+
+    after = evaluate(client, receives_a=["q1"], receives_b=["q2"])
+
+    context = after.pop("player_context")
+    assert isinstance(context, list)
+    assert [fact["player_id"] for fact in context] == ["q1", "q2"]
+    assert context[0]["availability"]["report"]["game_status"] == "Out"
+    before.pop("player_context")
+    assert after == before
+
+
+def test_trade_still_works_with_no_injury_or_usage_data(
+    client: TestClient, seeded: Session
+) -> None:
+    result = evaluate(client, receives_a=["q1"], receives_b=["q2"])
+
+    context = result["player_context"]
+    assert isinstance(context, list)
+    assert {fact["availability"]["report"]["state"] for fact in context} == {"no_data"}
 
 
 def test_trade_verdict_goes_to_the_side_receiving_more_value(
