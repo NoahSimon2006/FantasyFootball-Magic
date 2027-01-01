@@ -107,6 +107,24 @@ export function makePlayerContext(
   };
 }
 
+/** An estimate that leans to Team A; override what the test is about. */
+export function makeOutcome(
+  overrides: Partial<TradeEvaluation["outcome_estimate"]> = {},
+): TradeEvaluation["outcome_estimate"] {
+  return {
+    state: "estimated",
+    win_probability_a: 0.63,
+    expected_a: 52.4,
+    expected_b: 38.1,
+    missing_player_ids: [],
+    season: 2026,
+    from_week: 7,
+    through_week: 16,
+    trained_through: 2025,
+    ...overrides,
+  };
+}
+
 /** A 1-for-1 trade that Team A wins by 10.5 value points. */
 export function makeEvaluation(
   overrides: Partial<TradeEvaluation> = {},
@@ -146,6 +164,7 @@ export function makeEvaluation(
       },
     ],
     player_context: [],
+    outcome_estimate: makeOutcome(),
     method: "projection_vor_v0",
     snapshot_date: "2026-10-14",
     league_format: { teams: 12, ppr: 1, superflex: false },

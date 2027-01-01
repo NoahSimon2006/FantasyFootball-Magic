@@ -77,6 +77,34 @@ export default function MethodologyPage() {
           </p>
         </Section>
 
+        <Section id="trained-model" title="The trained model (experimental)">
+          <p>
+            Next to the verdict is a second opinion from a machine learning
+            model. It learned from five seasons of NFL stats (2021 to 2025) how
+            a player&apos;s production so far, role, injuries and missed games
+            relate to what they do in the following weeks. For each trade it
+            estimates both sides&apos; points above a free agent through week
+            16, and the chance that each side comes out ahead. It never changes
+            the verdict.
+          </p>
+          <p className="mt-4">
+            We tested it once on 5,325 real trades from the 2026 season, which
+            it hadn&apos;t seen. It picked the side that came out ahead about
+            60% of the time; simply comparing season averages got 57%. It failed
+            one of the two checks we set beforehand: its percentages were too
+            cautious, so trades it was fairly sure about went its way more often
+            than it said. We then adjusted the percentages using the 2025 and
+            2026 trades. The adjusted version hasn&apos;t been tested on new
+            trades, which is why it&apos;s labelled experimental.
+          </p>
+          <p className="mt-4">
+            It doesn&apos;t cover kickers or defenses, and it can&apos;t see
+            news that isn&apos;t in the stats or injury reports yet. &ldquo;Came
+            out ahead&rdquo; means more points above a free agent, which
+            isn&apos;t always the same as helping your lineup.
+          </p>
+        </Section>
+
         <Section title="Facts beside the verdict">
           <p>
             Under a trade you&apos;ll find what to know about each player: their
@@ -178,14 +206,16 @@ async function LiveNumbersFromApi() {
 }
 
 function Section({
+  id,
   title,
   children,
 }: {
+  id?: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-24">
       <h2 className="font-display text-2xl font-bold text-balance text-ink">
         {title}
       </h2>

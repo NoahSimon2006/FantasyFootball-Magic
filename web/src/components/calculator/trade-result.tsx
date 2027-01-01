@@ -11,6 +11,7 @@ import {
   formatPoints,
   formatSnapshotDate,
 } from "./number-format";
+import { OutcomeEstimate } from "./outcome-estimate";
 import { PlayerContextSection } from "./player-context";
 import { SIDE_MARK, TEAM_NAME, type TradeSide } from "./trade-rules";
 
@@ -127,6 +128,8 @@ export function TradeResult({
             : evaluation.drivers
         }
       />
+
+      <OutcomeEstimate evaluation={evaluation} />
 
       <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
         <SideTable side="a" values={evaluation.side_a} />

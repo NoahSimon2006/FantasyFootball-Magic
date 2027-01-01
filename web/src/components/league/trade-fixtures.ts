@@ -1,5 +1,6 @@
 // Test data for the trade targets, waivers and the league trade builder, typed with the
 // generated API types so a schema change breaks them at compile time. Made-up names only.
+import { makeOutcome } from "@/components/calculator/test-factories";
 import type { components } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
@@ -152,6 +153,7 @@ export function makeLeagueTrade(
       margin_share: 0.043,
       drivers: [],
       player_context: [],
+      outcome_estimate: makeOutcome(),
       method: "projection_vor_v0",
       snapshot_date: "2026-10-20",
       league_format: { teams: 12, ppr: 1, superflex: false },
