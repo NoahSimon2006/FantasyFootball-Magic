@@ -72,6 +72,9 @@ uv run python -m app.ingest projections   # weekly projections, snapshotted unde
 uv run python -m app.ingest injuries      # weekly injury reports and practice status (nflverse)
 uv run python -m app.ingest usage         # weekly passes, carries and targets (nflverse)
 
+# Experimental outcome model: train on earlier seasons, store this season's predictions
+uv run python -m outcome_model publish
+
 # Crawl public leagues outward from a few Sleeper usernames, then collect their trades.
 # Both commands stop at a request budget and resume where they left off.
 SLEEPER_SEED_USERNAMES=some_username uv run python -m app.ingest seed
@@ -101,6 +104,7 @@ Done:
 - [x] League import: enter a Sleeper username, see every team ranked within its league (1st of 12) by position group, with a power chart and rank heatmap
 - [x] Lineup-aware trades inside a league: trade targets, waiver pickups, and a trade builder that shows how both teams' best weekly lineups change
 - [x] Facts beside every verdict: injury report, practice status, target and carry share, and the teammates that matter, kept apart from the value so nothing is counted twice
+- [x] Experimental outcome model (scikit-learn): learns from five NFL seasons which side of a trade comes out ahead. On 5,325 real 2026 trades it had never seen, it picked the better side 60.3% of the time against 56.9% for season averages, but its percentages were too cautious, so it missed one of two pre-set targets. They were recalibrated afterwards (`uv run python -m outcome_model evaluate`), and that version still needs a test on new trades
 - [x] Site redesign: one design system across home, league, calculator, rankings, trending, and methodology
 
 Next:
@@ -142,4 +146,4 @@ Product
 
 Player, league, and trade data comes from the [Sleeper API](https://docs.sleeper.com/), which is free for non-commercial use. Fantasy Magic is a non-commercial project and is not affiliated with Sleeper. Only Sleeper ids, league settings, and trade contents are stored; no usernames, display names, avatars, or league names.
 
-Injury reports and weekly usage come from [nflverse](https://github.com/nflverse/nflverse-data), published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made: rows are matched to Sleeper's player and team ids, and only the fields the site shows are kept. Trimmed samples of the same files are in `api/tests/fixtures/nflverse/`.
+Injury reports, weekly usage, and the outcome model's training data (schedules, rosters, player stats) come from [nflverse](https://github.com/nflverse/nflverse-data), published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made: rows are matched to Sleeper's player and team ids, and only the fields the site shows are kept. Trimmed samples of the same files are in `api/tests/fixtures/nflverse/`.

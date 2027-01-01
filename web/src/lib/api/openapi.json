@@ -691,6 +691,92 @@
         "title": "NoticeOut",
         "type": "object"
       },
+      "OutcomeEstimateOut": {
+        "description": "Which side should get more out of the trade, from a model trained on past seasons.\n\nExperimental: it sits beside the verdict and never changes it. Without an estimate the\nnumbers are None and `state` says why, so a gap never reads as a 50% chance.",
+        "properties": {
+          "expected_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected A"
+          },
+          "expected_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected B"
+          },
+          "from_week": {
+            "title": "From Week",
+            "type": "integer"
+          },
+          "missing_player_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Player Ids",
+            "type": "array"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "estimated",
+              "players_not_covered",
+              "no_data"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "through_week": {
+            "title": "Through Week",
+            "type": "integer"
+          },
+          "trained_through": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trained Through"
+          },
+          "win_probability_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Probability A"
+          }
+        },
+        "required": [
+          "state",
+          "season",
+          "from_week",
+          "through_week"
+        ],
+        "title": "OutcomeEstimateOut",
+        "type": "object"
+      },
       "PlayerContextOut": {
         "properties": {
           "availability": {
@@ -1148,6 +1234,9 @@
             "title": "Method",
             "type": "string"
           },
+          "outcome_estimate": {
+            "$ref": "#/components/schemas/OutcomeEstimateOut"
+          },
           "player_context": {
             "items": {
               "$ref": "#/components/schemas/PlayerContextOut"
@@ -1184,6 +1273,7 @@
           "margin_share",
           "drivers",
           "player_context",
+          "outcome_estimate",
           "method",
           "snapshot_date",
           "league_format"

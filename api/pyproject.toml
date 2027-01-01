@@ -17,6 +17,18 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.17.0",
 ]
+model = [
+    "numpy>=2.6.0",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "tzdata>=2026.5",
+]
+
+[tool.uv]
+# `model` (numpy, pandas, scikit-learn) trains the outcome model and is never imported by the
+# API. It is installed by default so its tests run everywhere; a deployment can leave it out
+# with `uv sync --no-group model`.
+default-groups = ["dev", "model"]
 
 [tool.ruff]
 line-length = 100

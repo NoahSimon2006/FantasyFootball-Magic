@@ -519,6 +519,39 @@ export interface components {
             /** Message */
             message: string;
         };
+        /**
+         * OutcomeEstimateOut
+         * @description Which side should get more out of the trade, from a model trained on past seasons.
+         *
+         *     Experimental: it sits beside the verdict and never changes it. Without an estimate the
+         *     numbers are None and `state` says why, so a gap never reads as a 50% chance.
+         */
+        OutcomeEstimateOut: {
+            /** Expected A */
+            expected_a?: number | null;
+            /** Expected B */
+            expected_b?: number | null;
+            /** From Week */
+            from_week: number;
+            /**
+             * Missing Player Ids
+             * @default []
+             */
+            missing_player_ids: string[];
+            /** Season */
+            season: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "estimated" | "players_not_covered" | "no_data";
+            /** Through Week */
+            through_week: number;
+            /** Trained Through */
+            trained_through?: number | null;
+            /** Win Probability A */
+            win_probability_a?: number | null;
+        };
         /** PlayerContextOut */
         PlayerContextOut: {
             availability: components["schemas"]["AvailabilityOut"];
@@ -679,6 +712,7 @@ export interface components {
              * @constant
              */
             method: "projection_vor_v0";
+            outcome_estimate: components["schemas"]["OutcomeEstimateOut"];
             /** Player Context */
             player_context: components["schemas"]["PlayerContextOut"][];
             side_a: components["schemas"]["TradeSideOut"];

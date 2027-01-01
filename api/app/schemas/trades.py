@@ -3,6 +3,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.outcome import OutcomeEstimateOut
 from app.schemas.player_context import PlayerContextOut
 from app.schemas.values import LeagueFormatOut, PlayerValueOut
 
@@ -66,6 +67,8 @@ class TradeEvaluationResponse(BaseModel):
     # Facts to weigh next to the verdict. Kept out of `drivers` because they moved nothing:
     # the projections may or may not already reflect them.
     player_context: list[PlayerContextOut]
+    # A second opinion from the experimental trained model. It never changes the verdict.
+    outcome_estimate: OutcomeEstimateOut
     # How the values were computed. v0 uses projections only, with no trade-market
     # evidence yet; the field exists so the UI and advisor can say so honestly.
     method: Literal["projection_vor_v0"]

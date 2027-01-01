@@ -96,6 +96,28 @@ class PlayerWeekUsage(Base):
     source_updated_at: Mapped[datetime | None]
 
 
+class PlayerOutlookRow(Base):
+    """What the experimental outcome model expects of a player from one week on.
+
+    Written by `python -m outcome_model publish`; the API only reads it. Every row of a season
+    comes from a model trained on earlier seasons, so no row has seen its own answer.
+    """
+
+    __tablename__ = "player_outlooks"
+
+    season: Mapped[int] = mapped_column(primary_key=True)
+    week: Mapped[int] = mapped_column(primary_key=True)  # the first week still to be played
+    player_id: Mapped[str] = mapped_column(primary_key=True)
+    position: Mapped[str]
+    standard_points: Mapped[float]  # per game played, without reception points
+    receptions: Mapped[float]  # per game played
+    games_share: Mapped[float]  # share of the remaining games he is expected to play
+    games_left: Mapped[int]
+    spread: Mapped[float]  # standard deviation of his rest-of-season points per game
+    trained_through: Mapped[int]  # the newest season the model learned from
+    created_at: Mapped[datetime]
+
+
 class CrawlUser(Base):
     """A Sleeper user id in the crawl frontier. Only the id is stored."""
 

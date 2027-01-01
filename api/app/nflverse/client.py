@@ -102,6 +102,15 @@ class NflverseClient:
     def get_player_weeks(self, season: int) -> NflverseFile[PlayerWeekRow]:
         return self._get(PlayerWeekRow, f"stats_player/stats_player_week_{season}.csv")
 
+    def get_csv_text(self, path: str) -> str:
+        """A whole file as text, for model training, which reads far more columns than we
+        store. Cached like every other file."""
+        cached = self._read_cache(path)
+        text, last_modified = cached if cached is not None else self._download(path)
+        if cached is None:
+            self._write_cache(path, text, last_modified)
+        return text
+
     def _get[M: BaseModel](self, model: type[M], path: str) -> NflverseFile[M]:
         cached = self._read_cache(path)
         text, last_modified = cached if cached is not None else self._download(path)

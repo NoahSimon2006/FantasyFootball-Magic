@@ -24,7 +24,7 @@ from tests.api.fake_sleeper_league import (
     seed_analysis_projections,
     three_team_sleeper,
 )
-from tests.seed import add_players, add_snapshot
+from tests.seed import add_outlook, add_players, add_snapshot
 from tests.sleeper.helpers import json_response
 
 LEAGUE_URL = f"/api/v1/sleeper/leagues/{ANALYSIS_LEAGUE_ID}"
@@ -88,6 +88,19 @@ def test_a_league_trade_returns_both_lineup_changes(serve: Serve) -> None:
 
     body = LeagueTradeResponse.model_validate(response.json())
     assert (body.lineup_a.change, body.lineup_b.change) == (4.0, 5.0)
+
+
+def test_a_league_trade_carries_the_outcome_estimate(serve: Serve, db_session: Session) -> None:
+    client = serve(three_team_sleeper())
+    week = client.post(TRADE_URL, json=PLANTED_SWAP).json()["market"]["outcome_estimate"][
+        "from_week"
+    ]
+    for player_id in ("w3", "r2"):
+        add_outlook(db_session, player_id, week=week, points=20.0)
+
+    outcome = client.post(TRADE_URL, json=PLANTED_SWAP).json()["market"]["outcome_estimate"]
+
+    assert (outcome["state"], outcome["win_probability_a"]) == ("estimated", 0.5)
 
 
 def test_a_league_trade_prices_players_as_the_leagues_analysis_does(serve: Serve) -> None:

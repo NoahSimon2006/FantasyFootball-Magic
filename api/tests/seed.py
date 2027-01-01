@@ -15,6 +15,7 @@ from app.db.models import (
     League,
     LeagueRosterSnapshot,
     Player,
+    PlayerOutlookRow,
     PlayerWeekUsage,
     ProjectionSnapshot,
     Trade,
@@ -214,6 +215,26 @@ def add_roster_snapshot(
             ties=ties,
             points_for=points_for,
             max_points_for=max_points_for,
+        )
+    )
+    session.flush()
+
+
+def add_outlook(session: Session, player_id: str, *, week: int, points: float) -> None:
+    """One stored outcome-model prediction for a QB who plays every one of 10 games."""
+    session.add(
+        PlayerOutlookRow(
+            season=SEASON,
+            week=week,
+            player_id=player_id,
+            position="QB",
+            standard_points=points,
+            receptions=0.0,
+            games_share=1.0,
+            games_left=10,
+            spread=3.0,
+            trained_through=SEASON - 1,
+            created_at=datetime(SEASON, 10, 15, tzinfo=UTC),
         )
     )
     session.flush()

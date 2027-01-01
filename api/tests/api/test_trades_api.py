@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Player, ProjectionSnapshot
 from app.deps import get_db
 from app.main import app
-from tests.seed import add_injury
+from tests.seed import add_injury, add_outlook
 
 TODAY = date(2026, 10, 15)
 
@@ -91,6 +91,49 @@ def test_trade_still_works_with_no_injury_or_usage_data(
     context = result["player_context"]
     assert isinstance(context, list)
     assert {fact["availability"]["report"]["state"] for fact in context} == {"no_data"}
+
+
+def test_the_outcome_estimate_comes_with_the_verdict_and_does_not_change_it(
+    client: TestClient, seeded: Session
+) -> None:
+    before = evaluate(client, receives_a=["q1"], receives_b=["q2"])
+    # The verdict favors q1; these predictions favor q2. q3 is the free agent at 10 a game.
+    for player_id, points in {"q1": 20.0, "q2": 25.0, "q3": 10.0}.items():
+        add_outlook(seeded, player_id, week=6, points=points)
+
+    after = evaluate(client, receives_a=["q1"], receives_b=["q2"])
+
+    outcome = after.pop("outcome_estimate")
+    assert isinstance(outcome, dict)
+    assert outcome["state"] == "estimated"
+    assert outcome["win_probability_a"] < 0.5
+    assert (outcome["expected_a"], outcome["expected_b"]) == (100.0, 150.0)
+    assert (outcome["from_week"], outcome["through_week"]) == (6, 16)
+    assert outcome["trained_through"] == 2025
+    before.pop("outcome_estimate")
+    assert after == before
+
+
+def test_a_player_the_outcome_model_does_not_know_gets_no_estimate(
+    client: TestClient, seeded: Session
+) -> None:
+    add_outlook(seeded, "q1", week=6, points=20.0)
+
+    outcome = evaluate(client, receives_a=["q1"], receives_b=["q2"])["outcome_estimate"]
+
+    assert isinstance(outcome, dict)
+    assert (outcome["state"], outcome["missing_player_ids"]) == ("players_not_covered", ["q2"])
+    assert outcome["win_probability_a"] is None
+
+
+def test_predictions_for_another_week_are_not_used(client: TestClient, seeded: Session) -> None:
+    for player_id in ("q1", "q2"):
+        add_outlook(seeded, player_id, week=5, points=20.0)
+
+    outcome = evaluate(client, receives_a=["q1"], receives_b=["q2"])["outcome_estimate"]
+
+    assert isinstance(outcome, dict)
+    assert (outcome["state"], outcome["missing_player_ids"]) == ("no_data", [])
 
 
 def test_trade_verdict_goes_to_the_side_receiving_more_value(
