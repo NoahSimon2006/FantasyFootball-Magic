@@ -75,8 +75,9 @@ export default function MethodologyPage() {
           <p className="mt-4">
             This week&apos;s number is different: it is the plain projection for
             one game, with the opponent named. It&apos;s there to help with your
-            lineup and never changes a verdict. We don&apos;t call a matchup
-            easy or hard, because we haven&apos;t measured that.
+            lineup and doesn&apos;t move the arrow, except in week 17, when
+            it&apos;s the only week left. We don&apos;t call a matchup easy or
+            hard, because we haven&apos;t measured that.
           </p>
         </Section>
 
@@ -94,59 +95,88 @@ export default function MethodologyPage() {
 
         <Section title="How a trade is judged">
           <p>
-            Each side&apos;s players are added up, with a discount for extra
-            pieces: two decent players compete for the lineup spots that one
-            star fills, and the team receiving more players has to cut someone
-            to make room. When the gap is small, the verdict says it&apos;s too
-            close to call instead of naming a winner. Every adjustment is shown
-            next to the verdict as its own reason, never folded silently into a
-            total.
+            The arrow answers one question: whose players are worth more from
+            now on? In weeks 2 to 16 the trained model below decides it, and the
+            percentage under the arrow is its estimate of how often that side
+            comes out ahead. From 50% to 54% we call it basically a coin flip.
+          </p>
+          <p className="mt-4">
+            When the model has nothing to say (week 1, week 17, kickers and
+            defenses, or a player it has no numbers for), projections decide
+            instead. Each side&apos;s values are added up, with a discount for
+            extra pieces, because two decent players compete for the lineup
+            spots that one star fills. We haven&apos;t tested a percentage for
+            that method, so it never shows one.
+          </p>
+          <p className="mt-4">
+            With a Sleeper league synced, we also fill your best lineup before
+            and after the trade. A trade can win on value and still make your
+            lineup worse. When the two disagree, the first sentence says so.
           </p>
         </Section>
 
-        <Section id="trained-model" title="The trained model (experimental)">
+        <Section id="trained-model" title="The trained model">
           <p>
-            Next to the verdict is a second opinion from a machine learning
-            model. It learned from five seasons of NFL stats (2021 to 2025) how
-            a player&apos;s production so far, role, injuries and missed games
-            relate to what they do in the following weeks. For each trade it
-            estimates both sides&apos; points above a free agent through week
-            16, and the chance that each side comes out ahead. It never changes
-            the verdict.
-          </p>
-          <p className="mt-4">
-            We tested it once on 5,325 real trades from the 2026 season, which
-            it hadn&apos;t seen. It picked the side that came out ahead about
-            60% of the time; simply comparing season averages got 57%. It failed
-            one of the two checks we set beforehand: its percentages were too
-            cautious, so trades it was fairly sure about went its way more often
-            than it said.
-          </p>
-          <p className="mt-4">
-            The version shown here differs from the tested one in two ways. It
-            leaves out an adjustment for prices in earlier trades, which made
-            little difference on those same trades (61% without it). And its
-            percentages were adjusted afterwards using the 2025 and 2026 trades.
-            This version hasn&apos;t been tested on new trades, which is why
-            it&apos;s labelled experimental.
-          </p>
-          <p className="mt-4">
-            It doesn&apos;t cover kickers or defenses, and it can&apos;t see
-            news that isn&apos;t in the stats or injury reports yet. &ldquo;Came
-            out ahead&rdquo; means more points above a free agent, which
-            isn&apos;t always the same as helping your lineup.
+            It&apos;s a machine learning model that studied five seasons of NFL
+            stats (2021 to 2025): how a player&apos;s production so far, role,
+            injuries and missed games relate to what he does in the weeks after.
+            For each trade it estimates both sides&apos; points above a free
+            agent through week 16. It can&apos;t see news that isn&apos;t in the
+            stats or injury reports yet.
           </p>
         </Section>
 
-        <Section title="Facts beside the verdict">
+        <Section id="how-often-right" title="How often we're right">
+          <p>
+            We took 2,920 real trades made in public Sleeper leagues from
+            mid-October 2026 on, had each method pick a side using only what was
+            known that day, and checked which side&apos;s players really scored
+            more above a free agent through week 16.
+          </p>
+          <AccuracyTable
+            caption="Share of trades where each method picked the side that came out ahead"
+            head={["Method", "Right"]}
+            rows={[
+              ["Trained model (decides weeks 2 to 16)", "62.1%"],
+              ["Comparing season averages", "58.7%"],
+              ["Projections (the backup)", "57.7%"],
+            ]}
+          />
+          <p className="mt-4">
+            So it&apos;s wrong on almost four trades in ten. With this many
+            trades, the model&apos;s true rate is probably between 58.6% and
+            65.4%. What matters as much is whether its percentages can be
+            believed:
+          </p>
+          <AccuracyTable
+            caption="How often the model's pick came out ahead, by how sure it said it was"
+            head={["It said", "It happened"]}
+            rows={[
+              ["53%", "54%"],
+              ["57%", "60%"],
+              ["62%", "60%"],
+              ["67%", "68%"],
+              ["78%", "76%"],
+            ]}
+          />
+          <p className="mt-4">
+            Three things to know about these numbers. The percentages were
+            adjusted using trades that include these ones, so next season is
+            their first fully fair test. Projections may be a little better than
+            they look here, because we only had ones saved in mid-October. And
+            weeks 1 and 17 weren&apos;t tested at all.
+          </p>
+        </Section>
+
+        <Section title="Facts beside the answer">
           <p>
             Under a trade you&apos;ll find what to know about each player: their
             roster status on Sleeper, their team&apos;s weekly injury report
             with practice participation, their share of the team&apos;s targets
             (and carries, for running backs), and the teammates their production
-            depends on. None of it changes a value or a verdict. The projections
-            may already account for an injury, and subtracting it again would
-            count it twice.
+            depends on. None of it is subtracted from a value a second time. The
+            projections and the model may already account for an injury, and
+            counting it again would double it.
           </p>
           <p className="mt-4">
             Teammates are picked by what they did this season: the top targets
@@ -219,18 +249,18 @@ export default function MethodologyPage() {
               camp.
             </li>
             <li>
-              The discount for extra players is a hand-picked starting point,
-              not yet measured from real trades.
+              The backup&apos;s discount for extra players is a hand-picked
+              starting point, not yet measured from real trades.
             </li>
           </ul>
         </Section>
 
         <Section title="What comes next">
           <p>
-            The next version learns values from the real trades the crawler
-            collects, shows the evidence behind every value (how many trades,
-            how recent, how uncertain), and is checked every week against this
-            version. The results of those checks will be published on this page.
+            In the 2027 season we&apos;ll save projections every week, freeze
+            the method before week 1, and score it once at the end on trades
+            nobody has seen. The result goes on this page whether it&apos;s
+            better or worse than the numbers above.
           </p>
         </Section>
       </div>
@@ -240,6 +270,45 @@ export default function MethodologyPage() {
 
 async function LiveNumbersFromApi() {
   return <LiveNumbers result={await getMethodology()} />;
+}
+
+/** A small table that fits a phone without scrolling: one label and one number per row. */
+function AccuracyTable({
+  caption,
+  head,
+  rows,
+}: {
+  caption: string;
+  head: readonly [string, string];
+  rows: readonly (readonly [string, string])[];
+}) {
+  return (
+    <table className="mt-4 w-full max-w-md text-left">
+      <caption className="pb-2 text-left text-sm">{caption}</caption>
+      <thead>
+        <tr className="border-b border-rule text-sm">
+          <th scope="col" className="py-2 pr-4 font-medium">
+            {head[0]}
+          </th>
+          <th scope="col" className="py-2 text-right font-medium">
+            {head[1]}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, value]) => (
+          <tr key={label} className="border-b border-rule">
+            <th scope="row" className="py-2 pr-4 font-normal text-ink">
+              {label}
+            </th>
+            <td className="py-2 text-right font-semibold text-ink tabular-nums">
+              {value}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 function Section({

@@ -73,14 +73,16 @@ export function TeamComparison({
   teams,
   a,
   b,
+  yours,
   impactA = null,
   impactB = null,
 }: {
   /** Everyone in the league, for the overall ranks. */
   teams: readonly Team[];
-  /** The visitor's own team. */
   a: Team;
   b: Team;
+  /** Whether `a` is the visitor's own team; a shared link can show two other managers. */
+  yours: boolean;
   impactA?: LineupImpactOut | null;
   impactB?: LineupImpactOut | null;
 }) {
@@ -106,7 +108,7 @@ export function TeamComparison({
             <th scope="col" className="pb-3 font-semibold text-ink">
               <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                 <span className="min-w-0 wrap-anywhere">{a.manager}</span>
-                <YouTag />
+                {yours ? <YouTag /> : null}
               </span>
             </th>
             <td />

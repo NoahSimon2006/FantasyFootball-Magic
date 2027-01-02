@@ -17,12 +17,12 @@ export function SiteFooter() {
         <div className="max-w-xl space-y-2">
           <p className="text-base font-bold text-ink">Fantasy Magic</p>
           <p>
-            Values are experimental: they mix projections with real results, not
-            yet real trades. See the{" "}
+            On 2,920 real trades from 2026, our model picked the better side
+            62.1% of the time. See the{" "}
             <Link href="/methodology" className={TEXT_LINK_CLASSES}>
               methodology
             </Link>{" "}
-            for what that means.
+            for how we measured it, and where it&apos;s wrong.
           </p>
           {/* Sleeper's terms ask for this credit wherever its data is shown. */}
           <p>

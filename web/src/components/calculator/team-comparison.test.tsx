@@ -26,7 +26,7 @@ describe("rankStep", () => {
 
 describe("TeamComparison", () => {
   it("lists both teams' ranks, overall and for every group", () => {
-    render(<TeamComparison teams={teams} a={teams[0]} b={teams[2]} />);
+    render(<TeamComparison teams={teams} a={teams[0]} b={teams[2]} yours />);
     expect(
       screen.getByRole("columnheader", { name: /Test User 1/ }),
     ).toHaveTextContent("You");
@@ -36,11 +36,20 @@ describe("TeamComparison", () => {
     }
   });
 
+  it("calls nobody you when the left team isn't the visitor's", () => {
+    render(
+      <TeamComparison teams={teams} a={teams[0]} b={teams[2]} yours={false} />,
+    );
+    expect(
+      screen.getByRole("columnheader", { name: /Test User 1/ }),
+    ).not.toHaveTextContent("You");
+  });
+
   it("marks an overall rank two teams share as tied", () => {
     const tied = teams.map((team) =>
       team.power_rank === 2 ? { ...team, power_rank: 1 } : team,
     );
-    render(<TeamComparison teams={tied} a={tied[0]} b={tied[2]} />);
+    render(<TeamComparison teams={tied} a={tied[0]} b={tied[2]} yours />);
     expect(row("Overall")).toHaveTextContent("T-1stOverall3rd");
   });
 
@@ -50,6 +59,7 @@ describe("TeamComparison", () => {
         teams={teams}
         a={teams[0]}
         b={teams[1]}
+        yours
         impactA={makeLineupImpact()}
         impactB={makeLineupImpact({
           ranks: [makeRankChange({ before: 4, after: 4 })],

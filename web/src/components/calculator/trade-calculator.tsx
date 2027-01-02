@@ -292,6 +292,7 @@ export function TradeCalculator({
           teams={teams}
           a={mine}
           b={partner}
+          yours={voice.yours}
           impactA={shown?.impacts?.a}
           impactB={shown?.impacts?.b}
         />

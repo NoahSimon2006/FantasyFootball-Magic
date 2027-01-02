@@ -2,17 +2,39 @@
 
 [![CI](https://github.com/NoahSimon2006/FantasyFootball-Magic/actions/workflows/ci.yml/badge.svg)](https://github.com/NoahSimon2006/FantasyFootball-Magic/actions/workflows/ci.yml)
 
-Redraft fantasy football trade values, built from real trades.
+Should I make this trade? A redraft fantasy football calculator tested on real trades.
 
-Fantasy Magic studies trades that actually happened in public Sleeper leagues to estimate what each player is worth. Those values power a trade calculator ("am I getting value?"), a trending page (who's rising and falling), and trade targets for your own Sleeper roster.
+Add what each side gives and an arrow shows who's winning, with how sure it is. Sync a Sleeper league and it also says yes or no for your roster, with your lineup before and after. On 2,920 real trades from 2026 the model picked the side that came out ahead **62.1%** of the time, against 58.7% for comparing season averages.
 
-**Status:** early development, working end to end. The data pipeline, value model, league analyzer, API and website exist; validating the team grades, a value model learned from real trades and the AI trade advisor are next. See the [roadmap](#roadmap).
+**Status:** working end to end on a local machine, not deployed. The AI trade advisor is next. See the [roadmap](#roadmap).
 
-## How values work today
+## How a trade is answered
 
-A player's value is how many more fantasy points they should score over the rest of the season than a replacement-level player in your league format (teams, PPR, superflex). Replacement level comes from simulating every team's lineup against one shared player pool, so superflex raises quarterback values for the right reason. A trade's verdict sums each side's values with a discount for extra pieces, and every adjustment is returned as a visible "driver" rather than hidden in a total.
+In weeks 2 to 16 a trained model decides (scikit-learn, five NFL seasons of weekly stats). It estimates each side's points above a free agent through week 16 and turns the gap into a percentage. In weeks 1 and 17, or when a player has no model prediction, projections decide and no percentage is shown, because we haven't tested one.
 
-Expected points mix Sleeper's projections with what a player has really scored: the projection counts as 20 games, each game this season as one, and last season as at most four. The current week comes from the NFL schedule, so the same code works in week 1 (projections plus last season) and week 17. This week's plain projection and opponent are shown beside the value but never change a verdict.
+Tested on 2,920 decided redraft trades made from mid-October 2026 on, using only what was known on the day:
+
+| Method | Picked the side that came out ahead |
+| --- | --- |
+| Trained model | 62.1% (95% interval 58.6 to 65.4) |
+| Comparing season averages | 58.7% |
+| Projections (the backup) | 57.7% |
+
+| The model said | It happened |
+| --- | --- |
+| 53% | 54% |
+| 57% | 60% |
+| 62% | 60% |
+| 67% | 68% |
+| 78% | 76% |
+
+Limits: the percentages were scaled on trades that include these, so 2027 is their first fully fair test; projections were only saved in mid-October, which may undersell the backup; weeks 1 and 17 are untested. `uv run python -m outcome_model evaluate` scores the model on every stored trade.
+
+## How values work
+
+A player's value is how many more fantasy points they should score over the rest of the season than a replacement-level player in your league format (teams, PPR, superflex). Replacement level comes from simulating every team's lineup against one shared player pool, so superflex raises quarterback values for the right reason. The backup answer sums each side's values with a discount for extra pieces, and every adjustment is returned as a visible "driver" rather than hidden in a total.
+
+Expected points mix Sleeper's projections with what a player has really scored: the projection counts as 20 games, each game this season as one, and last season as at most four. The current week comes from the NFL schedule, so the same code works in week 1 (projections plus last season) and week 17. This week's plain projection and opponent are shown beside the value.
 
 Backtest on the rest of the 2026 season, from a snapshot saved in mid-October (average miss in points per game, full PPR):
 
@@ -21,7 +43,7 @@ Backtest on the rest of the 2026 season, from a snapshot saved in mid-October (a
 | Projected for 5 or more (196) | 2.89 | 2.86 (a tie: the 95% interval for the change is −0.10 to +0.04) |
 | Projected for less (199) | 1.80 | 1.68 (better: −0.18 to −0.05) |
 
-The 20-game weight was chosen with those numbers in view, so the 2027 season is its first fair test. The next version learns its adjustments from the trades the crawler collects.
+The 20-game weight was chosen with those numbers in view, so the 2027 season is its first fair test.
 
 ## Stack
 
@@ -40,6 +62,7 @@ Interactive docs at `/docs` when the API is running. The website calls it throug
 | --- | --- |
 | `GET /api/v1/values` | Players ranked by value for a league format |
 | `POST /api/v1/trades/evaluate` | Who wins a trade, by how much, and why |
+| `GET /api/v1/trades/replay` | Whether a past week can be replayed, and which one (send `"replay": true` to evaluate) |
 | `GET /api/v1/trending` | Most-traded players, plus risers and fallers in value |
 | `GET /api/v1/players?q=` | Find players by name (ignores accents, spaces and punctuation) |
 | `GET /api/v1/sleeper/users/{username}/leagues` | A user's current-season leagues |
@@ -83,6 +106,12 @@ npm run dev
 The website shows "no data yet" states until you load some. From `api/`:
 
 ```bash
+uv run python -m weekly
+```
+
+That one command refreshes everything: players, projections, results, injuries, usage, the trained model, then leagues and trades. Run it on Tuesdays during the season. It's safe to run twice, a job that fails is reported without stopping the others, and after week 17 it does nothing. The jobs also run one at a time:
+
+```bash
 uv run python -m app.ingest players       # NFL players (one ~15 MB download per day at most)
 uv run python -m app.ingest projections   # weekly projections, snapshotted under today's date
 
@@ -90,10 +119,11 @@ uv run python -m app.ingest results       # points really scored: this season, a
 uv run python -m app.ingest injuries      # weekly injury reports and practice status (nflverse)
 uv run python -m app.ingest usage         # weekly passes, carries and targets (nflverse)
 
-# Experimental outcome model: train on earlier seasons, store this season's predictions
+# Outcome model: train on earlier seasons, store this season's predictions
 uv run python -m outcome_model publish
 
-# Crawl public leagues outward from a few Sleeper usernames, then collect their trades.
+# First time only: pick the Sleeper usernames the league crawl starts from.
+# Crawl public leagues outward from them, then collect their trades.
 # Both commands stop at a request budget and resume where they left off.
 SLEEPER_SEED_USERNAMES=some_username uv run python -m app.ingest seed
 uv run python -m app.ingest crawl --max-requests 1500
@@ -122,8 +152,10 @@ Done:
 - [x] League import: enter a Sleeper username, see every team ranked within its league (1st of 12) by position group, with a power chart and rank heatmap
 - [x] Lineup-aware trades inside a league: trade targets, waiver pickups, and a trade builder that shows how both teams' best weekly lineups change
 - [x] Facts beside every verdict: injury report, practice status, target and carry share, and the teammates that matter, kept apart from the value so nothing is counted twice
-- [x] Experimental outcome model (scikit-learn): learns from five NFL seasons which side of a trade comes out ahead. On 5,325 real 2026 trades it had never seen, it picked the better side 60.3% of the time against 56.9% for season averages, but its percentages were too cautious, so it missed one of two pre-set targets. The version in the app drops the tested one's adjustment for earlier trade prices (60.7% without it on the same trades) and has recalibrated percentages (`uv run python -m outcome_model evaluate`), so it still needs a test on new trades
+- [x] Trained outcome model (scikit-learn): learns from five NFL seasons which side of a trade comes out ahead. On 5,325 real 2026 trades it had never seen, it picked the better side 60.3% of the time against 56.9% for season averages, but its percentages were too cautious, so it missed one of two pre-set targets. The version in the app drops the tested one's adjustment for earlier trade prices (60.7% without it on the same trades) and has recalibrated percentages (`uv run python -m outcome_model evaluate`), and now decides the calculator's answer after beating the projections verdict on the same trades
 - [x] Values that mix projections with real results in any week of any season, with this week's projection and opponent shown beside them
+- [x] One trade page: a live arrow with a confidence, a yes or no for your roster, lineups before and after, league sync, share links, and a midseason week to replay
+- [x] One weekly update command
 - [x] Site redesign: one design system across home, league, calculator, rankings, trending, and methodology
 
 Next:
@@ -131,7 +163,7 @@ Next:
 - [ ] Validate the team grades: a pre-registered test on 400 sampled public leagues. Snapshot rosters at week 6, then check whether the rank-based power score predicts weeks 7-14 results better than simple baselines (published with the methodology, whatever the result)
 - [ ] Robustness sweep: how much do the rankings move if the projections, replacement level, or bench weight change?
 - [ ] Measured latency and a short demo recording
-- [ ] Accessibility pass (keyboard, screen reader, 360 px layouts)
+- [ ] Accessibility pass with a screen reader
 
 Later, by theme:
 
@@ -151,7 +183,7 @@ Engineering
 
 - [ ] Deploy with CI/CD (respecting the data source's non-commercial terms)
 - [ ] Browser end-to-end tests (Playwright) and automated accessibility checks in CI
-- [ ] Caching and scheduled jobs for weekly projection and roster snapshots
+- [ ] Run the weekly update on a schedule
 - [ ] Structured logs, request tracing, and a load test with the latency numbers published
 
 Product
