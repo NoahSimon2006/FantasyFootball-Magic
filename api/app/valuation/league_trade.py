@@ -38,7 +38,8 @@ class LineupImpact:
     `by_position` splits `change` by the position of the starters who score it (flex starters
     count under their own position), so "+6 WR, -2 RB" explains a +4 change. `dropped` lists
     the players cut to get back under the roster limit, in the order they were cut; `after`
-    already goes without them. `roster` is the roster after the trade and the cuts.
+    already goes without them. `roster` is the roster after the trade and the cuts, and
+    `lineup` its best lineups.
     """
 
     before: float
@@ -47,6 +48,7 @@ class LineupImpact:
     by_position: dict[str, float]
     dropped: tuple[str, ...]
     roster: tuple[str, ...]
+    lineup: SeasonLineup
 
 
 @dataclass(frozen=True)
@@ -160,6 +162,7 @@ def lineup_impact(
         },
         dropped=tuple(dropped),
         roster=tuple(after_roster),
+        lineup=after,
     )
 
 

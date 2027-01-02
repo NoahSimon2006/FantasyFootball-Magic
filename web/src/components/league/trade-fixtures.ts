@@ -105,6 +105,21 @@ export function makeWaivers(
   };
 }
 
+/** A rank that moves in a 12-team league; override what the test is about. */
+export function makeRankChange(
+  overrides: Partial<Schemas["RankChangeOut"]> = {},
+): Schemas["RankChangeOut"] {
+  return {
+    position: "OVERALL",
+    before: 5,
+    before_tied: false,
+    after: 3,
+    after_tied: false,
+    of: 12,
+    ...overrides,
+  };
+}
+
 export function makeLineupImpact(
   overrides: Partial<Schemas["LineupImpactOut"]> = {},
 ): Schemas["LineupImpactOut"] {
@@ -115,6 +130,7 @@ export function makeLineupImpact(
     change: 3.1,
     by_position: { RB: -2.4, WR: 5.5 },
     dropped: [],
+    ranks: [makeRankChange()],
     ...overrides,
   };
 }

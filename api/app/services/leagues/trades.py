@@ -10,6 +10,7 @@ from app.schemas.leagues import (
     LeagueTradeRequest,
     LeagueTradeResponse,
     LineupImpactOut,
+    RankChangeOut,
     TradeSuggestionOut,
     TradeTargetsResponse,
     WaiverPickupOut,
@@ -21,14 +22,22 @@ from app.schemas.players import PlayerRef
 from app.schemas.trades import DriverOut, TradeEvaluationResponse, TradeSideOut
 from app.schemas.values import LeagueFormatOut
 from app.services.explain import build_drivers, lineup_change_driver, roster_drop_driver
-from app.services.leagues.loading import LoadedLeague, load_league, player_out, release_connection
+from app.services.leagues.loading import (
+    LoadedLeague,
+    Squad,
+    load_league,
+    player_out,
+    release_connection,
+)
 from app.services.leagues.lookup import PlayerNotOnRosterError
 from app.services.outcome import outcome_estimate
 from app.services.player_context import player_context
 from app.sleeper.cached import CachedSleeperReader
 from app.sleeper.models import SleeperLeagueUser, SleeperRoster
 from app.valuation.league_trade import LineupImpact, evaluate_league_trade
+from app.valuation.lineup import SeasonLineup
 from app.valuation.targets import Suggestion, free_agent_upgrades, suggest_trades
+from app.valuation.team_strength import grade_league, group_scores
 from app.valuation.trade import SideValue, TradeEvaluation
 
 
@@ -51,7 +60,62 @@ def _manager(roster: SleeperRoster, users: Sequence[SleeperLeagueUser]) -> str:
     return f"Team {roster.roster_id}"
 
 
-def _impact_out(roster_id: int, impact: LineupImpact, loaded: LoadedLeague) -> LineupImpactOut:
+_RANKED: tuple[Literal["OVERALL", "QB", "RB", "WR", "TE", "BENCH"], ...] = (
+    "OVERALL",
+    "QB",
+    "RB",
+    "WR",
+    "TE",
+    "BENCH",
+)
+
+
+def _rank_changes(
+    loaded: LoadedLeague, traded: Mapping[int, tuple[SeasonLineup, Sequence[str]]]
+) -> dict[int, list[RankChangeOut]]:
+    """Where each trading team ranks in the league before and after the trade.
+
+    `traded` is roster id -> (best lineups, everyone rostered) after the trade. The whole
+    league is graded twice with the league page's own scores, so "before" always matches that
+    page, and both trading teams move in "after" together.
+    """
+
+    def scores(season: SeasonLineup, roster: Sequence[str]) -> dict[str, float]:
+        return {
+            "OVERALL": season.total / season.weeks,
+            **group_scores(season, roster, loaded.value_of, loaded.replacement),
+        }
+
+    before = {squad.roster_id: scores(squad.lineup, squad.everyone) for squad in loaded.squads}
+    after = {**before, **{team: scores(*changed) for team, changed in traded.items()}}
+    graded_before, graded_after = grade_league(before), grade_league(after)
+    return {
+        team: [
+            RankChangeOut(
+                position=group,
+                before=graded_before[team][group].rank,
+                before_tied=graded_before[team][group].tied,
+                after=graded_after[team][group].rank,
+                after_tied=graded_after[team][group].tied,
+                of=len(before),
+            )
+            for group in _RANKED
+        ]
+        for team in traded
+    }
+
+
+def _everyone_after(
+    squad: Squad, impact: LineupImpact, sent: Sequence[str], received: Sequence[str]
+) -> list[str]:
+    """The roster after the trade, with the injured reserve that `impact.roster` leaves out."""
+    gone = {*sent, *impact.dropped}
+    return [*(pid for pid in squad.everyone if pid not in gone), *received]
+
+
+def _impact_out(
+    roster_id: int, impact: LineupImpact, loaded: LoadedLeague, ranks: list[RankChangeOut]
+) -> LineupImpactOut:
     return LineupImpactOut(
         roster_id=roster_id,
         before=round(impact.before, 2),
@@ -59,6 +123,7 @@ def _impact_out(roster_id: int, impact: LineupImpact, loaded: LoadedLeague) -> L
         change=round(impact.change, 2),
         by_position={group: round(c, 2) for group, c in impact.by_position.items()},
         dropped=[_player_ref(pid, loaded.players) for pid in impact.dropped],
+        ranks=ranks,
     )
 
 
@@ -240,6 +305,16 @@ def evaluate_in_league(
         *_lineup_drivers("a", evaluation.team_a, loaded),
         *_lineup_drivers("b", evaluation.team_b, loaded),
     ]
+    sent_a, sent_b = body.receives_b, body.receives_a
+    everyone_a = _everyone_after(team_a, evaluation.team_a, sent_a, sent_b)
+    everyone_b = _everyone_after(team_b, evaluation.team_b, sent_b, sent_a)
+    ranks = _rank_changes(
+        loaded,
+        {
+            team_a.roster_id: (evaluation.team_a.lineup, everyone_a),
+            team_b.roster_id: (evaluation.team_b.lineup, everyone_b),
+        },
+    )
     return LeagueTradeResponse(
         market=_market_out(
             evaluation.market,
@@ -255,6 +330,6 @@ def evaluate_in_league(
                 from_week=loaded.values.from_week,
             ),
         ),
-        lineup_a=_impact_out(team_a.roster_id, evaluation.team_a, loaded),
-        lineup_b=_impact_out(team_b.roster_id, evaluation.team_b, loaded),
+        lineup_a=_impact_out(team_a.roster_id, evaluation.team_a, loaded, ranks[team_a.roster_id]),
+        lineup_b=_impact_out(team_b.roster_id, evaluation.team_b, loaded, ranks[team_b.roster_id]),
     )

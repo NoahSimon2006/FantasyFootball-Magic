@@ -17,10 +17,13 @@ from app.schemas.leagues import LeagueTradeResponse, TradeTargetsResponse, Waive
 from tests.api.fake_sleeper_league import (
     ANALYSIS_DAY,
     ANALYSIS_LEAGUE_ID,
+    ANALYSIS_ROSTERS,
     FakeSleeperLeague,
+    league_json,
     league_sleeper,
     make_reader,
     owner_id,
+    roster_json,
     seed_analysis_projections,
     three_team_sleeper,
 )
@@ -88,6 +91,36 @@ def test_a_league_trade_returns_both_lineup_changes(serve: Serve) -> None:
 
     body = LeagueTradeResponse.model_validate(response.json())
     assert (body.lineup_a.change, body.lineup_b.change) == (4.0, 5.0)
+
+
+def page_ranks(client: TestClient, roster_id: int) -> list[tuple[str, int]]:
+    """A team's ranks as the league page shows them, overall first."""
+    teams = client.get(f"{LEAGUE_URL}/analysis").json()["teams"]
+    team = next(team for team in teams if team["roster_id"] == roster_id)
+    return [("OVERALL", team["power_rank"])] + [(g["position"], g["rank"]) for g in team["grades"]]
+
+
+def test_trade_ranks_match_the_league_page_before_and_after_the_trade_is_made(
+    serve: Serve,
+) -> None:
+    client = serve(three_team_sleeper())
+    trade = client.post(TRADE_URL, json=PLANTED_SWAP).json()
+    before = {1: page_ranks(client, 1), 2: page_ranks(client, 2)}
+
+    # The same league once Sleeper has processed the trade: w3 to team 1, r2 to team 2.
+    swap = {"w3": "r2", "r2": "w3"}
+    rosters = [
+        roster_json(rid, [swap.get(pid, pid) for pid in ids], owner=owner_id(rid))
+        for rid, ids in ANALYSIS_ROSTERS.items()
+    ]
+    client = serve(league_sleeper(league_json(), rosters))
+    after = {1: page_ranks(client, 1), 2: page_ranks(client, 2)}
+
+    assert before != after  # otherwise this would pass without ranking anything again
+    for side in ("lineup_a", "lineup_b"):
+        ranks, roster_id = trade[side]["ranks"], trade[side]["roster_id"]
+        assert [(r["position"], r["before"]) for r in ranks] == before[roster_id]
+        assert [(r["position"], r["after"]) for r in ranks] == after[roster_id]
 
 
 def test_a_league_trade_carries_the_outcome_estimate(serve: Serve, db_session: Session) -> None:

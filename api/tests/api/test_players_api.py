@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Player
 from app.deps import get_db
 from app.main import app
-from tests.seed import add_players
+from tests.seed import add_players, add_snapshot
 
 
 @pytest.fixture
@@ -67,7 +67,7 @@ def seeded(db_session: Session) -> Session:
     return db_session
 
 
-def names(client: TestClient, **params: str | int) -> list[str]:
+def names(client: TestClient, **params: str | int | list[str]) -> list[str]:
     response = client.get("/api/v1/players", params=params)
     assert response.status_code == 200, response.text
     return [player["name"] for player in response.json()["players"]]
@@ -188,3 +188,32 @@ def test_bad_parameters_get_the_standard_422(
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_more_valuable_players_come_first(client: TestClient, db_session: Session) -> None:
+    # Ids follow this order: n0, n1, ...
+    add_named(db_session, "Al Willard", "Willard Backup", "Zed Willard", "Mo Swillard")
+    add_snapshot(db_session, date(2026, 10, 15), {"n0": 1, "n1": 2, "n2": 20, "n3": 30}, (7, 8))
+
+    # A first-name match is no better than a last-name one; a mid-word match still goes last.
+    assert names(client, q="willard") == [
+        "Zed Willard",
+        "Willard Backup",
+        "Al Willard",
+        "Mo Swillard",
+    ]
+
+
+def test_preferred_players_come_first_even_past_the_limit(
+    client: TestClient, db_session: Session
+) -> None:
+    add_named(db_session, "Al Willard", "Bo Willard", "Cy Willard", "Di Oak")
+    add_snapshot(db_session, date(2026, 10, 15), {"n0": 30, "n1": 20, "n2": 1}, (7, 8))
+
+    assert names(client, q="willard", limit=2, prefer=["n2", "n3"]) == ["Cy Willard", "Al Willard"]
+
+
+def test_a_malformed_preferred_id_is_refused(client: TestClient) -> None:
+    response = client.get("/api/v1/players", params={"q": "ab", "prefer": "x" * 100})
+
+    assert response.status_code == 422

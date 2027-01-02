@@ -140,6 +140,25 @@ def bench_value(
     return sum(values.get(pid, 0.0) for pid in dict.fromkeys(roster) if pid not in starters)
 
 
+def group_scores(
+    season: SeasonLineup,
+    roster: Sequence[str],
+    values: Mapping[str, float],
+    replacement_ros: Mapping[str, float],
+) -> dict[str, float]:
+    """One team's score in every graded group (QB, RB, WR, TE, BENCH), ready for `grade_league`.
+
+    Bench is trade value outside the lineup. A star on bye this week is missing from this
+    week's lineup but is no bench asset, so "outside the lineup" means a player who starts in
+    fewer than half of the remaining weeks.
+    """
+    regulars = [pid for pid, starts in season.starts.items() if starts * 2 >= season.weeks]
+    return {
+        **group_points_over_replacement(season, replacement_ros, season.weeks),
+        "BENCH": bench_value(values, roster, regulars),
+    }
+
+
 def value_weighted_age(
     values: Mapping[str, float], ages: Mapping[str, float | None]
 ) -> float | None:

@@ -35,9 +35,8 @@ from app.valuation.formats import LeagueFormat
 from app.valuation.lineup import lineup_cost
 from app.valuation.scoring import scoring_notices
 from app.valuation.team_strength import (
-    bench_value,
     grade_league,
-    group_points_over_replacement,
+    group_scores,
     league_median_starters,
     power_ranks,
     surplus_and_needs,
@@ -130,22 +129,15 @@ def analyze_league(
     values, rostered, players = loaded.values, loaded.rostered, loaded.players
     positions, weekly, value_of = loaded.positions, loaded.weekly, loaded.value_of
     squads = loaded.squads
-    replacement = {v.position: v.replacement_points for v in values.values.values()}
+    replacement = loaded.replacement
 
     per_week = {squad.roster_id: squad.lineup.total / len(weeks) for squad in squads}
     ranks = power_ranks(per_week)
 
-    # Bench = trade value outside the lineup. A star on bye this week is missing from this
-    # week's lineup but is no bench asset, so "outside the lineup" here means a player who
-    # starts in fewer than half of the remaining weeks.
-    scores: dict[int, dict[str, float]] = {}
-    for squad in squads:
-        over_replacement = group_points_over_replacement(squad.lineup, replacement, len(weeks))
-        regulars = [pid for pid, n in squad.lineup.starts.items() if n * 2 >= len(weeks)]
-        scores[squad.roster_id] = {
-            **over_replacement,
-            "BENCH": bench_value(value_of, squad.everyone, regulars),
-        }
+    scores = {
+        squad.roster_id: group_scores(squad.lineup, squad.everyone, value_of, replacement)
+        for squad in squads
+    }
     grades = grade_league(scores)
     medians = {
         group: statistics.median(team[group] for team in scores.values())

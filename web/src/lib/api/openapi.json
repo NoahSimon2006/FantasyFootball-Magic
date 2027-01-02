@@ -558,6 +558,13 @@
             "title": "Dropped",
             "type": "array"
           },
+          "ranks": {
+            "items": {
+              "$ref": "#/components/schemas/RankChangeOut"
+            },
+            "title": "Ranks",
+            "type": "array"
+          },
           "roster_id": {
             "title": "Roster Id",
             "type": "integer"
@@ -569,7 +576,8 @@
           "after",
           "change",
           "by_position",
-          "dropped"
+          "dropped",
+          "ranks"
         ],
         "title": "LineupImpactOut",
         "type": "object"
@@ -932,6 +940,53 @@
           "position_rank"
         ],
         "title": "PlayerValueOut",
+        "type": "object"
+      },
+      "RankChangeOut": {
+        "description": "A team's rank in its league before and after a trade. OVERALL ranks lineup points.",
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "integer"
+          },
+          "after_tied": {
+            "title": "After Tied",
+            "type": "boolean"
+          },
+          "before": {
+            "title": "Before",
+            "type": "integer"
+          },
+          "before_tied": {
+            "title": "Before Tied",
+            "type": "boolean"
+          },
+          "of": {
+            "title": "Of",
+            "type": "integer"
+          },
+          "position": {
+            "enum": [
+              "OVERALL",
+              "QB",
+              "RB",
+              "WR",
+              "TE",
+              "BENCH"
+            ],
+            "title": "Position",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "before",
+          "before_tied",
+          "after",
+          "after_tied",
+          "of"
+        ],
+        "title": "RankChangeOut",
         "type": "object"
       },
       "RosterPlayerOut": {
@@ -1884,6 +1939,23 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Players to list first when they match, e.g. a roster",
+            "in": "query",
+            "name": "prefer",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Players to list first when they match, e.g. a roster",
+              "items": {
+                "pattern": "^[A-Za-z0-9]{1,20}$",
+                "type": "string"
+              },
+              "maxItems": 60,
+              "title": "Prefer",
+              "type": "array"
             }
           }
         ],

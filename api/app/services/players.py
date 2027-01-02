@@ -1,11 +1,13 @@
 import re
 import unicodedata
+from collections.abc import Collection
 from typing import Literal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Player
+from app.services.values import ValuesUnavailableError, compute_values, league_format
 from app.valuation.formats import VALUED_POSITIONS
 
 MIN_QUERY_LENGTH = 2
@@ -36,14 +38,33 @@ def match_rank(full_name: str, needle: str) -> int | None:
     return 2
 
 
+def _worth(session: Session) -> dict[str, tuple[float, float]]:
+    """player_id -> (trade value, projected points) in the most common format.
+
+    One format for every search: this only decides who is listed first, and a star is a star in
+    all of them. Projected points separate the many real players whose value is floored at 0.
+    Empty when nothing has been projected yet, so search still works on a fresh database.
+    """
+    try:
+        result = compute_values(session, league_format(teams=12, ppr=1, superflex=False))
+    except ValuesUnavailableError:
+        return {}
+    return {pid: (value.value, value.ros_points) for pid, value in result.values.items()}
+
+
 def search_players(
     session: Session,
     query: str,
     *,
     position: Literal["QB", "RB", "WR", "TE"] | None = None,
     limit: int = 20,
+    prefer: Collection[str] = (),
 ) -> list[Player]:
-    """Players whose name contains `query`, best matches first (see `match_rank`).
+    """Players whose name contains `query`, most useful first.
+
+    Players in `prefer` (say, the roster being traded from) come first. Then names where the
+    query starts a word, ahead of names that only contain it. Within each group the more
+    valuable player leads, so "Williams" finds the starters before the practice squad.
 
     Case, accents, spaces and punctuation are ignored on both sides. A query with fewer than
     two letters or digits finds nobody, rather than nearly everybody.
@@ -64,13 +85,21 @@ def search_players(
         )
         .order_by(Player.full_name, Player.player_id)
     )
-    ranked = [
-        (rank, player_id)
+    matches = [
+        (player_id, rank)
         for player_id, full_name in candidates
         if (rank := match_rank(full_name, needle)) is not None
     ]
-    ranked.sort(key=lambda match: match[0])  # stable: ties keep the name, then id order
-    best_ids = [player_id for _, player_id in ranked[:limit]]
+    preferred = set(prefer)
+    worth = _worth(session) if matches else {}
+
+    def order(match: tuple[str, int]) -> tuple[bool, bool, float, float, int]:
+        player_id, rank = match
+        value, points = worth.get(player_id, (0.0, 0.0))
+        return player_id not in preferred, rank == 2, -value, -points, rank
+
+    matches.sort(key=order)  # stable: ties keep the name, then id order
+    best_ids = [player_id for player_id, _ in matches[:limit]]
     players = {
         player.player_id: player
         for player in session.scalars(select(Player).where(Player.player_id.in_(best_ids)))

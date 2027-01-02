@@ -108,6 +108,11 @@ class LoadedLeague:
     free_agents: list[str]  # valued ids nobody rosters; empty unless asked for
 
     @property
+    def replacement(self) -> dict[str, float]:
+        """Position -> the rest-of-season points of the best free-agent-level player."""
+        return {v.position: v.replacement_points for v in self.values.values.values()}
+
+    @property
     def roster_limit(self) -> int | None:
         """Active roster spots: every slot except injured reserve. None when Sleeper sent no
         roster positions, which means "no limit" rather than "no room"."""

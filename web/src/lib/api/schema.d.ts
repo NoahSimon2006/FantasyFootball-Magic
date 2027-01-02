@@ -465,6 +465,8 @@ export interface components {
             change: number;
             /** Dropped */
             dropped: components["schemas"]["PlayerRef"][];
+            /** Ranks */
+            ranks: components["schemas"]["RankChangeOut"][];
             /** Roster Id */
             roster_id: number;
         };
@@ -598,6 +600,27 @@ export interface components {
             team: string | null;
             /** Value */
             value: number;
+        };
+        /**
+         * RankChangeOut
+         * @description A team's rank in its league before and after a trade. OVERALL ranks lineup points.
+         */
+        RankChangeOut: {
+            /** After */
+            after: number;
+            /** After Tied */
+            after_tied: boolean;
+            /** Before */
+            before: number;
+            /** Before Tied */
+            before_tied: boolean;
+            /** Of */
+            of: number;
+            /**
+             * Position
+             * @enum {string}
+             */
+            position: "OVERALL" | "QB" | "RB" | "WR" | "TE" | "BENCH";
         };
         /** RosterPlayerOut */
         RosterPlayerOut: {
@@ -970,6 +993,8 @@ export interface operations {
                 q: string;
                 position?: ("QB" | "RB" | "WR" | "TE") | null;
                 limit?: number;
+                /** @description Players to list first when they match, e.g. a roster */
+                prefer?: string[];
             };
             header?: never;
             path?: never;

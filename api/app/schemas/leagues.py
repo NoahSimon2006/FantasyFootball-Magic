@@ -168,6 +168,17 @@ class LeagueTradeRequest(BaseModel):
         return self
 
 
+class RankChangeOut(BaseModel):
+    """A team's rank in its league before and after a trade. OVERALL ranks lineup points."""
+
+    position: Literal["OVERALL", "QB", "RB", "WR", "TE", "BENCH"]
+    before: int  # 1 = best; tied teams share a rank
+    before_tied: bool
+    after: int
+    after_tied: bool
+    of: int
+
+
 class LineupImpactOut(BaseModel):
     roster_id: int
     before: float  # lineup points per week
@@ -177,6 +188,7 @@ class LineupImpactOut(BaseModel):
     # Players the team must cut to get back under the roster limit, in the order they are
     # cut; empty when nobody is. A list, since taking in three players for one forces two.
     dropped: list[PlayerRef]
+    ranks: list[RankChangeOut]  # OVERALL, QB, RB, WR, TE, BENCH
 
 
 class LeagueTradeResponse(BaseModel):
