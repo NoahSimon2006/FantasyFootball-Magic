@@ -1,9 +1,13 @@
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import type { Outcome } from "@/lib/api/read-api";
 
 import { leaguesHref } from "./href";
 import { LeagueList } from "./league-list";
 import { LeagueProblem, leaguesProblem } from "./league-problem";
-import { SECTION_TITLE_CLASSES, TEXT_LINK_CLASSES } from "./styles";
+import {
+  SECTION_TITLE_CLASSES,
+  TEXT_LINK_CLASSES,
+} from "@/components/ui/styles";
 import type { UserLeagues } from "./types";
 
 /**
@@ -32,7 +36,7 @@ export function UserLeaguesView({
     return (
       <section
         aria-labelledby="user-leagues-title"
-        className="border-y border-rule py-8"
+        className={`${PANEL_CLASSES} px-5 py-8 sm:px-8`}
       >
         <h2 id="user-leagues-title" className={SECTION_TITLE_CLASSES}>
           No {season} leagues for “{username}”

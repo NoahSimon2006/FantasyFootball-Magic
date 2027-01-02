@@ -2,12 +2,12 @@ import Link from "next/link";
 
 import { hrefWith, type SearchParams } from "./href";
 import {
-  CONTROL_LABEL_CLASSES,
-  PILL_CLASSES,
-  PILL_CURRENT_CLASSES,
-  PILL_IDLE_CLASSES,
+  LABEL_CLASSES,
+  SEGMENT_CLASSES,
+  SEGMENT_CURRENT_CLASSES,
+  SEGMENT_IDLE_CLASSES,
   SEGMENTED_CLASSES,
-} from "./styles";
+} from "@/components/ui/styles";
 import { POSITIONS, type Position } from "./types";
 
 const OPTIONS: readonly { label: string; position: Position | undefined }[] = [
@@ -29,7 +29,7 @@ export function PositionFilter({
 }) {
   return (
     <nav aria-labelledby="position-filter-label">
-      <p id="position-filter-label" className={CONTROL_LABEL_CLASSES}>
+      <p id="position-filter-label" className={`${LABEL_CLASSES} mb-1`}>
         Position
       </p>
       <ul className={SEGMENTED_CLASSES}>
@@ -43,7 +43,7 @@ export function PositionFilter({
                   offset: null,
                 })}
                 aria-current={isCurrent ? "true" : undefined}
-                className={`${PILL_CLASSES} ${isCurrent ? PILL_CURRENT_CLASSES : PILL_IDLE_CLASSES}`}
+                className={`${SEGMENT_CLASSES} ${isCurrent ? SEGMENT_CURRENT_CLASSES : SEGMENT_IDLE_CLASSES}`}
               >
                 {label}
               </Link>

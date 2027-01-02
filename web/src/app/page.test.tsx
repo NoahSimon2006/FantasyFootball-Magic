@@ -70,7 +70,7 @@ describe("Home page", () => {
 
     expect(
       screen.getByText(
-        "We look up your leagues on Sleeper; your username is saved in this browser only.",
+        "The username, not the display name. It’s remembered in this browser only.",
       ),
     ).toBeInTheDocument();
   });

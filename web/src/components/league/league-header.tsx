@@ -1,3 +1,4 @@
+import { Chip } from "@/components/ui/chip";
 import Link from "next/link";
 
 import { formatDate } from "@/components/rankings/format";
@@ -6,7 +7,7 @@ import { ordinal } from "@/lib/ordinal";
 import { FormatChips } from "./format-chips";
 import { teamLabel } from "./format";
 import { leaguesHref, teamHref } from "./href";
-import { TEXT_LINK_CLASSES } from "./styles";
+import { TEXT_LINK_CLASSES } from "@/components/ui/styles";
 import type { LeagueAnalysis, Team } from "./types";
 
 const KIND_LABELS: Partial<Record<LeagueAnalysis["league"]["kind"], string>> = {
@@ -39,16 +40,12 @@ export function LeagueHeader({
           Your leagues
         </Link>
       </p>
-      <h1 className="mt-3 font-display text-4xl leading-tight font-bold text-balance text-ink sm:text-5xl">
+      <h1 className="mt-3 text-3xl leading-tight font-bold text-balance text-ink sm:text-4xl">
         {league.name}
       </h1>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <FormatChips format={league.league_format} />
-        {kind ? (
-          <span className="rounded-xs bg-well px-1.5 py-0.5 text-xs font-medium text-ink-muted">
-            {kind}
-          </span>
-        ) : null}
+        {kind ? <Chip>{kind}</Chip> : null}
       </div>
       <p className="mt-3 text-sm text-pretty text-ink-muted">
         Values as of{" "}

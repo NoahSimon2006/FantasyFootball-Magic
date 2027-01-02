@@ -25,7 +25,7 @@ export function SignedDelta({
   const shown = Math.round(change * 10) / 10;
   return (
     <span
-      className={`inline-flex items-baseline gap-1 font-mono font-medium whitespace-nowrap ${deltaTone(shown)} ${className}`}
+      className={`inline-flex items-baseline gap-1 font-medium whitespace-nowrap ${deltaTone(shown)} ${className}`}
     >
       {shown !== 0 ? (
         <svg

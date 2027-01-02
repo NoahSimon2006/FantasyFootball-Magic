@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useId, useOptimistic, useTransition } from "react";
 
+import { FIELD_CLASSES, LABEL_CLASSES } from "@/components/ui/styles";
 import {
   formatToQuery,
   PPR_OPTIONS,
@@ -60,9 +61,6 @@ function UrlFormatPicker({ format }: { format: LeagueFormatParams }) {
   );
 }
 
-const SELECT_CLASSES =
-  "h-10 w-full rounded-xs border border-rule-strong bg-card px-3 text-sm text-ink disabled:opacity-60";
-
 function FormatControls({
   format,
   onChange,
@@ -87,13 +85,13 @@ function FormatControls({
       <div className="w-36">
         <label
           htmlFor={`${id}-teams`}
-          className="mb-1 block text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
+          className={`${LABEL_CLASSES} mb-1.5 block`}
         >
           League size
         </label>
         <select
           id={`${id}-teams`}
-          className={SELECT_CLASSES}
+          className={FIELD_CLASSES}
           value={format.teams}
           onChange={(event) =>
             onChange?.({ teams: Number(event.target.value) })
@@ -110,13 +108,13 @@ function FormatControls({
       <div className="w-36">
         <label
           htmlFor={`${id}-ppr`}
-          className="mb-1 block text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
+          className={`${LABEL_CLASSES} mb-1.5 block`}
         >
           Scoring
         </label>
         <select
           id={`${id}-ppr`}
-          className={SELECT_CLASSES}
+          className={FIELD_CLASSES}
           value={format.ppr}
           onChange={(event) =>
             onChange?.({ ppr: Number(event.target.value) as PprValue })
@@ -132,7 +130,7 @@ function FormatControls({
 
       {/* A real checkbox (a checkbox to assistive tech, Space toggles it) drawn as a switch.
           Track and knob are both siblings of the input so plain `peer-*` variants reach them. */}
-      <label className="flex h-10 cursor-pointer items-center gap-2.5 text-sm font-medium text-ink has-disabled:cursor-default">
+      <label className="flex h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-ink has-disabled:cursor-default">
         <span className="relative inline-flex h-6 w-10 shrink-0">
           <input
             type="checkbox"
@@ -144,18 +142,18 @@ function FormatControls({
           />
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-xs border border-rule-strong bg-well transition-colors peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 motion-reduce:transition-none"
+            className="absolute inset-0 rounded-full border border-rule-strong bg-well transition-colors peer-checked:border-accent-strong peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:opacity-60 motion-reduce:transition-none"
           />
           <span
             aria-hidden="true"
-            className="absolute top-1 left-1 size-4 rounded-[1px] bg-ink-muted transition-transform peer-checked:translate-x-4 peer-checked:bg-paper motion-reduce:transition-none"
+            className="absolute top-1 left-1 size-4 rounded-full bg-ink-muted transition-transform peer-checked:translate-x-4 peer-checked:bg-on-accent motion-reduce:transition-none"
           />
         </span>
         Superflex
       </label>
 
       <p
-        className="h-10 content-center text-xs text-ink-muted"
+        className="h-11 content-center text-xs text-ink-muted"
         aria-live="polite"
       >
         {pending ? "Updating…" : ""}

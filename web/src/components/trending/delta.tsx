@@ -32,7 +32,7 @@ export function Delta({
   return (
     <span
       data-direction={direction}
-      className={`inline-flex items-center gap-1 font-mono text-sm font-semibold whitespace-nowrap ${DIRECTION_CLASSES[direction]}`}
+      className={`inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap ${DIRECTION_CLASSES[direction]}`}
     >
       <span aria-hidden="true">{direction === "rise" ? "▲" : "▼"}</span>
       {text}

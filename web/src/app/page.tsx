@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { TEXT_LINK_CLASSES } from "@/components/league/styles";
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import { UsernameForm } from "@/components/league/username-form";
 import { LiveTopValues } from "@/components/home/live-top-values";
 import { TopValuesSkeleton } from "@/components/home/top-values";
@@ -46,7 +46,7 @@ export default function HomePage() {
         <section aria-labelledby="import-title" className="min-w-0">
           <h1
             id="import-title"
-            className="max-w-2xl font-display text-4xl leading-[1.05] font-extrabold text-balance text-ink sm:text-5xl"
+            className="max-w-2xl text-4xl leading-[1.08] font-bold text-balance text-ink sm:text-5xl"
           >
             Import your Sleeper league and see every team ranked by position
             group.
@@ -58,16 +58,10 @@ export default function HomePage() {
           </p>
           <div className="mt-8">
             <UsernameForm />
-            <p className="mt-3 max-w-lg text-sm text-pretty text-ink-muted">
-              We look up your leagues on Sleeper; your username is saved in this
-              browser only.
-            </p>
           </div>
 
-          <h2 className="mt-10 font-display text-xl font-bold text-ink">
-            How it works
-          </h2>
-          <ol className="mt-3 max-w-xl list-decimal space-y-2 pl-5 text-pretty text-ink-muted marker:font-mono marker:text-ink">
+          <h2 className="mt-10 text-xl font-semibold text-ink">How it works</h2>
+          <ol className="mt-3 max-w-xl list-decimal space-y-2 pl-5 text-pretty text-ink-muted marker:font-semibold marker:text-ink">
             {STEPS.map((step) => (
               <li key={step} className="pl-1">
                 {step}
@@ -81,13 +75,19 @@ export default function HomePage() {
         </Suspense>
       </div>
 
-      <nav aria-label="More tools" className="border-t border-rule pt-6">
-        <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+      <nav aria-label="More tools" className="pb-12">
+        <ul
+          className={`${PANEL_CLASSES} grid gap-px overflow-hidden bg-rule sm:grid-cols-2 lg:grid-cols-4`}
+        >
           {INDEX.map(({ href, title, description }) => (
-            <li key={href}>
+            <li
+              key={href}
+              className="relative bg-card p-5 transition-colors duration-150 hover:bg-paper sm:p-6"
+            >
+              {/* The link's ::after covers the cell, so all of it is the target. */}
               <Link
                 href={href}
-                className={`${TEXT_LINK_CLASSES} font-semibold`}
+                className="font-semibold text-ink after:absolute after:inset-0"
               >
                 {title}
               </Link>

@@ -10,7 +10,7 @@ import {
   LeagueProblem,
 } from "@/components/league/league-problem";
 import { ListSkeleton } from "@/components/league/section-states";
-import { TEXT_LINK_CLASSES } from "@/components/league/styles";
+import { MESSAGE_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
 import {
   parseTradeQuery,
   tradeBuilderHref,
@@ -72,7 +72,7 @@ async function TradeContent({ params, searchParams }: TradePageProps) {
         </time>
       </p>
       {teams.length < 2 ? (
-        <p className="border-y border-rule py-6 text-sm text-ink-muted">
+        <p className={MESSAGE_CLASSES}>
           A trade needs two teams with players, and this league has fewer.
         </p>
       ) : (

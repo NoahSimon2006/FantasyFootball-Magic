@@ -29,7 +29,7 @@ describe("TopValues", () => {
     expect(rows.slice(1).map((row) => row.textContent)).toEqual(
       PLAYERS.map(
         (player, index) =>
-          `${index + 1}${player.name} WR · CIN${player.value.toFixed(1)}`,
+          `${index + 1}WR${player.name}CIN${player.value.toFixed(1)}`,
       ),
     );
   });
@@ -48,14 +48,14 @@ describe("TopValues", () => {
     expect(screen.getByText("Data from Sleeper.")).toBeInTheDocument();
   });
 
-  it("shows a free agent as FA", () => {
+  it("says when a player is a free agent", () => {
     const data = makeValuesResponse({
       players: [makePlayerValue({ team: null })],
     });
 
     render(<TopValues result={{ kind: "ok", data }} />);
 
-    expect(screen.getByText(/WR · FA/)).toBeInTheDocument();
+    expect(screen.getByText("Free agent")).toBeInTheDocument();
   });
 
   it("says plainly when no projections are loaded yet", () => {

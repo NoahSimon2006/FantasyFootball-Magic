@@ -2,13 +2,15 @@
 
 import { useId, useRef } from "react";
 
+import { PositionBadge } from "@/components/ui/position-badge";
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import { browserApi, type ApiClient } from "@/lib/api/client";
 
 import { PlayerSearch } from "./player-search";
+import { TeamBadge } from "./team-badge";
 import {
   MAX_PLAYERS_PER_SIDE,
   pickRejection,
-  SIDE_MARK,
   sideOf,
   TEAM_NAME,
   type PlayerRef,
@@ -55,21 +57,18 @@ export function PlayerPicker({
   return (
     <section
       aria-labelledby={headingId}
-      className="border-t border-rule py-5 md:px-6 md:first:pl-0 md:last:pr-0"
+      className={`${PANEL_CLASSES} p-4 sm:p-6`}
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2
           id={headingId}
-          className="flex items-center gap-2.5 font-display text-xl font-bold text-ink"
+          className="flex items-center gap-2.5 text-xl font-semibold text-ink"
         >
-          <span
-            aria-hidden="true"
-            className={`size-3 shrink-0 border border-ink ${SIDE_MARK[side]}`}
-          />
+          <TeamBadge side={side} />
           {team} gives
         </h2>
-        <p className="font-mono text-sm whitespace-nowrap text-ink-muted">
-          {players.length} / {MAX_PLAYERS_PER_SIDE} players
+        <p className="text-sm whitespace-nowrap text-ink-muted">
+          {players.length} of {MAX_PLAYERS_PER_SIDE}
         </p>
       </div>
 
@@ -89,21 +88,21 @@ export function PlayerPicker({
       </div>
 
       {players.length === 0 ? (
-        <p className="mt-2 border-y border-rule px-4 py-5 text-sm text-ink-muted">
+        <p className="mt-1 rounded-control border border-dashed border-rule-strong px-4 py-6 text-center text-sm text-ink-muted">
           No players yet. Search above to add who {team} gives away.
         </p>
       ) : (
-        <ul aria-label={`${team} gives`} className="mt-2 flex flex-wrap gap-2">
+        <ul aria-label={`${team} gives`} className="mt-1 divide-y divide-rule">
           {players.map((player) => (
-            <li
-              key={player.player_id}
-              className="inline-flex items-center gap-2 rounded-xs border border-rule bg-well py-1 pr-1 pl-3"
-            >
-              <span className="text-sm font-medium text-ink">
-                {player.name}
-              </span>
-              <span className="text-xs text-ink-muted">
-                {player.position} · {player.team ?? "FA"}
+            <li key={player.player_id} className="flex items-center gap-3 py-2">
+              <PositionBadge position={player.position} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-ink">
+                  {player.name}
+                </span>
+                <span className="block text-xs text-ink-muted">
+                  {player.team ?? "Free agent"}
+                </span>
               </span>
               <button
                 type="button"
@@ -113,13 +112,9 @@ export function PlayerPicker({
                   // The button is about to disappear; keep keyboard focus in this side.
                   inputRef.current?.focus();
                 }}
-                className="grid size-7 place-items-center rounded-xs text-ink-muted hover:bg-paper hover:text-ink"
+                className="grid size-10 place-items-center rounded-control text-ink-muted transition-colors duration-150 hover:bg-well hover:text-ink"
               >
-                <svg
-                  viewBox="0 0 16 16"
-                  aria-hidden="true"
-                  className="size-3.5"
-                >
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
                   <path
                     fill="none"
                     stroke="currentColor"

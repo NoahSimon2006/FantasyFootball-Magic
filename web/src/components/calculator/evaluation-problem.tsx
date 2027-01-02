@@ -1,4 +1,4 @@
-import { ACTION_CLASSES } from "@/components/league/styles";
+import { ACTION_CLASSES, PANEL_CLASSES } from "@/components/ui/styles";
 
 import type { EvaluationProblem } from "./evaluate-trade";
 import type { PlayerRef, TradePicks } from "./trade-rules";
@@ -93,9 +93,9 @@ export function EvaluationProblemPanel({
   return (
     <div
       role={expected ? "status" : "alert"}
-      className="border-y border-rule py-8"
+      className={`${PANEL_CLASSES} p-6`}
     >
-      <h2 className="flex items-center gap-2.5 font-display text-2xl font-bold text-balance text-ink">
+      <h2 className="flex items-center gap-2.5 text-xl font-semibold text-balance text-ink">
         {expected ? (
           <svg
             viewBox="0 0 20 20"
@@ -132,7 +132,7 @@ export function EvaluationProblemPanel({
         </button>
       ) : null}
       {copy.detail ? (
-        <p className="mt-3 font-mono text-xs break-words text-ink-faint">
+        <p className="mt-3 text-xs break-words text-ink-faint">
           API message: {copy.detail}
         </p>
       ) : null}

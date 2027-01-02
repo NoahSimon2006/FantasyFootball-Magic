@@ -1,11 +1,12 @@
 "use client";
 
+import { FIELD_CLASSES } from "@/components/ui/styles";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { USERNAME_INPUT_PATTERN } from "@/app/leagues/query";
 import { clearStored, readStored, writeStored } from "@/lib/storage";
 
-import { ACTION_CLASSES, TEXT_LINK_CLASSES } from "./styles";
+import { ACTION_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
 
 /** Where the remembered Sleeper username lives in this browser's localStorage. */
 export const USERNAME_STORAGE_KEY = "fantasy-magic:sleeper-username";
@@ -98,7 +99,7 @@ export function UsernameForm({ username }: { username?: string }) {
           autoCorrect="off"
           spellCheck={false}
           aria-describedby={`${id}-hint`}
-          className="h-11 min-w-0 flex-1 rounded-xs border border-rule-strong bg-card px-3 text-base text-ink placeholder:text-ink-faint"
+          className={`${FIELD_CLASSES} min-w-0 flex-1`}
         />
         <button type="submit" className={`${ACTION_CLASSES} shrink-0`}>
           Show leagues

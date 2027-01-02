@@ -15,7 +15,7 @@ function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The main navigation, with the current page marked by `aria-current` (and the 2px signal-yellow first-down line). */
+/** The main navigation, with the current page marked by `aria-current` and a filled tab. */
 export function SiteNav() {
   return <NavLinks pathname={usePathname()} />;
 }
@@ -28,7 +28,7 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main" className="w-full md:w-auto">
       {/* Mobile: a full-width row of four equal tabs under the wordmark. md+: inline, right. */}
-      <ul className="grid grid-cols-4 md:flex md:gap-1">
+      <ul className="grid grid-cols-4 gap-1 pb-2 md:flex md:pb-0">
         {NAV_ITEMS.map(({ href, label }) => (
           <li key={href}>
             <Link
@@ -38,7 +38,7 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
                   ? "page"
                   : undefined
               }
-              className="relative flex h-11 items-center justify-center rounded-sm px-2 text-sm font-semibold text-ink-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-2 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-signal md:h-16 md:px-3"
+              className="flex h-10 items-center justify-center rounded-control px-2 text-sm font-semibold text-ink-muted transition-colors duration-150 hover:bg-well hover:text-ink aria-[current=page]:bg-accent aria-[current=page]:text-on-accent md:px-4"
             >
               {label}
             </Link>

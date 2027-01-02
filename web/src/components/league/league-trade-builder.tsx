@@ -14,8 +14,17 @@ import {
 } from "./evaluate-league-trade";
 import { teamLabel } from "./format";
 import { impactScale, LineupImpact } from "./lineup-impact";
-import { PositionSquare } from "./position-square";
-import { ACTION_CLASSES, LABEL_CLASSES } from "./styles";
+import { PlayerName } from "@/components/rankings/player-name";
+import { Callout } from "@/components/ui/callout";
+import {
+  FIELD_CLASSES,
+  MESSAGE_CLASSES,
+  PANEL_CLASSES,
+  SEGMENTED_CLASSES,
+  SEGMENT_CURRENT_CLASSES,
+  SEGMENT_IDLE_CLASSES,
+} from "@/components/ui/styles";
+import { ACTION_CLASSES, LABEL_CLASSES } from "@/components/ui/styles";
 import { MAX_TRADE_PLAYERS, type TradeQuery } from "./trade-href";
 import type { Team } from "./types";
 
@@ -158,7 +167,7 @@ export function LeagueTradeBuilder({
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+      <div className="grid gap-4 sm:grid-cols-2">
         <TeamSelect
           label="Your team"
           value={a}
@@ -178,7 +187,7 @@ export function LeagueTradeBuilder({
       <div
         role="group"
         aria-label="Roster shown"
-        className="grid grid-cols-2 border border-rule-strong md:hidden"
+        className={`${SEGMENTED_CLASSES} grid w-full grid-cols-2 md:hidden`}
       >
         {(["a", "b"] as const).map((side) => (
           <button
@@ -186,15 +195,15 @@ export function LeagueTradeBuilder({
             type="button"
             aria-pressed={view === side}
             onClick={() => setView(side)}
-            className={`h-11 truncate px-3 text-sm font-semibold ${view === side ? "bg-ink text-paper" : "text-ink"}`}
+            className={`h-11 truncate rounded-md px-3 text-sm font-semibold ${view === side ? SEGMENT_CURRENT_CLASSES : SEGMENT_IDLE_CLASSES}`}
           >
             {side === "a" ? nameA : nameB}
           </button>
         ))}
       </div>
 
-      <div className="grid md:grid-cols-2 md:divide-x md:divide-rule">
-        <div className={`${view === "a" ? "" : "hidden"} md:block md:pr-6`}>
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className={`${view === "a" ? "" : "hidden"} min-w-0 md:block`}>
           <RosterPicker
             legend={`${nameA} gives`}
             team={teamA}
@@ -202,7 +211,7 @@ export function LeagueTradeBuilder({
             onToggle={(id) => toggle("a", id)}
           />
         </div>
-        <div className={`${view === "b" ? "" : "hidden"} md:block md:pl-6`}>
+        <div className={`${view === "b" ? "" : "hidden"} min-w-0 md:block`}>
           {teamB ? (
             <RosterPicker
               legend={`${nameB} gives`}
@@ -211,7 +220,7 @@ export function LeagueTradeBuilder({
               onToggle={(id) => toggle("b", id)}
             />
           ) : (
-            <p className="border-y border-rule py-5 text-sm text-ink-muted">
+            <p className={MESSAGE_CLASSES}>
               Pick a trade partner to see their roster.
             </p>
           )}
@@ -223,7 +232,7 @@ export function LeagueTradeBuilder({
           type="button"
           onClick={() => void evaluate()}
           disabled={!ready}
-          className={`${ACTION_CLASSES} disabled:cursor-not-allowed disabled:bg-well disabled:text-ink-faint disabled:hover:no-underline`}
+          className={ACTION_CLASSES}
         >
           {loading ? "Evaluating…" : "Evaluate trade"}
         </button>
@@ -274,7 +283,7 @@ function TeamSelect({
             event.target.value === "" ? null : Number(event.target.value),
           )
         }
-        className="mt-1 block h-11 w-full rounded-xs border border-rule-strong bg-card px-3 text-ink"
+        className={`${FIELD_CLASSES} mt-1 block`}
       >
         {placeholder ? <option value="">{placeholder}</option> : null}
         {teams.map((team) => (
@@ -301,38 +310,33 @@ function RosterPicker({
 }) {
   const full = picked.length >= MAX_TRADE_PLAYERS;
   return (
-    <fieldset>
-      <legend className="font-semibold text-ink">{legend}</legend>
-      <p className="mt-1 text-xs text-ink-muted">
-        <span className="font-mono">{picked.length}</span> of{" "}
-        {MAX_TRADE_PLAYERS} picked
+    <fieldset className={`${PANEL_CLASSES} overflow-hidden`}>
+      {/* Floated so the browser doesn't draw the legend on top of the panel's edge. */}
+      <legend className="float-left w-full px-4 pt-5 text-xl font-semibold text-ink sm:px-6">
+        {legend}
+      </legend>
+      <p className="clear-both px-4 pt-1 pb-4 text-sm text-ink-muted sm:px-6">
+        {picked.length} of {MAX_TRADE_PLAYERS} picked
         {full ? " · a side holds at most 10 players" : ""}
       </p>
-      <ul className="mt-2 border-y border-rule">
+      <ul className="divide-y divide-rule border-t border-rule">
         {(team?.players ?? []).map(({ player, valued }) => {
           const checked = picked.includes(player.player_id);
           return (
-            <li
-              key={player.player_id}
-              className="border-t border-rule first:border-t-0"
-            >
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 hover:bg-well has-disabled:cursor-not-allowed has-disabled:text-ink-faint">
+            <li key={player.player_id}>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 px-4 py-2.5 sm:px-6 transition-colors duration-150 hover:bg-paper has-checked:bg-well has-disabled:cursor-not-allowed has-disabled:text-ink-faint">
                 <input
                   type="checkbox"
                   checked={checked}
                   disabled={!checked && full}
                   onChange={() => onToggle(player.player_id)}
-                  className="size-4 accent-ink"
+                  className="size-4.5 shrink-0 accent-ink"
                 />
-                <PositionSquare position={player.position} />
                 <span className="min-w-0 flex-1">
-                  <span className="font-semibold">{player.name}</span>{" "}
-                  <span className="text-xs text-ink-muted">
-                    {player.position} · {player.team ?? "FA"}
-                  </span>
+                  <PlayerName player={player} />
                 </span>
                 {valued ? (
-                  <span className="font-mono text-sm">
+                  <span className="text-sm font-semibold">
                     {formatPoints(player.value)}
                   </span>
                 ) : (
@@ -365,7 +369,7 @@ function ResultArea({
   switch (state.status) {
     case "idle":
       return (
-        <p className="border-y border-rule py-6 text-sm text-ink-muted">
+        <p className={MESSAGE_CLASSES}>
           Tick the players each team gives away, then evaluate. You’ll see the
           market verdict and how both teams’ best weekly lineups change.
         </p>
@@ -379,17 +383,13 @@ function ResultArea({
           stale
         />
       ) : (
-        <p className="border-y border-rule py-6 text-sm text-ink-muted">
-          Weighing the trade…
-        </p>
+        <p className={MESSAGE_CLASSES}>Weighing the trade…</p>
       );
     case "failed":
       return isCurrent ? (
-        <div className="border-y border-rule py-5">
+        <div className={MESSAGE_CLASSES}>
           <p className="font-semibold text-ink">{state.problem.title}</p>
-          <p className="mt-1 max-w-prose text-sm text-ink-muted">
-            {state.problem.body}
-          </p>
+          <p className="mt-1 max-w-prose">{state.problem.body}</p>
           {state.problem.retry ? (
             <button
               type="button"
@@ -400,7 +400,7 @@ function ResultArea({
             </button>
           ) : null}
           {state.problem.code ? (
-            <p className="mt-3 font-mono text-xs text-ink-faint">
+            <p className="mt-3 text-xs text-ink-faint">
               Error code {state.problem.code}
             </p>
           ) : null}
@@ -410,10 +410,10 @@ function ResultArea({
       return (
         <div className="space-y-3">
           {!isCurrent ? (
-            <p className="border-l-2 border-signal py-1 pl-3 text-sm text-ink">
+            <Callout>
               Out of date: the trade has changed since this result. Evaluate
               again to update it.
-            </p>
+            </Callout>
           ) : null}
           <TradeOutcome
             trade={state.trade}
@@ -441,14 +441,12 @@ function TradeOutcome({
   return (
     <div className={`space-y-8 ${stale ? "opacity-55" : ""}`}>
       <div>
-        <h2 className="font-display text-xl font-bold text-ink">
-          Lineup impact
-        </h2>
+        <h2 className="text-xl font-semibold text-ink">Lineup impact</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Each team’s best weekly lineup before and after, in projected points
           per week.
         </p>
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           <LineupImpact
             impact={trade.lineup_a}
             teamName={nameA}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -112,7 +113,7 @@ export function GradeHeatmap({
         role="region"
         aria-label="Position group ranks (scrolls sideways)"
         tabIndex={0}
-        className="overflow-x-auto overscroll-x-contain border-y border-rule"
+        className={`${PANEL_CLASSES} overflow-x-auto overscroll-x-contain`}
       >
         <table className="w-full min-w-136 border-separate border-spacing-0 text-left">
           <caption className="sr-only">
@@ -123,7 +124,7 @@ export function GradeHeatmap({
               <th
                 scope="col"
                 aria-sort={sort.key === "power" ? sort.direction : undefined}
-                className="sticky left-0 z-10 border-b border-rule bg-paper py-1 pr-3"
+                className="sticky left-0 z-10 bg-card py-1 pr-3 pl-4 sm:pl-6"
               >
                 <SortButton
                   label="Team"
@@ -137,7 +138,7 @@ export function GradeHeatmap({
                   key={position}
                   scope="col"
                   aria-sort={sort.key === position ? sort.direction : undefined}
-                  className="w-[13%] border-b border-rule py-1 text-center"
+                  className="w-[13%] py-1 text-center"
                 >
                   <SortButton
                     label={COLUMN_LABELS[position]}
@@ -156,21 +157,15 @@ export function GradeHeatmap({
                 <tr key={team.roster_id} data-owner={isOwner || undefined}>
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 border-t border-rule bg-paper py-0 pr-3 pl-2.5 align-middle font-normal"
+                    className="sticky left-0 z-10 border-t-2 border-card bg-card py-0 pr-3 pl-4 sm:pl-6 align-middle font-normal"
                   >
-                    {isOwner ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-y-0 left-0 w-0.5 bg-ink"
-                      />
-                    ) : null}
-                    <div className="flex max-w-36 items-center gap-2 sm:max-w-60">
-                      <span className="w-5 shrink-0 text-right font-mono text-sm text-ink-muted">
+                    <div className="flex max-w-36 items-center gap-2 sm:max-w-64">
+                      <span className="w-5 shrink-0 text-right text-sm text-ink-muted">
                         {team.power_rank}
                       </span>
                       <Link
                         href={teamHref(leagueId, team.roster_id, owner)}
-                        className="min-w-0 truncate rounded-xs text-sm font-semibold text-ink underline decoration-transparent underline-offset-4 hover:decoration-signal hover:decoration-2"
+                        className="min-w-0 truncate rounded-sm text-sm font-semibold text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"
                       >
                         {teamLabel(team)}
                       </Link>
@@ -217,7 +212,7 @@ function GradeCell({
       <td
         title={label}
         aria-label={label}
-        className="border-t-2 border-l-2 border-paper bg-well text-center align-middle text-sm text-ink-muted"
+        className="border-t-2 border-l-2 border-card bg-well text-center align-middle text-sm text-ink-muted"
       >
         <span aria-hidden="true">–</span>
       </td>
@@ -232,12 +227,12 @@ function GradeCell({
       data-heat={step}
       // A CSS variable, not a class: the step picks one of the seven heat tokens.
       style={{ backgroundColor: heatVar(step) }}
-      className="h-14 border-t-2 border-l-2 border-paper px-1 text-center align-middle text-ink"
+      className="h-14 border-t-2 border-l-2 border-card px-1 text-center align-middle text-ink"
     >
       <span className="block text-sm leading-5 font-semibold">
         {ordinal(grade.rank, grade.tied)}
       </span>
-      <span className="block font-mono text-xs leading-4">
+      <span className="block text-xs leading-4">
         {formatPoints(grade.score)}
       </span>
     </td>
@@ -259,7 +254,7 @@ function SortButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-11 items-center gap-1 rounded-xs px-1 text-xs font-semibold tracking-[0.06em] uppercase hover:text-ink ${active ? "text-ink" : "text-ink-muted"}`}
+      className={`inline-flex h-11 items-center gap-1 rounded-md px-1 text-xs font-semibold hover:text-ink ${active ? "text-ink" : "text-ink-muted"}`}
     >
       {label}
       <SortGlyph active={active} direction={direction} />
@@ -305,7 +300,7 @@ function HeatLegend() {
         {HEAT_STEPS.map((step) => (
           <span
             key={step}
-            className="size-4 border border-rule first:rounded-l-xs last:rounded-r-xs"
+            className="h-3 w-5 first:rounded-l-md last:rounded-r-md"
             style={{ backgroundColor: heatVar(step) }}
           />
         ))}

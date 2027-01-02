@@ -1,3 +1,4 @@
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import Link from "next/link";
 
 import { teamLabel } from "./format";
@@ -9,10 +10,10 @@ type Position = (typeof POSITIONS)[number];
 
 // Written out in full: Tailwind only generates classes it finds as literal strings.
 const FILL: Record<Position, string> = {
-  QB: "bg-pos-qb",
-  RB: "bg-pos-rb",
-  WR: "bg-pos-wr",
-  TE: "bg-pos-te",
+  QB: "bg-pos-qb text-on-pos",
+  RB: "bg-pos-rb text-on-pos",
+  WR: "bg-pos-wr text-white",
+  TE: "bg-pos-te text-on-pos",
 };
 
 /**
@@ -74,69 +75,68 @@ export function CompositionBars({
   owner: string | null;
 }) {
   return (
-    <table className="w-full border-y border-rule text-sm">
-      <caption className="sr-only">
-        Share of each team’s roster value by position
-      </caption>
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">Team</th>
-          <th scope="col">Value by position</th>
-        </tr>
-      </thead>
-      <tbody>
-        {teams.map((team) => {
-          const segments = compositionShares(team.players);
-          const empty = segments.every((segment) => segment.share === 0);
-          const text = empty
-            ? "No valued players"
-            : describeComposition(segments);
-          return (
-            <tr
-              key={team.roster_id}
-              className="border-t border-rule first:border-t-0"
-            >
-              <th
-                scope="row"
-                className="w-28 max-w-28 truncate py-2 pr-3 text-left font-semibold sm:w-48 sm:max-w-48"
-              >
-                <Link
-                  href={teamHref(leagueId, team.roster_id, owner)}
-                  className="rounded-xs text-ink hover:underline hover:decoration-signal hover:decoration-2"
+    <div className={`${PANEL_CLASSES} px-4 py-3 sm:px-6`}>
+      <table className="w-full text-sm">
+        <caption className="sr-only">
+          Share of each team’s roster value by position
+        </caption>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Team</th>
+            <th scope="col">Value by position</th>
+          </tr>
+        </thead>
+        <tbody>
+          {teams.map((team) => {
+            const segments = compositionShares(team.players);
+            const empty = segments.every((segment) => segment.share === 0);
+            const text = empty
+              ? "No valued players"
+              : describeComposition(segments);
+            return (
+              <tr key={team.roster_id}>
+                <th
+                  scope="row"
+                  className="w-28 max-w-28 truncate py-2 pr-3 text-left font-semibold sm:w-48 sm:max-w-48"
                 >
-                  {teamLabel(team)}
-                </Link>
-              </th>
-              <td className="py-2">
-                <div
-                  role="img"
-                  aria-label={text}
-                  className="flex h-6 w-full gap-px bg-paper"
-                >
-                  {empty ? (
-                    <div className="flex-1 bg-well" />
-                  ) : (
-                    segments
-                      .filter((segment) => segment.share > 0)
-                      .map((segment) => (
-                        <div
-                          key={segment.position}
-                          data-position={segment.position}
-                          className={`flex items-center justify-center overflow-hidden font-mono text-xs font-medium text-on-signal ${FILL[segment.position]}`}
-                          style={{ width: `${segment.share * 100}%` }}
-                        >
-                          {segment.share >= LETTER_MIN_SHARE
-                            ? segment.position
-                            : null}
-                        </div>
-                      ))
-                  )}
-                </div>
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                  <Link
+                    href={teamHref(leagueId, team.roster_id, owner)}
+                    className="rounded-sm text-ink hover:underline hover:decoration-ink"
+                  >
+                    {teamLabel(team)}
+                  </Link>
+                </th>
+                <td className="py-2">
+                  <div
+                    role="img"
+                    aria-label={text}
+                    className="flex h-7 w-full gap-0.5 overflow-hidden rounded-md"
+                  >
+                    {empty ? (
+                      <div className="flex-1 bg-well" />
+                    ) : (
+                      segments
+                        .filter((segment) => segment.share > 0)
+                        .map((segment) => (
+                          <div
+                            key={segment.position}
+                            data-position={segment.position}
+                            className={`flex items-center justify-center overflow-hidden text-xs font-semibold ${FILL[segment.position]}`}
+                            style={{ width: `${segment.share * 100}%` }}
+                          >
+                            {segment.share >= LETTER_MIN_SHARE
+                              ? segment.position
+                              : null}
+                          </div>
+                        ))
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

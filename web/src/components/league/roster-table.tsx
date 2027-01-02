@@ -1,6 +1,7 @@
 import { formatPoints } from "@/components/rankings/format";
 
-import { PositionSquare } from "./position-square";
+import { PositionBadge } from "@/components/ui/position-badge";
+import { MESSAGE_CLASSES, TABLE_FRAME_CLASSES } from "@/components/ui/styles";
 import type { RosterPlayer, RosterRole } from "./types";
 
 /** Group order: the valued positions first, then what Sleeper rosters but we don't value. */
@@ -43,9 +44,11 @@ export function formatShare(share: number): string {
   return `${Math.round(Math.min(1, Math.max(0, share)) * 100)}%`;
 }
 
-const HEAD = "px-2 py-2 align-bottom text-xs font-semibold text-ink-muted";
-const CELL = "px-2 py-2 align-middle";
-const NUMBER = `${CELL} text-right font-mono font-medium`;
+const HEAD =
+  "px-2 py-3 align-bottom text-xs font-medium text-ink-muted first:pl-4 last:pr-4 sm:first:pl-6 sm:last:pr-6";
+const CELL =
+  "px-2 py-2.5 align-middle first:pl-4 last:pr-4 sm:first:pl-6 sm:last:pr-6";
+const NUMBER = `${CELL} text-right font-medium`;
 const SUBLABEL = "block font-normal";
 
 function PlayerRow({ entry }: { entry: RosterPlayer }) {
@@ -53,7 +56,7 @@ function PlayerRow({ entry }: { entry: RosterPlayer }) {
   const team = player.team ?? "FA";
 
   return (
-    <tr className="border-t border-rule hover:bg-well">
+    <tr className="border-t border-rule transition-colors duration-150 hover:bg-paper">
       <th
         scope="row"
         className={`${CELL} font-semibold ${valued ? "text-ink" : "text-ink-muted"}`}
@@ -102,25 +105,20 @@ export function RosterTable({
   const groups = groupByPosition(players);
 
   return (
-    <section aria-labelledby="roster-heading" className="py-6">
-      <h2
-        id="roster-heading"
-        className="font-display text-xl font-bold text-ink"
-      >
+    <section aria-labelledby="roster-heading" className="mt-12">
+      <h2 id="roster-heading" className="text-xl font-semibold text-ink">
         Roster
       </h2>
 
       {groups.length === 0 ? (
-        <p className="mt-4 border-y border-rule py-3 text-sm text-ink-muted">
-          No players on this roster.
-        </p>
+        <p className={`${MESSAGE_CLASSES} mt-4`}>No players on this roster.</p>
       ) : (
         <>
           <div
             role="region"
             aria-label={caption}
             tabIndex={0}
-            className="mt-4 overflow-x-auto border-y border-rule"
+            className={`${TABLE_FRAME_CLASSES} mt-4`}
           >
             <table className="w-full border-collapse text-left text-sm">
               <caption className="sr-only">{caption}</caption>
@@ -155,12 +153,11 @@ export function RosterTable({
                     <th
                       scope="rowgroup"
                       colSpan={6}
-                      className="px-2 pt-4 pb-1.5 text-xs font-semibold text-ink"
+                      className="px-4 pt-5 pb-2 text-sm font-semibold text-ink sm:px-6"
                     >
-                      <span className="flex items-center gap-1.5">
-                        <PositionSquare position={position} />
-                        {position}
-                        <span className="font-mono font-medium text-ink-muted">
+                      <span className="flex items-center gap-2.5">
+                        <PositionBadge position={position} />
+                        <span className="font-medium text-ink-muted">
                           {members.length}
                         </span>
                       </span>

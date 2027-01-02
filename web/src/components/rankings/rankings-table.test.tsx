@@ -7,7 +7,7 @@ import { RankingsTable, valueShare } from "./rankings-table";
 const CAPTION = "Ranked players for 12-team · Full PPR · 1QB, 1 to 2 of 312";
 
 describe("RankingsTable", () => {
-  it("lists each player with rank, name, position and team, projected points, and value", () => {
+  it("lists each player with rank, position, name and team, projected points, and value", () => {
     render(
       <RankingsTable
         caption={CAPTION}
@@ -31,7 +31,7 @@ describe("RankingsTable", () => {
         .map((cell) => cell.textContent),
     ).toEqual(["7", "201.4", "74.4"]);
     expect(within(row).getByRole("rowheader")).toHaveTextContent(
-      "Bijan RobinsonRB · ATL",
+      "RBBijan RobinsonATL",
     );
   });
 
@@ -90,7 +90,7 @@ describe("RankingsTable", () => {
       />,
     );
 
-    expect(screen.getByText("TE · FA")).toBeInTheDocument();
+    expect(screen.getByText("Free agent")).toBeInTheDocument();
   });
 
   it("shows a dash for a player the model doesn't rank", () => {

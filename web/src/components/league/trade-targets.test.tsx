@@ -11,8 +11,8 @@ describe("TradeTargets", () => {
     render(<TradeTargets targets={makeTargets()} leagueId={LEAGUE_ID} />);
 
     const row = screen.getAllByRole("listitem")[0];
-    expect(row).toHaveTextContent("You giveTest Player 1-2");
-    expect(row).toHaveTextContent("You getTest Player 2-4");
+    expect(row).toHaveTextContent("You giveRBTest Player 1-2");
+    expect(row).toHaveTextContent("You getWRTest Player 2-4");
   });
 
   it("shows both lineup changes signed, per week", () => {

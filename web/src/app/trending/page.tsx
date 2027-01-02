@@ -46,7 +46,7 @@ async function TrendingControls({ searchParams }: TrendingPageProps) {
   const search = await searchParams;
   const query = parseTrendingQuery(search);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
       <FormatPicker format={query.format} />
       <WindowSelector search={search} current={query.days} />
     </div>

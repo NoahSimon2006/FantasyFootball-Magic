@@ -1,8 +1,10 @@
+import { Callout } from "@/components/ui/callout";
+import { ACTION_CLASSES, MESSAGE_CLASSES } from "@/components/ui/styles";
 import type { ReactNode } from "react";
 
 import { formatDate } from "@/components/rankings/format";
 import { hrefWith, type SearchParams } from "@/components/rankings/href";
-import { ACTION_CLASSES, StatePanel } from "@/components/rankings/state-panel";
+import { StatePanel } from "@/components/rankings/state-panel";
 import type { Outcome } from "@/lib/api/read-api";
 
 import { HistoryNotice } from "./history-notice";
@@ -112,15 +114,14 @@ function Movers({
   return (
     <div className="space-y-6">
       {gap !== null && isLongGap(gap, days) ? (
-        <p
-          role="note"
-          className="border-l-2 border-signal py-1 pl-3 text-sm text-ink"
-        >
-          Risers and fallers cover {gap} days, not {days}. The newest earlier
-          projections that are at least {days} days old are from{" "}
-          {formatDate(history.comparedTo)}, so these lists show a much longer
-          stretch than the window you picked.
-        </p>
+        <div role="note">
+          <Callout>
+            Risers and fallers cover {gap} days, not {days}. The newest earlier
+            projections that are at least {days} days old are from{" "}
+            {formatDate(history.comparedTo)}, so these lists show a much longer
+            stretch than the window you picked.
+          </Callout>
+        </div>
       ) : null}
       <p className="text-sm text-ink-muted">
         Projection changes {gap === null ? "" : `${span}, `}from{" "}
@@ -135,7 +136,7 @@ function Movers({
         points. Value is shown too, but it also moves when the position&apos;s
         replacement level does, so it isn&apos;t what the lists are ranked by.
       </p>
-      <div className="grid gap-12 lg:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-12 lg:grid-cols-2">
         <section aria-labelledby="risers-title">
           <SectionHeading id="risers-title" title="Risers">
             Biggest gains in projected points.
@@ -182,10 +183,7 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-4">
-      <h2
-        id={id}
-        className="font-display text-xl font-bold text-balance text-ink"
-      >
+      <h2 id={id} className="text-xl font-semibold text-balance text-ink">
         {title}
       </h2>
       <p className="mt-1 text-sm text-pretty text-ink-muted">{children}</p>
@@ -194,5 +192,5 @@ function SectionHeading({
 }
 
 function EmptyNote({ children }: { children: ReactNode }) {
-  return <p className="border-y border-rule py-6 text-ink-muted">{children}</p>;
+  return <p className={MESSAGE_CLASSES}>{children}</p>;
 }

@@ -51,15 +51,14 @@ describe("TradeResult", () => {
     },
   );
 
-  it("gives each side's share of the adjusted value as text", () => {
+  it("says in text what each team gets", () => {
     render(<TradeResult evaluation={makeEvaluation()} />);
 
-    // 60.5 vs 50 adjusted points: 54.8% and 45.2%.
     expect(screen.getByRole("figure")).toHaveTextContent(
-      "Team A gets 54.8% · 60.5 points",
+      "Team A gets60.5 points",
     );
     expect(screen.getByRole("figure")).toHaveTextContent(
-      "Team B gets 45.2% · 50.0 points",
+      "Team B gets50.0 points",
     );
   });
 

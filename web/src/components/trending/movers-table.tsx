@@ -5,7 +5,7 @@ import {
   TABLE_FRAME_CLASSES,
   TABLE_HEAD_CLASSES as HEAD_CLASSES,
   NUMERIC_CELL_CLASSES as NUMERIC,
-} from "@/components/rankings/styles";
+} from "@/components/ui/styles";
 
 import { Delta } from "./delta";
 import type { ValueMove } from "./types";
@@ -50,7 +50,10 @@ export function MoversTable({
         </thead>
         <tbody>
           {moves.map((move) => (
-            <tr key={move.player.player_id} className="border-t border-rule">
+            <tr
+              key={move.player.player_id}
+              className="border-t border-rule transition-colors duration-150 hover:bg-paper"
+            >
               <th scope="row" className={`${CELL_CLASSES} font-normal`}>
                 <PlayerName player={move.player} />
               </th>

@@ -3,6 +3,8 @@ import { useId } from "react";
 
 import { hasNoProjection, NO_PROJECTION } from "@/components/rankings/format";
 import { Chip } from "@/components/ui/chip";
+import { PositionBadge } from "@/components/ui/position-badge";
+import { PANEL_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
 import { describeFormat } from "@/lib/league-format";
 
 import { givenBy, type TradeEvaluation } from "./evaluate-trade";
@@ -13,12 +15,8 @@ import {
 } from "./number-format";
 import { OutcomeEstimate } from "./outcome-estimate";
 import { PlayerContextSection } from "./player-context";
-import {
-  OTHER_SIDE,
-  SIDE_MARK,
-  TEAM_NAME,
-  type TradeSide,
-} from "./trade-rules";
+import { TeamBadge } from "./team-badge";
+import { OTHER_SIDE, TEAM_NAME, type TradeSide } from "./trade-rules";
 
 type Verdict = TradeEvaluation["verdict"];
 type Driver = TradeEvaluation["drivers"][number];
@@ -64,7 +62,7 @@ export function verdictSummary(evaluation: TradeEvaluation): string {
 }
 
 /**
- * A trade verdict: who wins and by how much, each side's share of the value, the reasons
+ * A trade verdict: who wins and by how much, the value each team gets, the reasons
  * (drivers), each player's numbers, and how the values were made. `stale` dims it when the
  * trade has changed since it was computed.
  */
@@ -83,66 +81,78 @@ export function TradeResult({
     ...evaluation.side_b.players,
   ].some(hasNoProjection);
 
+  // A decided trade puts its winner on the accent; a close or empty one stays a plain panel.
+  const decided = !worthless && verdict !== "even";
+
   return (
     <article
       aria-labelledby={headingId}
-      className={`border-y border-rule py-6 transition-opacity sm:py-8 ${stale ? "opacity-55" : ""}`}
+      className={`space-y-4 transition-opacity duration-200 ${stale ? "opacity-55" : ""}`}
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase">
-            Verdict · {describeFormat(evaluation.league_format)}
-          </p>
-          <h2
-            id={headingId}
-            className="mt-2 font-display text-4xl leading-tight font-bold text-balance text-ink sm:text-5xl"
-          >
-            {worthless ? NOTHING_TO_COMPARE : HEADLINE[verdict]}
-          </h2>
+      <div
+        className={`p-5 sm:p-8 ${decided ? "rounded-panel bg-accent text-on-accent" : `${PANEL_CLASSES} text-ink`}`}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <div>
+            <h2
+              id={headingId}
+              className="text-4xl leading-tight font-bold sm:text-5xl"
+            >
+              {worthless ? NOTHING_TO_COMPARE : HEADLINE[verdict]}
+            </h2>
+            <p className="mt-1 text-sm font-medium">
+              {describeFormat(evaluation.league_format)}
+            </p>
+          </div>
+          {worthless ? null : (
+            <p className="sm:text-right">
+              <span className="block text-4xl leading-tight font-bold sm:text-5xl">
+                {formatPoints(margin)}
+              </span>
+              <span className="mt-1 block text-sm font-medium">
+                {verdict === "even"
+                  ? "value points apart"
+                  : "value points ahead"}{" "}
+                · {formatPercent(marginShare)} of the larger side
+              </span>
+            </p>
+          )}
         </div>
-        {worthless ? null : (
-          <p className="sm:text-right">
-            <span className="block font-mono text-6xl leading-none font-semibold text-ink sm:text-7xl">
-              {formatPoints(margin)}
-            </span>
-            <span className="mt-2 block text-sm text-ink-muted">
-              {verdict === "even" ? "value points apart" : "value points ahead"}{" "}
-              · {formatPercent(marginShare)} of the larger side
-            </span>
+
+        {worthless ? (
+          <p className="mt-4 max-w-prose text-pretty text-ink-muted">
+            Nobody on either side is projected to beat a free agent, so there is
+            no value to weigh. This doesn&apos;t mean the trade is fair.
           </p>
+        ) : (
+          <ValueBars
+            a={evaluation.side_a.adjusted_total}
+            b={evaluation.side_b.adjusted_total}
+          />
         )}
       </div>
 
-      {worthless ? (
-        <p className="mt-4 max-w-prose text-pretty text-ink-muted">
-          Nobody on either side is projected to beat a free agent, so there is
-          no value to weigh. This doesn&apos;t mean the trade is fair.
-        </p>
-      ) : (
-        <BalanceBar
-          a={evaluation.side_a.adjusted_total}
-          b={evaluation.side_b.adjusted_total}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {/* With no value on either side, a "Value gap 0.0" reason would only repeat the headline. */}
+        <Drivers
+          drivers={
+            worthless
+              ? evaluation.drivers.filter(
+                  (driver) => driver.kind !== "value_gap",
+                )
+              : evaluation.drivers
+          }
         />
-      )}
+        <OutcomeEstimate evaluation={evaluation} />
+      </div>
 
-      {/* With no value on either side, a "Value gap 0.0" reason would only repeat the headline. */}
-      <Drivers
-        drivers={
-          worthless
-            ? evaluation.drivers.filter((driver) => driver.kind !== "value_gap")
-            : evaluation.drivers
-        }
-      />
-
-      <OutcomeEstimate evaluation={evaluation} />
-
-      <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
+      <div className="grid items-start gap-4 md:grid-cols-2">
         <SideTable side="a" values={givenBy(evaluation, "a")} />
         <SideTable side="b" values={givenBy(evaluation, "b")} />
       </div>
 
       {unprojected ? (
-        <p className="mt-4 text-sm text-pretty text-ink-muted">
+        <p className="max-w-prose text-sm text-pretty text-ink-muted">
           &ldquo;No projection&rdquo; means the model can&apos;t value that
           player, not that he is worthless: he may be injured, or be a kicker or
           defense. He adds 0 to his side&apos;s total.
@@ -151,16 +161,13 @@ export function TradeResult({
 
       <PlayerContextSection evaluation={evaluation} />
 
-      <p className="mt-8 border-t border-rule pt-4 text-xs leading-relaxed text-ink-muted">
+      <p className="max-w-prose pt-2 text-sm text-pretty text-ink-muted">
         {METHOD_DESCRIPTION[evaluation.method]} Projections as of{" "}
         <time dateTime={evaluation.snapshot_date}>
           {formatSnapshotDate(evaluation.snapshot_date)}
         </time>
         .{" "}
-        <Link
-          href="/methodology"
-          className="rounded-xs text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2"
-        >
+        <Link href="/methodology" className={TEXT_LINK_CLASSES}>
           How the values work
         </Link>
       </p>
@@ -169,46 +176,43 @@ export function TradeResult({
 }
 
 /**
- * Each side's share of the trade's adjusted value. The bar is decorative; the caption under
- * it carries the same numbers as text. Team A is solid ink and Team B hatched ink, so the
- * sides differ by pattern as well as position, and the tick marks 50%, where an even trade
- * balances.
+ * What each team gets, as two bars on one scale: the larger side fills its track. The bars
+ * are decorative; each row prints its number. They take the panel's text colour, so they
+ * read on the accent and on a plain panel alike.
  */
-function BalanceBar({ a, b }: { a: number; b: number }) {
-  // Never 0 / 0: two worthless sides get no bar (see isWorthless).
-  const shareA = a / (a + b);
+function ValueBars({ a, b }: { a: number; b: number }) {
+  // Never 0: two worthless sides get no bars (see isWorthless).
+  const larger = Math.max(a, b);
+  const rows = [
+    { team: TEAM_NAME.a, value: a },
+    { team: TEAM_NAME.b, value: b },
+  ];
 
   return (
-    <figure className="mt-8">
-      <div aria-hidden="true" className="relative">
-        <div className="flex h-4 overflow-hidden rounded-xs border border-rule-strong bg-card">
-          <div
-            className={`${SIDE_MARK.a} border-r border-rule-strong`}
-            style={{ width: `${shareA * 100}%` }}
-          />
-          <div className={`${SIDE_MARK.b} flex-1`} />
-        </div>
-        <div className="absolute -top-1 -bottom-1 left-1/2 w-0.5 -translate-x-1/2 bg-signal" />
-      </div>
-      <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm text-ink-muted">
-        <span className="sr-only">
-          Share of the trade&apos;s adjusted value:
-        </span>
-        <span>
-          <span className="font-semibold text-ink">Team A gets</span>{" "}
-          <span className="font-mono">
-            {formatPercent(shareA)} · {formatPoints(a)}
-          </span>{" "}
-          points
-        </span>
-        <span>
-          <span className="font-semibold text-ink">Team B gets</span>{" "}
-          <span className="font-mono">
-            {formatPercent(1 - shareA)} · {formatPoints(b)}
-          </span>{" "}
-          points
-        </span>
+    <figure className="mt-6 space-y-3 sm:mt-8">
+      <figcaption className="sr-only">
+        Value each team gets, after the depth discount
       </figcaption>
+      {rows.map(({ team, value }) => (
+        <div
+          key={team}
+          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 text-sm font-semibold sm:grid-cols-[6.5rem_1fr_6rem]"
+        >
+          <span>{team} gets</span>
+          <span className="text-right sm:order-last">
+            {formatPoints(value)} points
+          </span>
+          <span
+            aria-hidden="true"
+            className="col-span-2 h-3 overflow-hidden rounded-full bg-current/15 sm:col-span-1"
+          >
+            <span
+              className={`block h-full rounded-full bg-current ${value === larger ? "" : "opacity-60"}`}
+              style={{ width: `${(value / larger) * 100}%` }}
+            />
+          </span>
+        </div>
+      ))}
     </figure>
   );
 }
@@ -218,22 +222,22 @@ function Drivers({ drivers }: { drivers: Driver[] }) {
   if (drivers.length === 0) return null;
 
   return (
-    <section aria-labelledby={headingId} className="mt-8">
-      <h3
-        id={headingId}
-        className="text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
-      >
+    <section
+      aria-labelledby={headingId}
+      className={`${PANEL_CLASSES} p-5 sm:p-6`}
+    >
+      <h3 id={headingId} className="text-lg font-semibold text-ink">
         Why
       </h3>
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-4 space-y-4">
         {drivers.map((driver, index) => (
           <li
             // Drivers have no id; kind + side is unique within one verdict.
             key={`${driver.kind}-${driver.side ?? "none"}-${index}`}
-            className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-baseline sm:gap-3"
+            className="flex flex-col items-start gap-1.5"
           >
             <DriverChip driver={driver} />
-            <span className="text-sm text-ink-muted">{driver.label}</span>
+            <span className="text-sm text-pretty text-ink">{driver.label}</span>
           </li>
         ))}
       </ul>
@@ -306,102 +310,114 @@ function DriverChip({ driver }: { driver: Driver }) {
 
 function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
   return (
-    <table className="w-full text-sm">
-      <caption className="mb-2 text-left font-display text-lg font-bold">
-        <span
-          aria-hidden="true"
-          className={`mr-2 inline-block size-2.5 border border-ink align-middle ${SIDE_MARK[side]}`}
-        />
-        {TEAM_NAME[side]} gives
-      </caption>
-      <thead>
-        <tr className="border-b border-rule text-xs tracking-[0.06em] text-ink-muted uppercase">
-          <th scope="col" className="py-2 text-left font-medium">
-            Player
-          </th>
-          <th scope="col" className="py-2 pl-2 text-right font-medium">
-            <span aria-hidden="true">Proj.</span>
-            <span className="sr-only">Projected rest-of-season points</span>
-          </th>
-          <th scope="col" className="py-2 pl-2 text-right font-medium">
-            Value
-          </th>
-          <th scope="col" className="py-2 pl-2 text-right font-medium">
-            Rank
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {/* A league trade can be one-sided: this team gives nobody. */}
-        {values.players.length === 0 ? (
-          <tr className="border-b border-rule">
-            <td colSpan={4} className="py-2.5 text-ink-muted">
-              No players
-            </td>
-          </tr>
-        ) : null}
-        {values.players.map((player) => (
-          <tr key={player.player_id} className="border-b border-rule">
-            <th scope="row" className="py-2.5 text-left font-normal">
-              <span className="block font-medium text-ink">{player.name}</span>
-              <span className="block text-xs text-ink-muted">
-                {player.position} · {player.team ?? "FA"}
-                {player.position_rank !== null
-                  ? ` · ${player.position}${player.position_rank}`
-                  : ""}
-              </span>
+    <div className={`${PANEL_CLASSES} p-5 sm:p-6`}>
+      <table className="w-full text-sm">
+        <caption className="mb-3 text-left text-lg font-semibold text-ink">
+          <span className="mr-2.5 inline-block align-middle">
+            <TeamBadge side={side} />
+          </span>
+          {TEAM_NAME[side]} gives
+        </caption>
+        <thead>
+          <tr className="border-b border-rule text-xs text-ink-muted">
+            <th scope="col" className="py-2 text-left font-medium">
+              Player
             </th>
-            {hasNoProjection(player) ? (
-              <td colSpan={3} className="py-2.5 pl-2 text-right text-ink-muted">
-                {NO_PROJECTION}
-              </td>
-            ) : (
-              <>
-                <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
-                  {formatPoints(player.ros_points)}
-                </td>
-                <td className="py-2.5 pl-2 text-right font-mono font-semibold text-ink">
-                  {formatPoints(player.value)}
-                </td>
-                <td className="py-2.5 pl-2 text-right font-mono text-ink-muted">
-                  {player.overall_rank !== null ? (
-                    `#${player.overall_rank}`
-                  ) : (
-                    <>
-                      <span aria-hidden="true">—</span>
-                      <span className="sr-only">Unranked</span>
-                    </>
-                  )}
-                </td>
-              </>
-            )}
+            <th scope="col" className="py-2 pl-2 text-right font-medium">
+              <span aria-hidden="true">Proj.</span>
+              <span className="sr-only">Projected rest-of-season points</span>
+            </th>
+            <th scope="col" className="py-2 pl-2 text-right font-medium">
+              Value
+            </th>
+            <th scope="col" className="py-2 pl-2 text-right font-medium">
+              Rank
+            </th>
           </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr>
-          <th
-            scope="row"
-            colSpan={2}
-            className="pt-3 text-left font-normal text-ink-muted"
-          >
-            Added up
-          </th>
-          <td className="pt-3 pl-2 text-right font-mono text-ink-muted">
-            {formatPoints(values.raw_total)}
-          </td>
-          <td />
-        </tr>
-        <tr>
-          <th scope="row" colSpan={2} className="pt-1 text-left font-semibold">
-            Worth to {TEAM_NAME[OTHER_SIDE[side]]}
-          </th>
-          <td className="pt-1 pl-2 text-right font-mono font-semibold">
-            {formatPoints(values.adjusted_total)}
-          </td>
-          <td />
-        </tr>
-      </tfoot>
-    </table>
+        </thead>
+        <tbody>
+          {/* A league trade can be one-sided: this team gives nobody. */}
+          {values.players.length === 0 ? (
+            <tr className="border-b border-rule">
+              <td colSpan={4} className="py-3 text-ink-muted">
+                No players
+              </td>
+            </tr>
+          ) : null}
+          {values.players.map((player) => (
+            <tr key={player.player_id} className="border-b border-rule">
+              <th scope="row" className="py-3 text-left font-normal">
+                <span className="flex items-center gap-3">
+                  <PositionBadge position={player.position} />
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-ink">
+                      {player.name}
+                    </span>
+                    <span className="block text-xs text-ink-muted">
+                      {player.team ?? "Free agent"}
+                      {player.position_rank !== null
+                        ? ` · ${player.position}${player.position_rank}`
+                        : ""}
+                    </span>
+                  </span>
+                </span>
+              </th>
+              {hasNoProjection(player) ? (
+                <td colSpan={3} className="py-3 pl-2 text-right text-ink-muted">
+                  {NO_PROJECTION}
+                </td>
+              ) : (
+                <>
+                  <td className="py-3 pl-2 text-right text-ink-muted">
+                    {formatPoints(player.ros_points)}
+                  </td>
+                  <td className="py-3 pl-2 text-right font-semibold text-ink">
+                    {formatPoints(player.value)}
+                  </td>
+                  <td className="py-3 pl-2 text-right text-ink-muted">
+                    {player.overall_rank !== null ? (
+                      `#${player.overall_rank}`
+                    ) : (
+                      <>
+                        <span aria-hidden="true">—</span>
+                        <span className="sr-only">Unranked</span>
+                      </>
+                    )}
+                  </td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th
+              scope="row"
+              colSpan={2}
+              className="pt-3 text-left font-normal text-ink-muted"
+            >
+              Added up
+            </th>
+            <td className="pt-3 pl-2 text-right text-ink-muted">
+              {formatPoints(values.raw_total)}
+            </td>
+            <td />
+          </tr>
+          <tr>
+            <th
+              scope="row"
+              colSpan={2}
+              className="pt-1 text-left font-semibold"
+            >
+              Worth to {TEAM_NAME[OTHER_SIDE[side]]}
+            </th>
+            <td className="pt-1 pl-2 text-right font-semibold">
+              {formatPoints(values.adjusted_total)}
+            </td>
+            <td />
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   );
 }

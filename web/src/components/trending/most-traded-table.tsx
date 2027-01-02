@@ -5,7 +5,7 @@ import {
   TABLE_FRAME_CLASSES,
   TABLE_HEAD_CLASSES as HEAD_CLASSES,
   NUMERIC_CELL_CLASSES as NUMERIC,
-} from "@/components/rankings/styles";
+} from "@/components/ui/styles";
 
 import { Delta } from "./delta";
 import type { TradedPlayer } from "./types";
@@ -46,7 +46,10 @@ export function MostTradedTable({
         </thead>
         <tbody>
           {players.map((row) => (
-            <tr key={row.player.player_id} className="border-t border-rule">
+            <tr
+              key={row.player.player_id}
+              className="border-t border-rule transition-colors duration-150 hover:bg-paper"
+            >
               <th scope="row" className={`${CELL_CLASSES} font-normal`}>
                 <PlayerName player={row.player} />
               </th>

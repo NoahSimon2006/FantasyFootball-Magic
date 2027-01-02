@@ -1,3 +1,4 @@
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import { Chip } from "@/components/ui/chip";
 
 /** What "value" means, in plain English, plus an honest note on what v0 leaves out. */
@@ -5,11 +6,11 @@ export function ValueExplainer() {
   return (
     <section
       aria-labelledby="value-explainer-title"
-      className="border-t border-rule pt-8"
+      className={`${PANEL_CLASSES} px-5 py-6 sm:px-8 sm:py-8`}
     >
       <h2
         id="value-explainer-title"
-        className="font-display text-xl font-bold text-balance text-ink"
+        className="text-xl font-semibold text-balance text-ink"
       >
         What “value” means
       </h2>

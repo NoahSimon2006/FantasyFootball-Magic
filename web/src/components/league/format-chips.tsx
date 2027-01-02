@@ -17,14 +17,14 @@ export function formatLabels(format: LeagueFormat): string[] {
   ];
 }
 
-/** The format as a row of small flat tags (well fill, 2px radius), read as a list. */
+/** The format as a row of small flat tags, read as a list. */
 export function FormatChips({ format }: { format: LeagueFormat }) {
   return (
-    <ul aria-label="Format" className="flex flex-wrap gap-1">
+    <ul aria-label="Format" className="flex flex-wrap gap-1.5">
       {formatLabels(format).map((label) => (
         <li
           key={label}
-          className="rounded-xs bg-well px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-ink-muted"
+          className="rounded-md bg-well px-2 py-1 text-xs font-medium whitespace-nowrap text-ink-muted"
         >
           {label}
         </li>

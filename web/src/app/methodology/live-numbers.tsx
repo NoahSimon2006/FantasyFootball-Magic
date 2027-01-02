@@ -1,3 +1,4 @@
+import { MESSAGE_CLASSES, PANEL_CLASSES } from "@/components/ui/styles";
 import type { MethodologyResult } from "./data";
 
 /** Display order for Sleeper's starting-slot codes; unknown codes go last, alphabetically. */
@@ -44,7 +45,7 @@ function count(value: number): string {
 export function LiveNumbers({ result }: { result: MethodologyResult }) {
   if (result.kind === "error") {
     return (
-      <div role="status" className="border-y border-rule py-6 text-ink-muted">
+      <div role="status" className={MESSAGE_CLASSES}>
         <p className="font-semibold text-ink">Live numbers unavailable</p>
         <p className="mt-1">
           The API couldn&apos;t be reached, so the exact settings and data
@@ -90,7 +91,9 @@ export function LiveNumbers({ result }: { result: MethodologyResult }) {
   ];
 
   return (
-    <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+    <div
+      className={`${PANEL_CLASSES} grid divide-y divide-rule md:grid-cols-2 md:divide-x md:divide-y-0`}
+    >
       <NumberCard title="Settings in use" rows={settings} />
       <NumberCard title="Data behind them" rows={freshness} />
     </div>
@@ -105,15 +108,13 @@ function NumberCard({
   rows: Array<[string, string]>;
 }) {
   return (
-    <section aria-label={title} className="border-t border-rule pt-4">
-      <h3 className="text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase">
-        {title}
-      </h3>
+    <section aria-label={title} className="p-5 sm:p-6">
+      <h3 className="font-semibold text-ink">{title}</h3>
       <dl className="mt-4 space-y-3">
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm text-ink-muted">{label}</dt>
-            <dd className="font-mono text-sm font-medium text-ink">{value}</dd>
+            <dd className="text-sm font-medium text-ink">{value}</dd>
           </div>
         ))}
       </dl>

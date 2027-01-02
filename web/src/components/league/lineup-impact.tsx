@@ -1,8 +1,9 @@
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import { formatPoints } from "@/components/rankings/format";
 import type { components } from "@/lib/api/schema";
 
 import { SignedDelta } from "./signed-delta";
-import { LABEL_CLASSES } from "./styles";
+import { LABEL_CLASSES } from "@/components/ui/styles";
 
 type LineupImpactOut = components["schemas"]["LineupImpactOut"];
 
@@ -51,11 +52,11 @@ export function LineupImpact({
   return (
     <section
       aria-label={`${teamName} lineup`}
-      className="border-t border-rule pt-4"
+      className={`${PANEL_CLASSES} p-5 sm:p-6`}
     >
       <h3 className="font-semibold text-ink">{teamName}</h3>
-      <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm">
-        <span className="font-mono text-ink">
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-sm">
+        <span className="text-2xl font-semibold text-ink">
           {formatPoints(impact.before)}
           {" → "}
           {formatPoints(impact.after)}
@@ -89,7 +90,7 @@ export function LineupImpact({
                       {change !== 0 ? (
                         <div
                           data-testid={`bar-${position}`}
-                          className={`absolute inset-y-0 ${change > 0 ? "left-1/2 bg-rise" : "right-1/2 bg-fall"}`}
+                          className={`absolute inset-y-0 ${change > 0 ? "left-1/2 rounded-r-sm bg-rise" : "right-1/2 rounded-l-sm bg-fall"}`}
                           style={{ width }}
                         />
                       ) : null}

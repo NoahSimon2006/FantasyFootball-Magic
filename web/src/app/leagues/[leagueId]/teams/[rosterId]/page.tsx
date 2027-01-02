@@ -91,7 +91,7 @@ function Problem({
 }) {
   return (
     <div className="pt-8 sm:pt-12">
-      <h1 className="font-display text-3xl leading-tight font-bold text-balance sm:text-4xl">
+      <h1 className="text-3xl leading-tight font-bold text-balance sm:text-4xl">
         {problem.title}
       </h1>
       <p className="mt-3 max-w-prose text-pretty text-ink-muted">
@@ -109,7 +109,7 @@ function Problem({
         </Link>
       </p>
       {problem.code ? (
-        <p className="mt-4 font-mono text-xs text-ink-muted">{problem.code}</p>
+        <p className="mt-4 text-xs text-ink-muted">{problem.code}</p>
       ) : null}
     </div>
   );

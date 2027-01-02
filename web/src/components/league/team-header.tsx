@@ -1,3 +1,4 @@
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import Link from "next/link";
 
 import { formatDate, formatPoints } from "@/components/rankings/format";
@@ -7,7 +8,7 @@ import type { LeagueAnalysis, Team } from "./types";
 
 /** Underlined text links, the footer's look with the 2px control radius. */
 export const TEXT_LINK_CLASSES =
-  "rounded-xs text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2";
+  "rounded-sm font-medium text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink";
 
 /** "4–2", or "4–2–1" once the team has a tie. */
 export function formatRecord({
@@ -27,16 +28,6 @@ export function powerRankLabel(team: Team, teams: readonly Team[]): string {
     (other) => other.power_rank === team.power_rank,
   ).length;
   return `${ordinal(team.power_rank, sharing > 1)} of ${teams.length}`;
-}
-
-// Hairlines between the stats: a 2 × 2 grid on phones, one row of four from `sm` up.
-function statCellClasses(index: number): string {
-  return [
-    "border-rule py-3 pr-4",
-    index % 2 === 1 ? "border-l pl-4" : "",
-    index >= 2 ? "border-t sm:border-t-0" : "",
-    index > 0 ? "sm:border-l sm:pl-4" : "",
-  ].join(" ");
 }
 
 /** The top of a team page: who the team is, the four numbers that sum it up, and the source. */
@@ -73,7 +64,7 @@ export function TeamHeader({
       >
         Back to league
       </Link>
-      <h1 className="mt-6 font-display text-3xl leading-tight font-bold text-balance wrap-break-word sm:text-4xl">
+      <h1 className="mt-6 text-3xl leading-tight font-bold text-balance wrap-break-word sm:text-4xl">
         {title}
       </h1>
       <p className="mt-2 text-ink-muted">
@@ -86,13 +77,13 @@ export function TeamHeader({
         {league.name}
       </p>
 
-      <dl className="mt-6 grid grid-cols-2 border-y border-rule sm:grid-cols-4">
-        {stats.map(({ label, value }, index) => (
-          <div key={label} className={statCellClasses(index)}>
-            <dt className="text-xs font-semibold text-ink-muted">{label}</dt>
-            <dd className="mt-1 font-mono text-lg font-medium text-ink">
-              {value}
-            </dd>
+      <dl
+        className={`${PANEL_CLASSES} mt-6 grid grid-cols-2 gap-px overflow-hidden bg-rule sm:grid-cols-4`}
+      >
+        {stats.map(({ label, value }) => (
+          <div key={label} className="bg-card px-4 py-4 sm:px-6">
+            <dt className="text-sm font-medium text-ink-muted">{label}</dt>
+            <dd className="mt-1 text-2xl font-semibold text-ink">{value}</dd>
           </div>
         ))}
       </dl>

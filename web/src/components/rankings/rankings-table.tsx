@@ -1,3 +1,4 @@
+import { positionFill } from "@/components/ui/position-badge";
 import { formatPoints, hasNoProjection, NO_PROJECTION } from "./format";
 import { PlayerName } from "./player-name";
 import {
@@ -5,7 +6,7 @@ import {
   TABLE_FRAME_CLASSES,
   TABLE_HEAD_CLASSES as HEAD_CLASSES,
   NUMERIC_CELL_CLASSES as NUMERIC,
-} from "./styles";
+} from "@/components/ui/styles";
 import type { PlayerValue } from "./types";
 
 /** Bar length as a share of the page's top value, kept within 0–1. */
@@ -15,7 +16,7 @@ export function valueShare(value: number, topValue: number): number {
 }
 
 /**
- * One page of ranked players. Each value gets a thin ink bar on a shared left baseline
+ * One page of ranked players. Each value gets a thin bar in its position's colour on a shared left baseline
  * (replacement level, value 0), so the drop-offs between tiers read at a glance. The bar is
  * decoration only: the number beside it carries the value.
  */
@@ -51,7 +52,8 @@ export function RankingsTable({
             </th>
             <th scope="col" className={HEAD_CLASSES}>
               Value
-              <span className="block text-[0.6875rem] font-medium tracking-normal normal-case">
+              {/* Too wide for a phone, where it would push the bars off the edge. */}
+              <span className="sr-only font-normal sm:not-sr-only sm:block">
                 pts over replacement
               </span>
             </th>
@@ -61,7 +63,7 @@ export function RankingsTable({
           {players.map((player) => (
             <tr
               key={player.player_id}
-              className="border-t border-rule hover:bg-well"
+              className="border-t border-rule transition-colors duration-150 hover:bg-paper"
             >
               <td className={`${CELL_CLASSES} ${NUMERIC} text-ink-muted`}>
                 {player.overall_rank ?? "—"}
@@ -82,17 +84,17 @@ export function RankingsTable({
                     <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                       <span
                         aria-hidden="true"
-                        className="block h-1 w-20 shrink-0 overflow-hidden rounded-xs bg-well sm:w-40"
+                        className="block h-2 w-14 shrink-0 overflow-hidden rounded-full bg-well sm:w-48"
                       >
                         <span
                           data-testid="value-bar"
-                          className="block h-full bg-ink-muted"
+                          className={`block h-full rounded-full ${positionFill(player.position)}`}
                           style={{
                             width: `${(valueShare(player.value, topValue) * 100).toFixed(1)}%`,
                           }}
                         />
                       </span>
-                      <span className="font-mono font-semibold text-ink">
+                      <span className="font-semibold text-ink">
                         {formatPoints(player.value)}
                       </span>
                     </div>

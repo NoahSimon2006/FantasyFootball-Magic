@@ -1,20 +1,26 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { LABEL_CLASSES, TEXT_LINK_CLASSES } from "@/components/league/styles";
-import { PositionSquare } from "@/components/league/position-square";
+import {
+  MESSAGE_CLASSES,
+  TABLE_CELL_CLASSES,
+  TABLE_FRAME_CLASSES,
+  TABLE_HEAD_CLASSES,
+  PANEL_CLASSES,
+  TEXT_LINK_CLASSES,
+} from "@/components/ui/styles";
+import { PlayerName } from "@/components/rankings/player-name";
 import { formatDate, formatPoints } from "@/components/rankings/format";
 import { describeFormat } from "@/lib/league-format";
 
 import type { TopValuesResult } from "./top-values-data";
 
 const TITLE_ID = "top-values-title";
-const CELL_CLASSES = "py-2 align-middle";
 
 /** The heading every state shares, so the section keeps its name while loading or failing. */
 function Title() {
   return (
-    <h2 id={TITLE_ID} className="font-display text-xl font-bold text-ink">
+    <h2 id={TITLE_ID} className="text-xl font-semibold text-ink">
       Top 10 by value
     </h2>
   );
@@ -36,16 +42,15 @@ function Frame({ children }: { children: ReactNode }) {
 /** A state with nothing to list: what happened, then the next step. */
 function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div role="status" className="mt-3 border-y border-rule py-5">
+    <div role="status" className={`${MESSAGE_CLASSES} mt-4`}>
       <p className="font-semibold text-ink">{title}</p>
-      <p className="mt-1 text-sm text-pretty text-ink-muted">{children}</p>
+      <p className="mt-1">{children}</p>
     </div>
   );
 }
 
 /**
- * The live top-10 table on the home page: rank, player, value. Ruled rows and mono numerals,
- * no card frame. Each non-data outcome gets its own plain message instead of a blank space.
+ * The live top-10 table on the home page: rank, player, value. Each non-data outcome gets its own plain message instead of a blank space.
  */
 export function TopValues({ result }: { result: TopValuesResult }) {
   if (result.kind === "unavailable") {
@@ -91,47 +96,48 @@ export function TopValues({ result }: { result: TopValuesResult }) {
     <Frame>
       <Title />
       <p className="mt-1 text-sm text-ink-muted">{caption}</p>
-      <table className="mt-3 w-full border-collapse border-y border-rule text-left text-sm">
-        <caption className="sr-only">
-          Top 10 players by value. {caption}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" className={`${LABEL_CLASSES} w-10 py-2 text-right`}>
-              Rank
-            </th>
-            <th scope="col" className={`${LABEL_CLASSES} py-2 pl-4`}>
-              Player
-            </th>
-            <th scope="col" className={`${LABEL_CLASSES} py-2 text-right`}>
-              Value
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {players.map((player, index) => (
-            <tr key={player.player_id} className="border-t border-rule">
-              <td
-                className={`${CELL_CLASSES} text-right font-mono text-ink-muted`}
+      <div className={`${TABLE_FRAME_CLASSES} mt-4`}>
+        <table className="w-full border-collapse text-left text-sm">
+          <caption className="sr-only">
+            Top 10 players by value. {caption}
+          </caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                className={`${TABLE_HEAD_CLASSES} w-12 text-right`}
               >
-                {player.overall_rank ?? index + 1}
-              </td>
-              <th scope="row" className={`${CELL_CLASSES} pl-4 font-normal`}>
-                <span className="font-semibold text-ink">{player.name}</span>{" "}
-                <span className="inline-flex items-center gap-1 text-xs whitespace-nowrap text-ink-muted">
-                  <PositionSquare position={player.position} />
-                  {player.position} · {player.team ?? "FA"}
-                </span>
+                Rank
               </th>
-              <td
-                className={`${CELL_CLASSES} text-right font-mono font-medium text-ink`}
-              >
-                {formatPoints(player.value)}
-              </td>
+              <th scope="col" className={`${TABLE_HEAD_CLASSES}`}>
+                Player
+              </th>
+              <th scope="col" className={`${TABLE_HEAD_CLASSES} text-right`}>
+                Value
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {players.map((player, index) => (
+              <tr key={player.player_id} className="border-t border-rule">
+                <td
+                  className={`${TABLE_CELL_CLASSES} text-right text-ink-muted`}
+                >
+                  {player.overall_rank ?? index + 1}
+                </td>
+                <th scope="row" className={`${TABLE_CELL_CLASSES} font-normal`}>
+                  <PlayerName player={player} />
+                </th>
+                <td
+                  className={`${TABLE_CELL_CLASSES} text-right font-semibold text-ink`}
+                >
+                  {formatPoints(player.value)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <Credit />
         <Link href="/rankings" className={`${TEXT_LINK_CLASSES} text-sm`}>
@@ -150,17 +156,17 @@ export function TopValuesSkeleton() {
       <div role="status">
         <span className="sr-only">Loading the top 10…</span>
         <div aria-hidden="true" className="motion-safe:animate-pulse">
-          <div className="mt-2 h-4 w-56 max-w-full bg-well" />
-          <div className="mt-3 border-y border-rule">
-            <div className="h-8" />
+          <div className="mt-2 h-4 w-56 max-w-full rounded-md bg-well" />
+          <div className={`${PANEL_CLASSES} mt-4 overflow-hidden`}>
+            <div className="h-10" />
             {Array.from({ length: 10 }, (_, index) => (
               <div
                 key={index}
-                className="flex h-9 items-center gap-4 border-t border-rule"
+                className="flex h-15 items-center gap-4 border-t border-rule px-4 sm:px-6"
               >
-                <div className="h-3 w-6 shrink-0 bg-well" />
-                <div className="h-3 flex-1 bg-well" />
-                <div className="h-3 w-12 shrink-0 bg-well" />
+                <div className="h-3 w-6 shrink-0 rounded-md bg-well" />
+                <div className="h-4 flex-1 rounded-md bg-well" />
+                <div className="h-4 w-12 shrink-0 rounded-md bg-well" />
               </div>
             ))}
           </div>

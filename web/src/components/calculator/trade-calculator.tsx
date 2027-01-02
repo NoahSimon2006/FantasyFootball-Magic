@@ -2,7 +2,13 @@
 
 import { useRef, useState } from "react";
 
-import { ACTION_CLASSES } from "@/components/league/styles";
+import { SwapIcon } from "@/components/shell/wordmark";
+import { Callout } from "@/components/ui/callout";
+import {
+  ACTION_CLASSES,
+  PANEL_CLASSES,
+  QUIET_ACTION_CLASSES,
+} from "@/components/ui/styles";
 import { browserApi, type ApiClient } from "@/lib/api/client";
 import { describeFormat, type LeagueFormatParams } from "@/lib/league-format";
 
@@ -135,8 +141,8 @@ export function TradeCalculator({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="grid border-b border-rule md:grid-cols-2 md:divide-x md:divide-rule">
+    <div className="space-y-6">
+      <div className="relative grid gap-4 md:grid-cols-2">
         {(["a", "b"] as const).map((side) => (
           <PlayerPicker
             key={side}
@@ -147,16 +153,23 @@ export function TradeCalculator({
             client={client}
           />
         ))}
+        {/* Sits on the gap between the two panels: what one gives, the other gets. */}
+        <span
+          aria-hidden="true"
+          className="absolute top-5 left-1/2 hidden size-10 -translate-x-1/2 place-items-center rounded-full bg-accent text-on-accent ring-4 ring-paper md:grid"
+        >
+          <SwapIcon className="size-5" />
+        </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
         <button
           type="button"
           onClick={() => void evaluate()}
           // Stays enabled while loading: disabling a focused button can drop keyboard focus
           // to <body>, and a second press just restarts the request (evaluate() aborts).
           disabled={!ready}
-          className={`${ACTION_CLASSES} gap-2 disabled:cursor-not-allowed disabled:bg-well disabled:text-ink-faint disabled:hover:no-underline`}
+          className={ACTION_CLASSES}
         >
           {loading ? (
             <>
@@ -174,7 +187,7 @@ export function TradeCalculator({
           <button
             type="button"
             onClick={clear}
-            className="h-10 rounded-xs px-3 text-sm font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+            className={QUIET_ACTION_CLASSES}
           >
             Clear trade
           </button>
@@ -214,7 +227,9 @@ function ResultArea({
       return state.previous !== null ? (
         <TradeResult evaluation={state.previous} stale />
       ) : (
-        <div className="grid min-h-56 place-items-center border-y border-rule p-8 text-ink-muted">
+        <div
+          className={`${PANEL_CLASSES} grid min-h-40 place-items-center p-8 text-ink-muted`}
+        >
           <p>Weighing the trade…</p>
         </div>
       );
@@ -222,10 +237,10 @@ function ResultArea({
       return (
         <div className="space-y-3">
           {!isCurrent ? (
-            <p className="border-l-2 border-signal py-1 pl-3 text-sm text-ink">
+            <Callout>
               The trade or league format has changed since this verdict.
               Evaluate again to update it.
-            </p>
+            </Callout>
           ) : null}
           <TradeResult evaluation={state.evaluation} stale={!isCurrent} />
         </div>
@@ -248,7 +263,7 @@ function ResultArea({
 
 function EmptyResult() {
   return (
-    <div className="flex min-h-56 items-center border-y border-rule py-8">
+    <div className={`${PANEL_CLASSES} flex min-h-40 items-center p-6`}>
       <p className="max-w-md text-pretty text-ink-muted">
         Add players to both sides, then evaluate. You&apos;ll see who gets more
         value, by how much, and every reason behind the verdict.

@@ -1,9 +1,10 @@
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import Link from "next/link";
 
 import type { Outcome } from "@/lib/api/read-api";
 
 import { leaguesHref } from "./href";
-import { ACTION_CLASSES } from "./styles";
+import { ACTION_CLASSES } from "@/components/ui/styles";
 import { isApiErrorCode } from "./types";
 
 /** An outcome that isn't data: "no projections yet", or a failure with its status and code. */
@@ -120,8 +121,7 @@ export function analysisProblem(failure: FailedOutcome): Problem {
 }
 
 /**
- * A problem as a ruled block: what happened, what to do, one action, and the code in muted
- * mono when there is no designed state. `retryHref` is the page's own URL (a full page
+ * A problem in a panel: what happened, what to do, one action, and the code when there is no designed state. `retryHref` is the page's own URL (a full page
  * load, so nothing cached in the browser is reused).
  */
 export function LeagueProblem({
@@ -136,11 +136,11 @@ export function LeagueProblem({
   return (
     <section
       aria-labelledby="league-problem-title"
-      className="border-y border-rule py-8"
+      className={`${PANEL_CLASSES} px-5 py-8 sm:px-8`}
     >
       <h2
         id="league-problem-title"
-        className="font-display text-2xl font-bold text-balance text-ink"
+        className="text-xl font-semibold text-balance text-ink"
       >
         {problem.title}
       </h2>
@@ -157,9 +157,7 @@ export function LeagueProblem({
         </Link>
       ) : null}
       {problem.code ? (
-        <p className="mt-4 font-mono text-xs text-ink-faint">
-          Error code {problem.code}
-        </p>
+        <p className="mt-4 text-xs text-ink-faint">Error code {problem.code}</p>
       ) : null}
     </section>
   );

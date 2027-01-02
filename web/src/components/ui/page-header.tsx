@@ -14,12 +14,12 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="pt-10 pb-6 sm:pt-14 sm:pb-8">
-      <h1 className="font-display text-3xl leading-tight font-bold text-balance text-ink sm:text-4xl">
+    <header className="pt-8 pb-6 sm:pt-12">
+      <h1 className="text-3xl leading-tight font-bold text-ink sm:text-4xl">
         {title}
       </h1>
       {description ? (
-        <p className="mt-3 max-w-2xl text-lg text-ink-muted text-pretty">
+        <p className="mt-2 max-w-2xl text-base text-ink-muted sm:text-lg text-pretty">
           {description}
         </p>
       ) : null}

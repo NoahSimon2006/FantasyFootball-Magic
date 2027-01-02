@@ -1,3 +1,4 @@
+import { TEXT_LINK_CLASSES } from "@/components/ui/styles";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -41,7 +42,7 @@ export default function MethodologyPage() {
         </Suspense>
       </section>
 
-      <div className="space-y-10 text-lg leading-relaxed text-pretty">
+      <div className="space-y-10 leading-relaxed text-pretty">
         <Section title="What a value means">
           <p>
             A player&apos;s value is how many more fantasy points he is
@@ -156,7 +157,7 @@ export default function MethodologyPage() {
             public API. Weekly injury reports and usage come from{" "}
             <a
               href="https://github.com/nflverse/nflverse-data"
-              className="rounded-xs text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2"
+              className={TEXT_LINK_CLASSES}
             >
               nflverse
             </a>
@@ -222,9 +223,7 @@ function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-24">
-      <h2 className="font-display text-2xl font-bold text-balance text-ink">
-        {title}
-      </h2>
+      <h2 className="text-xl font-semibold text-balance text-ink">{title}</h2>
       <div className="mt-3 text-ink-muted">{children}</div>
     </section>
   );

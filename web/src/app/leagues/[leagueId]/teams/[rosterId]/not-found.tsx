@@ -7,7 +7,7 @@ import { TEXT_LINK_CLASSES } from "@/components/league/team-header";
 export default function TeamNotFound() {
   return (
     <div className="pt-8 sm:pt-12">
-      <h1 className="font-display text-3xl leading-tight font-bold text-balance sm:text-4xl">
+      <h1 className="text-3xl leading-tight font-bold text-balance sm:text-4xl">
         No such team
       </h1>
       <p className="mt-3 max-w-prose text-pretty text-ink-muted">

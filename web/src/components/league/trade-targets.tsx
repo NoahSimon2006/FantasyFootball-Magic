@@ -3,13 +3,14 @@ import Link from "next/link";
 import { formatCount, formatPoints } from "@/components/rankings/format";
 import type { components } from "@/lib/api/schema";
 
-import { PositionSquare } from "./position-square";
+import { PlayerName } from "@/components/rankings/player-name";
+import { MESSAGE_CLASSES, PANEL_LIST_CLASSES } from "@/components/ui/styles";
 import { SignedDelta } from "./signed-delta";
 import {
   LABEL_CLASSES,
   SECTION_TITLE_CLASSES,
   TEXT_LINK_CLASSES,
-} from "./styles";
+} from "@/components/ui/styles";
 import { tradeBuilderHref } from "./trade-href";
 
 type TradeTargetsResponse = components["schemas"]["TradeTargetsResponse"];
@@ -50,14 +51,10 @@ export function TradeTargetsHeading({
 
 function PlayerList({ players }: { players: PlayerRef[] }) {
   return (
-    <ul className="mt-1 space-y-1">
+    <ul className="mt-2 space-y-2.5">
       {players.map((player) => (
-        <li key={player.player_id} className="flex items-center gap-2">
-          <PositionSquare position={player.position} />
-          <span className="font-semibold text-ink">{player.name}</span>
-          <span className="text-xs text-ink-muted">
-            {player.position} · {player.team ?? "FA"}
-          </span>
+        <li key={player.player_id}>
+          <PlayerName player={player} />
         </li>
       ))}
     </ul>
@@ -85,14 +82,14 @@ function SuggestionRow({
   );
 
   return (
-    <li className="border-t border-rule py-4 first:border-t-0">
+    <li className="px-4 py-5 sm:px-6">
       <p className="text-sm text-ink-muted">
         With{" "}
         <span className="font-semibold text-ink">
           {suggestion.partner_manager}
         </span>
       </p>
-      <div className="mt-2 grid gap-3 sm:grid-cols-2 sm:gap-6">
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div>
           <p className={LABEL_CLASSES}>You give</p>
           <PlayerList players={suggestion.give} />
@@ -102,7 +99,7 @@ function SuggestionRow({
           <PlayerList players={suggestion.get} />
         </div>
       </div>
-      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <div className="flex gap-2">
           <dt className="text-ink-muted">Your lineup</dt>
           <dd>
@@ -122,7 +119,7 @@ function SuggestionRow({
         </div>
         <div className="flex gap-2">
           <dt className="text-ink-muted">Value gap</dt>
-          <dd className="font-mono font-medium text-ink">
+          <dd className="font-medium text-ink">
             {formatPoints(suggestion.value_gap)}
           </dd>
         </div>
@@ -150,7 +147,7 @@ function SuggestionRow({
 }
 
 /**
- * The suggested trades for one team, best for this team first, as a ruled list. Each row
+ * The suggested trades for one team, best for this team first, as one list. Each row
  * names both sides, both lineup changes, the reasons, and a prefilled builder link.
  */
 export function TradeTargets({
@@ -163,7 +160,7 @@ export function TradeTargets({
   const checked = `Checked ${formatCount(targets.searched)} trades`;
   if (targets.suggestions.length === 0) {
     return (
-      <p className="mt-4 border-y border-rule py-5 text-sm text-pretty text-ink-muted">
+      <p className={`${MESSAGE_CLASSES} mt-4`}>
         {checked}; none raises this lineup at a fair price without costing the
         partner. Try your own idea in the trade builder.
       </p>
@@ -171,7 +168,7 @@ export function TradeTargets({
   }
   return (
     <>
-      <ul className="mt-4 border-y border-rule">
+      <ul className={`${PANEL_LIST_CLASSES} mt-4`}>
         {targets.suggestions.map((suggestion) => (
           <SuggestionRow
             key={`${suggestion.partner_roster_id}-${suggestion.give.map((p) => p.player_id).join(",")}-${suggestion.get.map((p) => p.player_id).join(",")}`}

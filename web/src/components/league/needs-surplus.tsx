@@ -1,6 +1,8 @@
 import { formatPoints } from "@/components/rankings/format";
 
-import { PositionSquare } from "./position-square";
+import { PlayerName } from "@/components/rankings/player-name";
+import { PositionBadge } from "@/components/ui/position-badge";
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import { rankLabel } from "./position-strip";
 import { formatShare } from "./roster-table";
 import type { Grade, RosterPlayer, Team } from "./types";
@@ -33,9 +35,10 @@ export function resolveSurplus(team: Team): RosterPlayer[] {
   });
 }
 
-const LIST = "mt-3 divide-y divide-rule border-y border-rule";
+const LIST = "mt-4 divide-y divide-rule border-t border-rule";
 const EMPTY =
-  "mt-3 border-y border-rule py-3 text-sm text-pretty text-ink-muted";
+  "mt-4 border-t border-rule pt-4 text-sm text-pretty text-ink-muted";
+const COLUMN = `${PANEL_CLASSES} p-5 sm:p-6`;
 
 /** Where this team is thin (needs) and what it can spare in a trade (surplus). */
 export function NeedsSurplus({ team }: { team: Team }) {
@@ -43,15 +46,12 @@ export function NeedsSurplus({ team }: { team: Team }) {
   const surplus = resolveSurplus(team);
 
   return (
-    <section aria-labelledby="needs-surplus-heading" className="py-6">
-      <h2
-        id="needs-surplus-heading"
-        className="font-display text-xl font-bold text-ink"
-      >
+    <section aria-labelledby="needs-surplus-heading" className="mt-12">
+      <h2 id="needs-surplus-heading" className="text-xl font-semibold text-ink">
         Needs and surplus
       </h2>
-      <div className="mt-4 grid gap-8 md:grid-cols-2">
-        <div>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className={COLUMN}>
           <h3 className="font-semibold text-ink">Needs</h3>
           <p className="mt-1 text-sm text-pretty text-ink-muted">
             Positions where adding the league&rsquo;s median starter would raise
@@ -62,15 +62,12 @@ export function NeedsSurplus({ team }: { team: Team }) {
               {needs.map(({ position, grade }) => (
                 <li
                   key={position}
-                  className="flex items-baseline justify-between gap-4 py-2 text-sm"
+                  className="flex items-center justify-between gap-4 py-3 text-sm last:pb-0"
                 >
-                  <span className="flex items-center gap-1.5 font-semibold text-ink">
-                    <PositionSquare position={position} />
-                    {position}
-                  </span>
+                  <PositionBadge position={position} />
                   {grade ? (
                     <span className="text-ink-muted">
-                      <span className="font-mono font-medium text-ink">
+                      <span className="font-medium text-ink">
                         {rankLabel(grade)}
                       </span>{" "}
                       in the league
@@ -87,7 +84,7 @@ export function NeedsSurplus({ team }: { team: Team }) {
           )}
         </div>
 
-        <div>
+        <div className={COLUMN}>
           <h3 className="font-semibold text-ink">Surplus</h3>
           <p className="mt-1 text-sm text-pretty text-ink-muted">
             Players worth more in a trade than in this lineup, bench players
@@ -98,28 +95,18 @@ export function NeedsSurplus({ team }: { team: Team }) {
               {surplus.map(({ player, start_share }) => (
                 <li
                   key={player.player_id}
-                  className="flex items-baseline justify-between gap-4 py-2 text-sm"
+                  className="flex items-center justify-between gap-4 py-3 text-sm last:pb-0"
                 >
-                  <span className="min-w-0">
-                    <span className="block font-semibold text-ink">
-                      {player.name}
-                    </span>
-                    <span className="block text-xs text-ink-muted">
-                      {player.position} · {player.team ?? "FA"}
-                    </span>
-                  </span>
+                  <PlayerName player={player} />
                   <span className="shrink-0 text-right">
                     <span className="block text-ink-muted">
                       value{" "}
-                      <span className="font-mono font-medium text-ink">
+                      <span className="font-medium text-ink">
                         {formatPoints(player.value)}
                       </span>
                     </span>
                     <span className="block text-xs text-ink-muted">
-                      starts{" "}
-                      <span className="font-mono">
-                        {formatShare(start_share)}
-                      </span>
+                      starts {formatShare(start_share)}
                     </span>
                   </span>
                 </li>

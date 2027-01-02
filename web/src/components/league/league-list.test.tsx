@@ -73,6 +73,7 @@ describe("statusLabel", () => {
     ["pre_draft", "Draft not started"],
     ["drafting", "Drafting"],
     ["in_season", "In season"],
+    ["post_season", "Playoffs"],
     ["complete", "Season over"],
     ["postponed", "postponed"],
   ])("reads %s as %s", (status, label) => {

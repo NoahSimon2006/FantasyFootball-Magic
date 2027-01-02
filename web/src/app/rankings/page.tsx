@@ -30,7 +30,7 @@ export default function RankingsPage({ searchParams }: RankingsPageProps) {
     <>
       <PageHeader
         title="Player rankings"
-        description="Every player ranked by how many more points he should score this season than a waiver-wire pickup in your league."
+        description="Every player ranked by how many more points they should score this season than a waiver-wire pickup in your league."
       >
         <Suspense fallback={<ControlsSkeleton pills={5} />}>
           <RankingsControls searchParams={searchParams} />
@@ -47,7 +47,7 @@ async function RankingsControls({ searchParams }: RankingsPageProps) {
   const search = await searchParams;
   const query = parseRankingsQuery(search);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
       <FormatPicker format={query.format} />
       <PositionFilter search={search} current={query.position} />
     </div>

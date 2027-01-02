@@ -1,58 +1,18 @@
 import localFont from "next/font/local";
 
 /**
- * The three typefaces, served from committed woff2 files (latin subset, SIL OFL; licenses sit
- * beside the files). `next/font/local` rather than `next/font/google` so builds work offline
- * and no request ever leaves for a font CDN. Each exposes a CSS variable that globals.css
- * wires into Tailwind's `font-display`, `font-sans` and `font-mono`.
- *
- * Roles: Bricolage Grotesque for page titles and the wordmark only, Instrument Sans for UI
- * text, JetBrains Mono for every number (values, ranks, deltas).
+ * Figtree, the one typeface: a single variable file with every weight from 300 to 900, and
+ * tabular figures so columns of numbers line up. It is served from a committed woff2 (latin
+ * subset, SIL OFL; the license sits beside it) rather than `next/font/google`, so builds work
+ * offline and no request ever leaves for a font CDN. globals.css wires the variable into
+ * Tailwind's `font-sans`.
  */
-const bricolage = localFont({
-  src: [
-    {
-      path: "./fonts/bricolage-grotesque-latin-700-normal.woff2",
-      weight: "700",
-      style: "normal",
-    },
-  ],
-  variable: "--font-bricolage",
+const figtree = localFont({
+  src: "./fonts/figtree-latin-wght-normal.woff2",
+  weight: "300 900",
+  variable: "--font-figtree",
   display: "swap",
 });
 
-const instrumentSans = localFont({
-  src: [
-    {
-      path: "./fonts/instrument-sans-latin-400-normal.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "./fonts/instrument-sans-latin-600-normal.woff2",
-      weight: "600",
-      style: "normal",
-    },
-  ],
-  variable: "--font-instrument-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = localFont({
-  src: [
-    {
-      path: "./fonts/jetbrains-mono-latin-500-normal.woff2",
-      weight: "500",
-      style: "normal",
-    },
-  ],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
-/** Space-separated class names that define the three font variables; put them on <html>. */
-export const fontVariables = [
-  bricolage.variable,
-  instrumentSans.variable,
-  jetbrainsMono.variable,
-].join(" ");
+/** The class name that defines the font variable; put it on <html>. */
+export const fontVariables = figtree.variable;

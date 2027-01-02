@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { Chip } from "@/components/ui/chip";
+import { PositionBadge } from "@/components/ui/position-badge";
 import type { ApiClient } from "@/lib/api/client";
 
 import type { PlayerRef } from "./trade-rules";
@@ -229,7 +230,7 @@ export function PlayerSearch({
     <div>
       <label
         htmlFor={inputId}
-        className="mb-1 block text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
+        className="mb-1 block text-sm font-medium text-ink-muted"
       >
         {label}
       </label>
@@ -237,7 +238,7 @@ export function PlayerSearch({
         <svg
           viewBox="0 0 20 20"
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-faint"
         >
           <path
             fill="none"
@@ -271,7 +272,7 @@ export function PlayerSearch({
           onKeyDown={handleKeyDown}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
-          className="h-11 w-full rounded-xs border border-rule-strong bg-card pr-3 pl-9 text-base text-ink placeholder:text-ink-faint aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+          className="h-11 w-full rounded-control border border-rule-strong bg-card pr-3 pl-10 text-base text-ink placeholder:text-ink-faint aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
         />
         <ul
           ref={listRef}
@@ -279,7 +280,7 @@ export function PlayerSearch({
           role="listbox"
           aria-label="Matching players"
           hidden={!expanded}
-          className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 overflow-y-auto border border-rule-strong bg-card"
+          className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto rounded-control bg-card p-1 shadow-[0_2px_8px_rgb(0_0_0/0.28)]"
         >
           {players.map((player, index) => {
             const tag = tagFor?.(player) ?? null;
@@ -294,16 +295,17 @@ export function PlayerSearch({
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(player)}
-                className="flex cursor-pointer items-center justify-between gap-3 border-l-2 border-transparent px-3 py-2 aria-disabled:cursor-default aria-selected:border-signal aria-selected:bg-well"
+                className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 aria-disabled:cursor-default aria-selected:bg-well"
               >
-                <span className="min-w-0">
+                <PositionBadge position={player.position} />
+                <span className="min-w-0 flex-1">
                   <span
                     className={`block truncate font-medium ${tag === null ? "text-ink" : "text-ink-muted"}`}
                   >
                     {player.name}
                   </span>
                   <span className="block text-xs text-ink-muted">
-                    {player.position} · {player.team ?? "Free agent"}
+                    {player.team ?? "Free agent"}
                   </span>
                 </span>
                 {tag !== null ? <Chip>{tag}</Chip> : null}

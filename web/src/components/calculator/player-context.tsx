@@ -1,8 +1,11 @@
 import { useId, type ReactNode } from "react";
 
+import { PANEL_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
+
 import { givenBy, type TradeEvaluation } from "./evaluate-trade";
 import { formatPercent, formatSnapshotDate } from "./number-format";
-import { SIDE_MARK, TEAM_NAME, type TradeSide } from "./trade-rules";
+import { TeamBadge } from "./team-badge";
+import { TEAM_NAME, type TradeSide } from "./trade-rules";
 
 type PlayerValue = TradeEvaluation["side_a"]["players"][number];
 type PlayerContext = TradeEvaluation["player_context"][number];
@@ -128,9 +131,9 @@ export function PlayerContextSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-10 border-t border-rule pt-6"
+      className={`${PANEL_CLASSES} p-5 sm:p-6`}
     >
-      <h3 id={headingId} className="font-display text-xl font-bold text-ink">
+      <h3 id={headingId} className="text-lg font-semibold text-ink">
         What to know about these players
       </h3>
       <p className="mt-1 max-w-prose text-sm text-pretty text-ink-muted">
@@ -151,12 +154,12 @@ export function PlayerContextSection({
         />
       </div>
 
-      <p className="mt-6 text-xs leading-relaxed text-pretty text-ink-muted">
+      <p className="mt-6 text-sm text-pretty text-ink-muted">
         No note beside a teammate means neither source lists one, not that they
         are healthy. Injury reports and usage from{" "}
         <a
           href="https://github.com/nflverse/nflverse-data"
-          className="rounded-xs text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2"
+          className={TEXT_LINK_CLASSES}
         >
           nflverse
         </a>{" "}
@@ -183,24 +186,22 @@ function SideFacts({
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="min-w-0">
-      <h4 id={headingId} className="text-sm font-semibold text-ink">
-        <span
-          aria-hidden="true"
-          className={`mr-2 inline-block size-2.5 border border-ink align-middle ${SIDE_MARK[side]}`}
-        />
+      <h4
+        id={headingId}
+        className="flex items-center gap-2.5 font-semibold text-ink"
+      >
+        <TeamBadge side={side} />
         {TEAM_NAME[side]} gives
       </h4>
-      <ul className="mt-2 border-t border-rule">
+      <ul className="mt-2 divide-y divide-rule">
         {players.length === 0 ? (
-          <li className="border-b border-rule py-4 text-sm text-ink-muted">
-            No players
-          </li>
+          <li className="py-4 text-sm text-ink-muted">No players</li>
         ) : null}
         {players.map((player) => {
           const entry = facts.get(player.player_id);
           return (
-            <li key={player.player_id} className="border-b border-rule py-4">
-              <p className="font-medium text-ink">
+            <li key={player.player_id} className="py-4">
+              <p className="font-semibold text-ink">
                 {player.name}{" "}
                 <span className="text-xs font-normal text-ink-muted">
                   {player.position} · {player.team ?? "FA"}

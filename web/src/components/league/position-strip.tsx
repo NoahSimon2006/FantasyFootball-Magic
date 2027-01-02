@@ -2,7 +2,8 @@ import { formatPoints } from "@/components/rankings/format";
 import { linearScale } from "@/lib/charts/scale";
 import { ordinal } from "@/lib/ordinal";
 
-import { PositionSquare } from "./position-square";
+import { PositionBadge } from "@/components/ui/position-badge";
+import { MESSAGE_CLASSES, PANEL_LIST_CLASSES } from "@/components/ui/styles";
 import type { Grade, GradePosition, Team } from "./types";
 
 /** The starting groups drawn as strips. BENCH is trade value, not pts/wk, so it isn't one. */
@@ -151,7 +152,7 @@ function Strip({ row }: { row: StripRow }) {
           y1={BASELINE_Y - TICK_HALF}
           y2={BASELINE_Y + TICK_HALF}
           strokeWidth={2}
-          className="stroke-signal"
+          className="stroke-link"
         >
           <title>{`League median: ${median}`}</title>
         </line>
@@ -168,7 +169,7 @@ function Strip({ row }: { row: StripRow }) {
           x={percent(team.x)}
           y={VALUE_Y}
           textAnchor={labelAnchor(team.x)}
-          className="fill-ink font-mono text-xs font-medium"
+          className="fill-ink text-xs font-medium"
         >
           {formatPoints(team.score)}
         </text>
@@ -176,7 +177,7 @@ function Strip({ row }: { row: StripRow }) {
           x="0%"
           y={EXTENT_Y}
           textAnchor="start"
-          className="fill-ink-faint font-mono text-[0.6875rem]"
+          className="fill-ink-faint text-[0.6875rem]"
         >
           {formatPoints(min)}
         </text>
@@ -184,7 +185,7 @@ function Strip({ row }: { row: StripRow }) {
           x="100%"
           y={EXTENT_Y}
           textAnchor="end"
-          className="fill-ink-faint font-mono text-[0.6875rem]"
+          className="fill-ink-faint text-[0.6875rem]"
         >
           {formatPoints(max)}
         </text>
@@ -214,33 +215,30 @@ export function PositionStrip({
   const otherCount = Math.max(0, teams.length - 1);
 
   return (
-    <section aria-labelledby="position-strip-heading" className="py-6">
+    <section aria-labelledby="position-strip-heading" className="mt-4">
       <h2
         id="position-strip-heading"
-        className="font-display text-xl font-bold text-ink"
+        className="text-xl font-semibold text-ink"
       >
         Position groups
       </h2>
       <p className="mt-1 max-w-prose text-sm text-pretty text-ink-muted">
         Starting points per week over a replacement-level player. The large dot
         is this team, the small dots are the other {otherCount} teams, and the
-        yellow tick is the league median. Each row has its own scale, from the
+        blue tick is the league median. Each row has its own scale, from the
         league&rsquo;s lowest score to its highest.
       </p>
 
       {rows.length > 0 ? (
-        <ul className="mt-4 border-b border-rule">
+        <ul className={`${PANEL_LIST_CLASSES} mt-4`}>
           {rows.map(({ position, row }) => (
             <li
               key={position}
-              className="grid gap-x-6 border-t border-rule py-2 sm:grid-cols-[7rem_1fr] sm:items-center"
+              className="grid gap-x-6 px-4 py-3 sm:grid-cols-[7rem_1fr] sm:px-6 sm:items-center"
             >
-              <p className="flex items-baseline gap-2 text-sm sm:flex-col sm:gap-0.5">
-                <span className="flex items-center gap-1.5 font-semibold text-ink">
-                  <PositionSquare position={position} />
-                  {position}
-                </span>
-                <span className="font-mono font-medium text-ink">
+              <p className="flex items-center gap-2.5 text-sm">
+                <PositionBadge position={position} />
+                <span className="font-medium text-ink">
                   {rankLabel(row.grade)}
                 </span>
               </p>
@@ -249,7 +247,7 @@ export function PositionStrip({
           ))}
         </ul>
       ) : (
-        <p className="mt-4 border-y border-rule py-3 text-sm text-ink-muted">
+        <p className={`${MESSAGE_CLASSES} mt-4`}>
           No position grades for this team yet.
         </p>
       )}
@@ -257,17 +255,14 @@ export function PositionStrip({
       {bench ? (
         <p className="mt-3 text-sm text-pretty text-ink-muted">
           <span className="font-semibold text-ink">Bench</span>{" "}
-          <span className="font-mono font-medium text-ink">
+          <span className="font-medium text-ink">
             {formatPoints(bench.score)}
           </span>{" "}
           trade value,{" "}
-          <span className="font-mono font-medium text-ink">
-            {rankLabel(bench)}
-          </span>{" "}
-          (league median{" "}
-          <span className="font-mono">{formatPoints(bench.league_median)}</span>
-          ). That&rsquo;s the trade value of the players outside this
-          week&rsquo;s best lineup, so it isn&rsquo;t on the points scale above.
+          <span className="font-medium text-ink">{rankLabel(bench)}</span>{" "}
+          (league median {formatPoints(bench.league_median)}). That&rsquo;s the
+          trade value of the players outside this week&rsquo;s best lineup, so
+          it isn&rsquo;t on the points scale above.
         </p>
       ) : null}
     </section>

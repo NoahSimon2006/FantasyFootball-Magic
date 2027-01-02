@@ -3,6 +3,7 @@ import { useId } from "react";
 
 import { hasNoProjection } from "@/components/rankings/format";
 import { Chip } from "@/components/ui/chip";
+import { PANEL_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
 
 import type { TradeEvaluation } from "./evaluate-trade";
 import { formatPoints } from "./number-format";
@@ -33,13 +34,10 @@ export function OutcomeEstimate({
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-8 border-t border-rule pt-6"
+      className={`${PANEL_CLASSES} p-5 sm:p-6`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3
-          id={headingId}
-          className="text-xs font-semibold tracking-[0.06em] text-ink-muted uppercase"
-        >
+        <h3 id={headingId} className="text-lg font-semibold text-ink">
           What the trained model thinks
         </h3>
         <Chip tone="info">Experimental</Chip>
@@ -85,7 +83,7 @@ function Estimate({
 
   return (
     <>
-      <p className="mt-3 font-display text-2xl font-bold text-balance text-ink">
+      <p className="mt-3 text-xl font-semibold text-balance text-ink">
         {coinFlip
           ? "Close to a coin flip"
           : `${TEAM_NAME[favorite]} is ${formatChance(chance)} likely to come out ahead`}
@@ -96,9 +94,14 @@ function Estimate({
           : null}
         Expected points above a free agent, weeks {outcome.from_week} to{" "}
         {outcome.through_week}: Team A gets{" "}
-        <span className="font-mono text-ink">{formatPoints(expectedA)}</span>,
-        Team B gets{" "}
-        <span className="font-mono text-ink">{formatPoints(expectedB)}</span>.
+        <span className="font-semibold text-ink">
+          {formatPoints(expectedA)}
+        </span>
+        , Team B gets{" "}
+        <span className="font-semibold text-ink">
+          {formatPoints(expectedB)}
+        </span>
+        .
       </p>
       {disagrees ? (
         <p className="mt-2 max-w-prose text-sm font-medium text-pretty text-ink">
@@ -116,14 +119,11 @@ function Estimate({
           about it.
         </p>
       ) : null}
-      <p className="mt-2 max-w-prose text-xs leading-relaxed text-pretty text-ink-muted">
+      <p className="mt-2 max-w-prose text-sm text-pretty text-ink-muted">
         On 2026 trades it hadn&apos;t seen, this kind of model picked the better
         side about 60% of the time; comparing season averages got 57%. It
         doesn&apos;t change the verdict.{" "}
-        <Link
-          href="/methodology#trained-model"
-          className="rounded-xs text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-signal hover:decoration-2"
-        >
+        <Link href="/methodology#trained-model" className={TEXT_LINK_CLASSES}>
           How it was tested
         </Link>
       </p>

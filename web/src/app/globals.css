@@ -7,106 +7,113 @@
  * overrides the same variables, so every utility (bg-paper, text-ink, border-rule, ...)
  * follows the visitor's system theme without any `dark:` variants.
  *
- *   paper, card, well       surfaces: page, raised panel, inset (inputs, chips, row hover)
+ *   paper, card, well       surfaces: page, panel, inset (chips, row hover, bar tracks).
+ *                           Neutral greys: all the colour comes from the accent and the data
  *   ink, ink-muted,         text, strongest to weakest. All three are >= 4.5:1 on every
- *     ink-faint               surface in both themes (WCAG formula; see tasks/ report).
- *   rule, rule-strong       hairlines; rule-strong outlines form controls (>= 3:1)
- *   signal, on-signal       the first-down line: a 2px line or a current-state fill, NEVER
- *                           text and never a large fill. on-signal is text on a signal fill.
- *   link                    links and actions (text-safe; also the light-theme focus ring)
+ *     ink-faint               surface in both themes
+ *   rule, rule-strong       panel edges and row dividers; rule-strong outlines form
+ *                           controls (>= 3:1)
+ *   accent, accent-strong,  lime: the main button, the current tab, the winning side. A fill
+ *     on-accent               only, never text. on-accent is the text on it. In league
+ *                           charts it also marks the visitor's own team
+ *   link                    information marks (text-safe; also the light-theme focus ring)
  *   rise, fall              value up = blue, value down = orange. Text-safe and never the
- *                           only signal: always paired with a sign and an arrow.
- *   *-soft                  tinted backgrounds that rise/fall/link text sits on
- *   pos-{qb,rb,wr,te}       Okabe-Ito position hues (fills: squares, left edges).
- *   pos-*-text              the text-safe variant of each, >= 4.5:1 on paper, card and well
+ *                           only signal: always paired with a sign and an arrow
+ *   *-soft                  tinted backgrounds that text of the same name sits on
+ *   pos-{qb,rb,wr,te}       Okabe-Ito position hues, for bars. on-pos is the text on
+ *                           them, except WR, whose blue is dark enough for white
+ *   pos-*-text, pos-*-soft  the text-safe variant of each and the badge fill behind it
  *   heat--3 .. heat-3       diverging ramp for grade heatmaps (orange below the median,
- *                           blue above). Print ink on top: every step is >= 4.5:1 for it.
+ *                           blue above). Print ink on top: every step is >= 4.5:1 for it
  *   focus                   keyboard focus ring
  *
- * Type: fonts come from app/fonts.ts (local files, no network). Display is Bricolage
- * Grotesque for titles, Instrument Sans for UI, JetBrains Mono for every number.
+ * Shape: panels are 16px round, controls 10px. A panel has an edge and no shadow, and panels
+ * never nest. Type is Figtree throughout (app/fonts.ts), with tabular figures everywhere.
  */
 @theme static {
   --font-sans:
-    var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-display:
-    var(--font-bricolage), ui-sans-serif, system-ui, "Segoe UI", Arial,
-    sans-serif;
-  --font-mono:
-    var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", "SF Mono", Menlo,
-    Consolas, monospace;
+    var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 
-  --color-paper: #eef0ec;
-  --color-card: #f8f9f6;
-  --color-well: #e2e6e0;
-  --color-rule: #cbd1ca;
-  --color-rule-strong: #6b756e;
-  --color-ink: #111512;
-  --color-ink-muted: #444d47;
-  --color-ink-faint: #5a645d;
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
 
-  --color-signal: #f5c400;
-  --color-on-signal: #111512;
+  --color-paper: #f2f3f3;
+  --color-card: #ffffff;
+  --color-well: #ebedee;
+  --color-rule: #dfe2e3;
+  --color-rule-strong: #7c8286;
+  --color-ink: #15181a;
+  --color-ink-muted: #4a5054;
+  --color-ink-faint: #5d6468;
+  --color-accent: #9fe870;
+  --color-accent-strong: #87d654;
+  --color-on-accent: #12270a;
   --color-link: #0b5fa5;
-  --color-link-soft: #d5e3f1;
+  --color-link-soft: #dcebf8;
   --color-rise: #0b5fa5;
-  --color-rise-soft: #d5e3f1;
+  --color-rise-soft: #dcebf8;
   --color-fall: #a33d06;
-  --color-fall-soft: #f8e7db;
+  --color-fall-soft: #fce8da;
   --color-focus: #0b5fa5;
-
   --color-pos-qb: #cc79a7;
   --color-pos-rb: #009e73;
   --color-pos-wr: #0072b2;
-  --color-pos-te: #e69f00;
-  --color-pos-qb-text: #9a3f78;
-  --color-pos-rb-text: #006e50;
+  --color-pos-te: #c88400;
+  --color-on-pos: #0f1213;
+  --color-pos-qb-text: #8f3a70;
+  --color-pos-rb-text: #006248;
   --color-pos-wr-text: #00538a;
-  --color-pos-te-text: #8a5a00;
-
+  --color-pos-te-text: #7a4f00;
+  --color-pos-qb-soft: #f8e3ef;
+  --color-pos-rb-soft: #d5f2e8;
+  --color-pos-wr-soft: #d9ecf9;
+  --color-pos-te-soft: #fdedc9;
   --color-heat--3: #edb48c;
-  --color-heat--2: #f1cbae;
-  --color-heat--1: #f2e0d2;
-  --color-heat-0: #e6e8e3;
-  --color-heat-1: #d3e0ec;
-  --color-heat-2: #bcd3e8;
-  --color-heat-3: #9cc0e0;
+  --color-heat--2: #f3cdb0;
+  --color-heat--1: #f8e3d4;
+  --color-heat-0: #ebedee;
+  --color-heat-1: #d8e6f2;
+  --color-heat-2: #bcd6ec;
+  --color-heat-3: #9cc3e5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #0d110f;
-    --color-card: #151a17;
-    --color-well: #1d2420;
-    --color-rule: #2a332e;
-    --color-rule-strong: #7c887f;
-    --color-ink: #e9ede8;
-    --color-ink-muted: #aeb7b0;
-    --color-ink-faint: #929c94;
-
-    --color-signal: #ffd21f;
-    --color-on-signal: #111512;
-    --color-link: #6db3f2;
-    --color-link-soft: #1b2e40;
-    --color-rise: #6db3f2;
-    --color-rise-soft: #1b2e40;
-    --color-fall: #f29a5c;
-    --color-fall-soft: #3a2418;
-    --color-focus: #ffd21f;
-
-    --color-pos-qb-text: #e7a3c8;
-    --color-pos-rb-text: #3fcb9f;
-    --color-pos-wr-text: #5aaee6;
-    --color-pos-te-text: #f2bc4a;
-
+    --color-paper: #121415;
+    --color-card: #1c1f21;
+    --color-well: #292d30;
+    --color-rule: #32373a;
+    --color-rule-strong: #868d92;
+    --color-ink: #f2f4f5;
+    --color-ink-muted: #b7bdc1;
+    --color-ink-faint: #9fa6aa;
+    --color-accent: #9fe870;
+    --color-accent-strong: #b9f393;
+    --color-on-accent: #12270a;
+    --color-link: #7cbcf5;
+    --color-link-soft: #1d3347;
+    --color-rise: #7cbcf5;
+    --color-rise-soft: #1d3347;
+    --color-fall: #f5a36a;
+    --color-fall-soft: #43291a;
+    --color-focus: #9fe870;
+    --color-pos-te: #e69f00;
+    --color-pos-qb-text: #f0b1d2;
+    --color-pos-rb-text: #5bd9b0;
+    --color-pos-wr-text: #7fc4f3;
+    --color-pos-te-text: #f6c661;
+    --color-pos-qb-soft: #452a39;
+    --color-pos-rb-soft: #143a2f;
+    --color-pos-wr-soft: #17354a;
+    --color-pos-te-soft: #43340f;
     --color-heat--3: #8a4a1e;
     --color-heat--2: #6a4025;
-    --color-heat--1: #4a3a2e;
-    --color-heat-0: #2b322e;
-    --color-heat-1: #2e3f4f;
-    --color-heat-2: #2c506f;
-    --color-heat-3: #2a6291;
+    --color-heat--1: #4a382c;
+    --color-heat-0: #2f3437;
+    --color-heat-1: #2c3f50;
+    --color-heat-2: #2a506f;
+    --color-heat-3: #28618f;
   }
 }
 
@@ -132,14 +139,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Display type sits tight; utilities such as tracking-tight still override this. */
-  .font-display {
-    letter-spacing: -0.02em;
-  }
-
-  /* Mono is for numbers: tabular figures with a slashed zero so 0 and O never blur. */
-  .font-mono {
-    font-variant-numeric: tabular-nums slashed-zero;
+  /* Headings sit tight and keep their lines even. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   :focus-visible {
@@ -148,8 +153,8 @@
   }
 
   ::selection {
-    background-color: var(--color-link-soft);
-    color: var(--color-ink);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

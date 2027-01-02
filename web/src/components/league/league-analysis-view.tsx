@@ -8,7 +8,7 @@ import { LeagueHeader } from "./league-header";
 import { analysisProblem, LeagueProblem } from "./league-problem";
 import { Notices } from "./notices";
 import { PowerChart } from "./power-chart";
-import { SECTION_TITLE_CLASSES } from "./styles";
+import { PANEL_CLASSES, SECTION_TITLE_CLASSES } from "@/components/ui/styles";
 import type { LeagueAnalysis } from "./types";
 
 /**
@@ -51,7 +51,7 @@ export function LeagueAnalysisView({
       {teams.length === 0 ? (
         <section
           aria-labelledby="league-empty-title"
-          className="mt-8 border-y border-rule py-8"
+          className={`${PANEL_CLASSES} mt-8 px-5 py-8 sm:px-8`}
         >
           <h2 id="league-empty-title" className={SECTION_TITLE_CLASSES}>
             No teams to rank

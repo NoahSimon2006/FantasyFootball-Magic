@@ -1,10 +1,11 @@
 "use client";
 
+import { ACTION_CLASSES } from "@/components/ui/styles";
 import { useEffect } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
 
-import { ACTION_CLASSES, StatePanel } from "./state-panel";
+import { StatePanel } from "./state-panel";
 
 /**
  * The body of a route's error.tsx (shared with /trending). Expected failures, such as the
@@ -40,7 +41,7 @@ export function RouteError({
           keeps happening, the server log has the details.
         </p>
         {error.digest ? (
-          <p className="font-mono text-xs text-ink-faint">
+          <p className="text-xs text-ink-faint">
             Error reference {error.digest}
           </p>
         ) : null}

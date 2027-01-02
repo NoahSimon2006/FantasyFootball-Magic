@@ -87,8 +87,8 @@ describe("NeedsSurplus", () => {
     render(<NeedsSurplus team={team} />);
 
     expect(listItems("Surplus")).toEqual([
-      "Test Player 1WR · AAAvalue 42.0starts 10%",
-      "Test Player 2RB · FAvalue 30.6starts 60%",
+      "WRTest Player 1AAAvalue 42.0starts 10%",
+      "RBTest Player 2Free agentvalue 30.6starts 60%",
     ]);
   });
 

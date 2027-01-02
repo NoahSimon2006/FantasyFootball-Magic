@@ -1,3 +1,4 @@
+import { PANEL_CLASSES } from "@/components/ui/styles";
 import Link from "next/link";
 
 import { formatPoints } from "@/components/rankings/format";
@@ -5,7 +6,7 @@ import { linearScale, niceTicks } from "@/lib/charts/scale";
 
 import { formatRecord, median, teamLabel } from "./format";
 import { teamHref } from "./href";
-import { LABEL_CLASSES } from "./styles";
+import { LABEL_CLASSES } from "@/components/ui/styles";
 import type { Team } from "./types";
 import { YouTag } from "./you-tag";
 
@@ -26,8 +27,8 @@ export function axisStart(lowest: number): number {
  * Power rankings: one row per team in power-rank order, x = projected points per week of
  * its best legal lineup. It's a real <table> (rank, team, points), so screen readers get
  * rows and numbers; the bar is an aria-hidden SVG in the points cell. Bars are ink at
- * 20%, the visitor's team solid ink (and labelled "You"), and the 2px signal-yellow line
- * is the league median: the line to beat.
+ * 20%, the visitor's team lime (and labelled "You"), and the vertical line is the league
+ * median: the line to beat.
  */
 export function PowerChart({
   teams,
@@ -57,137 +58,143 @@ export function PowerChart({
   const zeroBased = start === 0;
 
   return (
-    <table className="w-full border-collapse text-left">
-      <caption className="mt-3 caption-bottom text-left text-sm text-pretty text-ink-muted">
-        Projected points per week from each team’s best legal lineup.{" "}
-        {zeroBased
-          ? null
-          : `The axis starts at ${start}, not zero, so bar lengths show the gaps between teams. `}
-        The yellow line is the league median, {formatPoints(leagueMedian)}.
-      </caption>
-      <thead>
-        <tr className="border-b border-rule">
-          <th
-            scope="col"
-            className={`${LABEL_CLASSES} w-8 py-2 pr-2 text-right`}
-          >
-            Rank
-          </th>
-          <th scope="col" className={`${LABEL_CLASSES} py-2 pr-3`}>
-            Team
-          </th>
-          <th scope="col" className={`${LABEL_CLASSES} w-full py-2 pl-2`}>
-            <span className="flex flex-wrap items-center justify-between gap-x-3">
-              <span>Points per week</span>
-              <span className="flex items-center gap-1.5 font-medium tracking-normal normal-case">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 4 14"
-                  className="h-3.5 w-1 shrink-0"
-                >
-                  <rect width="2" height="14" x="1" className="fill-signal" />
-                </svg>
-                Median {formatPoints(leagueMedian)}
-              </span>
-            </span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((team) => {
-          const isOwner = team.roster_id === ownerRosterId;
-          const barX = x(team.lineup_points_per_week);
-          return (
-            <tr
-              key={team.roster_id}
-              data-owner={isOwner || undefined}
-              className="border-t border-rule first:border-t-0 focus-within:bg-well hover:bg-well"
+    <div className={`${PANEL_CLASSES} px-4 pt-3 pb-5 sm:px-6`}>
+      <table className="w-full border-collapse text-left">
+        <caption className="mt-3 caption-bottom text-left text-sm text-pretty text-ink-muted">
+          Projected points per week from each team’s best legal lineup.{" "}
+          {zeroBased
+            ? null
+            : `The axis starts at ${start}, not zero, so bar lengths show the gaps between teams. `}
+          The vertical line is the league median, {formatPoints(leagueMedian)}.
+        </caption>
+        <thead>
+          <tr className="border-b border-rule">
+            <th
+              scope="col"
+              className={`${LABEL_CLASSES} w-8 py-2 pr-2 text-right`}
             >
-              <td className="py-0 pr-2 text-right align-middle font-mono text-sm text-ink-muted">
-                {team.power_rank}
-              </td>
-              <th scope="row" className="py-0 pr-3 align-middle font-normal">
-                {/* Long team names truncate here (a cell's own max-width is ignored by tables). */}
-                <div className="max-w-34 sm:max-w-64">
-                  <div className="flex items-center gap-1.5">
-                    <Link
-                      href={teamHref(leagueId, team.roster_id, owner)}
-                      className="min-w-0 truncate rounded-xs text-sm font-semibold text-ink underline decoration-transparent underline-offset-4 hover:decoration-signal hover:decoration-2"
-                    >
-                      {teamLabel(team)}
-                    </Link>
-                    {isOwner ? <YouTag /> : null}
-                  </div>
-                  <div className="truncate text-xs text-ink-muted">
-                    {team.team_name ? `${team.manager} · ` : null}
-                    <span className="font-mono">{formatRecord(team)}</span>
-                  </div>
-                </div>
-              </th>
-              <td className="h-12 p-0 pl-2 align-middle">
-                {/* Room on the right for the longest bar's value label. */}
-                <div className="relative pr-14">
+              Rank
+            </th>
+            <th scope="col" className={`${LABEL_CLASSES} py-2 pr-3`}>
+              Team
+            </th>
+            <th scope="col" className={`${LABEL_CLASSES} w-full py-2 pl-2`}>
+              <span className="flex flex-wrap items-center justify-between gap-x-3">
+                <span>Points per week</span>
+                <span className="flex items-center gap-1.5">
                   <svg
                     aria-hidden="true"
-                    viewBox={`0 0 100 ${ROW_HEIGHT}`}
-                    preserveAspectRatio="none"
-                    className="block h-12 w-full overflow-visible"
+                    viewBox="0 0 4 14"
+                    className="h-3.5 w-1 shrink-0"
                   >
-                    <rect
-                      data-testid="power-bar"
-                      x="0"
-                      y={(ROW_HEIGHT - BAR_HEIGHT) / 2}
-                      width={barX}
-                      height={BAR_HEIGHT}
-                      className="fill-ink"
-                      fillOpacity={isOwner ? 1 : 0.2}
-                    />
-                    <line
-                      data-testid="median-line"
-                      x1={medianX}
-                      x2={medianX}
-                      y1="0"
-                      y2={ROW_HEIGHT}
-                      className="stroke-signal"
-                      strokeWidth="2"
-                      vectorEffect="non-scaling-stroke"
-                    />
+                    <rect width="2" height="14" x="1" className="fill-ink" />
                   </svg>
-                  <span
-                    className="absolute top-1/2 -translate-y-1/2 pl-1.5 font-mono text-sm text-ink [text-shadow:0_0_3px_var(--color-paper),0_0_3px_var(--color-paper),0_0_3px_var(--color-paper)]"
-                    style={{ left: `calc((100% - 3.5rem) * ${barX / 100})` }}
-                  >
-                    {formatPoints(team.lineup_points_per_week)}
-                  </span>
+                  Median {formatPoints(leagueMedian)}
+                </span>
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((team) => {
+            const isOwner = team.roster_id === ownerRosterId;
+            const barX = x(team.lineup_points_per_week);
+            return (
+              <tr
+                key={team.roster_id}
+                data-owner={isOwner || undefined}
+                className="transition-colors duration-150 focus-within:bg-paper hover:bg-paper"
+              >
+                <td className="py-0 pr-2 text-right align-middle text-sm text-ink-muted">
+                  {team.power_rank}
+                </td>
+                <th scope="row" className="py-0 pr-3 align-middle font-normal">
+                  {/* Long team names truncate here (a cell's own max-width is ignored by tables). */}
+                  <div className="max-w-34 sm:max-w-64">
+                    <div className="flex items-center gap-1.5">
+                      <Link
+                        href={teamHref(leagueId, team.roster_id, owner)}
+                        className="min-w-0 truncate rounded-sm text-sm font-semibold text-ink underline decoration-transparent underline-offset-4 hover:decoration-ink"
+                      >
+                        {teamLabel(team)}
+                      </Link>
+                      {isOwner ? <YouTag /> : null}
+                    </div>
+                    <div className="truncate text-xs text-ink-muted">
+                      {team.team_name ? `${team.manager} · ` : null}
+                      {formatRecord(team)}
+                    </div>
+                  </div>
+                </th>
+                <td className="h-12 p-0 pl-2 align-middle">
+                  {/* The values sit in their own column, clear of the median line. */}
+                  <div className="relative pr-14">
+                    <svg
+                      aria-hidden="true"
+                      viewBox={`0 0 100 ${ROW_HEIGHT}`}
+                      preserveAspectRatio="none"
+                      className="block h-12 w-full overflow-visible"
+                    >
+                      <rect
+                        data-testid="power-bar"
+                        x="0"
+                        y={(ROW_HEIGHT - BAR_HEIGHT) / 2}
+                        width={barX}
+                        height={BAR_HEIGHT}
+                        className={isOwner ? "fill-accent" : "fill-ink"}
+                        fillOpacity={isOwner ? 1 : 0.2}
+                      />
+                      <line
+                        data-testid="median-line"
+                        x1={medianX}
+                        x2={medianX}
+                        y1="0"
+                        y2={ROW_HEIGHT}
+                        className="stroke-ink"
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
+                    <span className="absolute top-1/2 right-0 -translate-y-1/2 text-sm font-semibold text-ink">
+                      {formatPoints(team.lineup_points_per_week)}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        {ticks.length > 1 ? (
+          // The axis: tick values under the bar column. Hidden from screen readers, which
+          // read each row's exact number instead.
+          <tfoot aria-hidden="true">
+            <tr className="border-t border-rule">
+              <td />
+              <td />
+              <td className="p-0 pl-2">
+                <div className="relative h-6 pr-14">
+                  {ticks.map((tick, index) => (
+                    <span
+                      key={tick}
+                      // Phones have room for the two end ticks only; more would run together.
+                      className={`absolute top-1 -translate-x-1/2 text-xs text-ink-faint ${
+                        index > 0 && index < ticks.length - 1
+                          ? "hidden sm:inline"
+                          : ""
+                      }`}
+                      style={{
+                        left: `calc((100% - 3.5rem) * ${x(tick) / 100})`,
+                      }}
+                    >
+                      {tick}
+                    </span>
+                  ))}
                 </div>
               </td>
             </tr>
-          );
-        })}
-      </tbody>
-      {ticks.length > 1 ? (
-        // The axis: tick values under the bar column. Hidden from screen readers, which
-        // read each row's exact number instead.
-        <tfoot aria-hidden="true">
-          <tr className="border-t border-rule">
-            <td />
-            <td />
-            <td className="p-0 pl-2">
-              <div className="relative h-6 pr-14">
-                {ticks.map((tick) => (
-                  <span
-                    key={tick}
-                    className="absolute top-1 -translate-x-1/2 font-mono text-xs text-ink-faint"
-                    style={{ left: `calc((100% - 3.5rem) * ${x(tick) / 100})` }}
-                  >
-                    {tick}
-                  </span>
-                ))}
-              </div>
-            </td>
-          </tr>
-        </tfoot>
-      ) : null}
-    </table>
+          </tfoot>
+        ) : null}
+      </table>
+    </div>
   );
 }

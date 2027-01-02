@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 // Browser chrome (mobile address bar) matches the page background in either theme.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef0ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d110f" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f3f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#121415" },
   ],
 };
 
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex flex-col">
         <a
           href="#main"
-          className="sr-only rounded-sm border border-rule-strong bg-card px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+          className="sr-only rounded-control border border-rule-strong bg-card px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
         >
           Skip to content
         </a>
