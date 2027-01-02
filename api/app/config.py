@@ -32,9 +32,10 @@ class Settings(BaseSettings):
     # The web API's own, smaller budget for live league lookups. The ingest jobs run in a
     # separate process at up to 600/min, so 300 + 600 stays under Sleeper's 1000/min.
     sleeper_api_max_requests_per_minute: int = 300
-    # Trade evaluations allowed per minute (see app/rate_limit.py). A person comparing trades
-    # stays far under 30; the total protects the server when a bot fakes its address.
-    evaluations_per_minute_per_client: int = 30
+    # Trade evaluations allowed per minute (see app/rate_limit.py). The calculator sends one
+    # for every player changed in a synced league, so a quick person needs room; the total
+    # protects the server when a bot fakes its address.
+    evaluations_per_minute_per_client: int = 60
     evaluations_per_minute_total: int = 600
     # Local cache directory (gitignored), e.g. for the daily ~15 MB /players/nfl download.
     cache_dir: Path = Path(".cache")

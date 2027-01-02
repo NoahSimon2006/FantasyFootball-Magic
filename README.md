@@ -52,7 +52,7 @@ Interactive docs at `/docs` when the API is running. The website calls it throug
 
 ## Security
 
-- **Bots:** trade evaluation allows 30 requests a minute per visitor and 600 in total. Over that, the API answers 429 with a `Retry-After` header. Both numbers are settings (`api/example.env`). Counts are kept in memory, so they cover one API process.
+- **Bots:** trade evaluation allows 60 requests a minute per visitor and 600 in total. Over that, the API answers 429 with a `Retry-After` header. Both numbers are settings (`api/example.env`). Counts are kept in memory, so they cover one API process.
 - **Secrets:** settings come from environment variables or `api/.env`, which is never committed, and passwords and keys are masked if the settings are ever printed. No key reaches the browser.
 - **HTTPS:** the website refuses to build or start if `API_BASE_URL` is plain http, unless the API is on the same machine. Every page sends HSTS and a few other security headers.
 

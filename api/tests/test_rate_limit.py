@@ -73,7 +73,8 @@ def test_both_evaluate_routes_share_the_limit_and_say_when_to_retry(
     client = TestClient(app)
     settings = Settings(_env_file=None, evaluations_per_minute_per_client=2)
     monkeypatch.setattr("app.rate_limit.get_settings", lambda: settings)
-    # Invalid bodies count too, or a bot could flood for free.
+    # A body that fails validation still counts. (Broken JSON is refused before the limiter
+    # runs, but that costs no valuation or database work.)
     assert [client.post(path, json={}).status_code for path in EVALUATE_PATHS] == [422, 422]
 
     for path in EVALUATE_PATHS:
