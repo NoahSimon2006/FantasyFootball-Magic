@@ -1,18 +1,21 @@
-"""Compute v0 player values from the latest projection snapshot in the database.
+"""Compute player values from the latest projection snapshot and real results so far.
 
 The I/O lives here; the math lives in `app.valuation` (pure), so the math stays testable
 without a database and this layer stays thin.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.db.models import Player, ProjectionSnapshot
+from app.db.models import Player, PlayerWeekPoints, ProjectionSnapshot
 from app.services.snapshot_cache import SnapshotCache
+from app.valuation.calendar import LAST_FANTASY_WEEK, current_week
+from app.valuation.form import SeasonPoints, blend
 from app.valuation.formats import STANDARD_1QB, STANDARD_SUPERFLEX, LeagueFormat
 from app.valuation.projection_values import (
     PlayerValue,
@@ -21,9 +24,6 @@ from app.valuation.projection_values import (
     ros_points,
 )
 from app.valuation.trade import UnknownPlayerError
-
-# Most fantasy leagues finish their championship in NFL week 17; week 18 is usually unused.
-LAST_FANTASY_WEEK = 17
 
 
 class ValuesUnavailableError(Exception):
@@ -44,6 +44,19 @@ class ValuesResult:
     through_week: int
     values: dict[str, PlayerValue]  # player_id -> value, valued positions only
     players: dict[str, Player]  # player_id -> player row (names, teams) for display
+    fmt: LeagueFormat
+    snapshot: "Snapshot"  # what the values were computed from: this week, season results
+
+
+def utc_now() -> datetime:
+    """The current time in UTC. Tests replace this to pin the clock."""
+    return datetime.now(UTC)
+
+
+def _nfl_today() -> date:
+    """The NFL's calendar day. Twelve hours behind UTC, so a Monday night game that ends after
+    midnight still belongs to Monday, and the week turns over on Tuesday morning in the US."""
+    return (utc_now() - timedelta(hours=12)).date()
 
 
 def latest_snapshot_date(session: Session) -> date:
@@ -72,21 +85,73 @@ class Snapshot:
 
     snapshot_date: date
     season: int
-    first_week: int  # the snapshot's earliest week: the "current" week when it was taken
-    projections: list[WeeklyProjection]
+    current_week: int  # the first week not over yet (see `load_snapshot` for "yet")
+    projections: list[WeeklyProjection]  # blended with real results: what values come from
     players: dict[str, Player]  # a row for every projected player we know
+    this_week: dict[str, WeeklyProjection]  # Sleeper's own projection for the current week
+    opponents: dict[str, str]  # player_id -> opponent in the current week
+    teams_playing: frozenset[str]  # empty when the snapshot didn't store the schedule
+    form: Mapping[str, SeasonPoints]  # this season's finished weeks; only players with a game
+    last_season: Mapping[str, SeasonPoints]
 
 
 _snapshots: SnapshotCache[Snapshot] = SnapshotCache()
 
 
 def load_snapshot(session: Session, snapshot_date: date | None = None) -> Snapshot:
-    """The weekly projections of one snapshot (the newest unless `snapshot_date` is given)."""
+    """The weekly projections of one snapshot (the newest unless `snapshot_date` is given).
+
+    The newest is read as of today, so the week moves on even if nobody has loaded fresh
+    projections. A named or pinned day is read as of that day: results from after it would
+    leak the future into what it said then.
+    """
+    pinned = get_settings().values_snapshot_date
     day = latest_snapshot_date(session) if snapshot_date is None else snapshot_date
-    return _snapshots.get(day, lambda: _read_snapshot(session, day))
+    as_of = _nfl_today() if snapshot_date is None and pinned is None else day
+    return _snapshots.get((day, as_of), lambda: _read_snapshot(session, day, as_of))
 
 
-def _read_snapshot(session: Session, day: date) -> Snapshot:
+def _last_games(session: Session, season: int) -> dict[int, date]:
+    """Week -> its last game played, for snapshots that didn't store the schedule."""
+    return {
+        week: last
+        for week, last in session.execute(
+            select(PlayerWeekPoints.week, func.max(PlayerWeekPoints.game_date))
+            .where(PlayerWeekPoints.season == season)
+            .group_by(PlayerWeekPoints.week)
+        )
+        if last is not None
+    }
+
+
+def _season_points(
+    session: Session, season: int, before_week: int
+) -> dict[int, dict[str, SeasonPoints]]:
+    """Season -> player -> points so far: `season` before `before_week`, and all of the last."""
+    table = PlayerWeekPoints
+    points: dict[int, dict[str, SeasonPoints]] = {season: {}, season - 1: {}}
+    for year, player_id, games, *sums in session.execute(
+        select(
+            table.season,
+            table.player_id,
+            func.count(),
+            func.sum(table.pts_ppr),
+            func.sum(table.pts_half_ppr),
+            func.sum(table.pts_std),
+        )
+        .where(
+            or_(
+                and_(table.season == season, table.week < before_week),
+                table.season == season - 1,
+            )
+        )
+        .group_by(table.season, table.player_id)
+    ):
+        points[year][player_id] = SeasonPoints(year, games, *sums)
+    return points
+
+
+def _read_snapshot(session: Session, day: date, as_of: date) -> Snapshot:
     # Plain columns, not ORM objects: these rows are only copied into WeeklyProjection.
     rows = session.execute(
         select(
@@ -96,6 +161,8 @@ def _read_snapshot(session: Session, day: date) -> Snapshot:
             ProjectionSnapshot.pts_ppr,
             ProjectionSnapshot.pts_half_ppr,
             ProjectionSnapshot.pts_std,
+            ProjectionSnapshot.opponent,
+            ProjectionSnapshot.game_date,
         ).where(ProjectionSnapshot.snapshot_date == day)
     ).all()
     if not rows:
@@ -112,21 +179,37 @@ def _read_snapshot(session: Session, day: date) -> Snapshot:
         # rollback could expire them while another request is reading them.
         for player in players.values():
             session.expunge(player)
+    last_games = _last_games(session, season)
+    for row in rows:
+        if row.game_date is not None:
+            last_games[row.week] = max(row.game_date, last_games.get(row.week, row.game_date))
+    week = current_week({row.week for row in rows}, last_games, as_of)
+    points = _season_points(session, season, week)
+    form, last_season = points[season], points[season - 1]
+    projections = [
+        WeeklyProjection(
+            player_id=row.player_id,
+            week=row.week,
+            pts_ppr=row.pts_ppr,
+            pts_half_ppr=row.pts_half_ppr,
+            pts_std=row.pts_std,
+        )
+        for row in rows
+    ]
+    opponents = {row.player_id: row.opponent for row in rows if row.week == week and row.opponent}
     return Snapshot(
         snapshot_date=day,
         season=season,
-        first_week=min(row.week for row in rows),
+        current_week=week,
         projections=[
-            WeeklyProjection(
-                player_id=row.player_id,
-                week=row.week,
-                pts_ppr=row.pts_ppr,
-                pts_half_ppr=row.pts_half_ppr,
-                pts_std=row.pts_std,
-            )
-            for row in rows
+            blend(p, form.get(p.player_id), last_season.get(p.player_id)) for p in projections
         ],
         players=players,
+        this_week={p.player_id: p for p in projections if p.week == week},
+        opponents=opponents,
+        teams_playing=frozenset(opponents.values()),
+        form=form,
+        last_season=last_season,
     )
 
 
@@ -141,16 +224,15 @@ def compute_values(
     """Values for every projected QB/RB/WR/TE under `fmt`.
 
     Uses the newest snapshot unless `snapshot_date` names another, or `snapshot` supplies one
-    already loaded (it takes precedence). The snapshot's earliest week is treated as the
-    current week (the projections ingest stores weeks from "now" through the end of the
-    season). Passing `from_week` values an older snapshot over the same remaining weeks as a
-    newer one: without that, every player would look like he lost value between snapshots
-    just because a week of games was used up.
+    already loaded (it takes precedence). Weeks before the snapshot's current week don't
+    count. Passing `from_week` values an older snapshot over the same remaining weeks as a
+    newer one: without that, every player would seem to lose value between snapshots just
+    because a week of games was used up.
     """
     if snapshot is None:
         snapshot = load_snapshot(session, snapshot_date)
     if from_week is None:
-        from_week = snapshot.first_week
+        from_week = snapshot.current_week
     totals = ros_points(
         snapshot.projections, ppr=fmt.ppr, from_week=from_week, through_week=LAST_FANTASY_WEEK
     )
@@ -163,6 +245,8 @@ def compute_values(
         through_week=LAST_FANTASY_WEEK,
         values=player_values(totals, positions, fmt),
         players=players,
+        fmt=fmt,
+        snapshot=snapshot,
     )
 
 

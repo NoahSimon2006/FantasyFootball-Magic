@@ -124,7 +124,7 @@ function Movers({
         </div>
       ) : null}
       <p className="text-sm text-ink-muted">
-        Projection changes {gap === null ? "" : `${span}, `}from{" "}
+        Changes {gap === null ? "" : `${span}, `}from{" "}
         <time dateTime={history.comparedTo}>
           {formatDate(history.comparedTo)}
         </time>{" "}
@@ -132,14 +132,15 @@ function Movers({
         <time dateTime={history.snapshotDate}>
           {formatDate(history.snapshotDate)}
         </time>
-        . Players are ranked by the change in their own projected rest-of-season
-        points. Value is shown too, but it also moves when the position&apos;s
-        replacement level does, so it isn&apos;t what the lists are ranked by.
+        . Players are ranked by the change in their own expected rest-of-season
+        points, which moves with new projections and with games played. Value is
+        shown too, but it also moves when the position&apos;s replacement level
+        does, so it isn&apos;t what the lists are ranked by.
       </p>
       <div className="grid gap-x-6 gap-y-12 lg:grid-cols-2">
         <section aria-labelledby="risers-title">
           <SectionHeading id="risers-title" title="Risers">
-            Biggest gains in projected points.
+            Biggest gains in expected points.
           </SectionHeading>
           {trending.risers.length > 0 ? (
             <MoversTable
@@ -148,13 +149,14 @@ function Movers({
             />
           ) : (
             <EmptyNote>
-              No player&apos;s projection rose by half a point or more {span}.
+              No player&apos;s expected points rose by half a point or more{" "}
+              {span}.
             </EmptyNote>
           )}
         </section>
         <section aria-labelledby="fallers-title">
           <SectionHeading id="fallers-title" title="Fallers">
-            Biggest drops in projected points.
+            Biggest drops in expected points.
           </SectionHeading>
           {trending.fallers.length > 0 ? (
             <MoversTable
@@ -163,7 +165,8 @@ function Movers({
             />
           ) : (
             <EmptyNote>
-              No player&apos;s projection fell by half a point or more {span}.
+              No player&apos;s expected points fell by half a point or more{" "}
+              {span}.
             </EmptyNote>
           )}
         </section>

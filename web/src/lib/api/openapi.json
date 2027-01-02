@@ -344,7 +344,7 @@
             "$ref": "#/components/schemas/LeagueSummaryOut"
           },
           "method": {
-            "const": "projection_vor_v0",
+            "const": "projections_and_results_v1",
             "title": "Method",
             "type": "string"
           },
@@ -606,7 +606,7 @@
             "$ref": "#/components/schemas/DataFreshness"
           },
           "model": {
-            "const": "projection_vor_v0",
+            "const": "projections_and_results_v1",
             "title": "Model",
             "type": "string"
           },
@@ -875,6 +875,16 @@
       },
       "PlayerValueOut": {
         "properties": {
+          "form": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeasonFormOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -924,6 +934,9 @@
             ],
             "title": "Team"
           },
+          "this_week": {
+            "$ref": "#/components/schemas/ThisWeekOut"
+          },
           "value": {
             "title": "Value",
             "type": "number"
@@ -937,7 +950,9 @@
           "ros_points",
           "value",
           "overall_rank",
-          "position_rank"
+          "position_rank",
+          "this_week",
+          "form"
         ],
         "title": "PlayerValueOut",
         "type": "object"
@@ -1036,6 +1051,30 @@
           "valued"
         ],
         "title": "RosterPlayerOut",
+        "type": "object"
+      },
+      "SeasonFormOut": {
+        "description": "Real results: this season once they have played, otherwise last season.",
+        "properties": {
+          "games": {
+            "title": "Games",
+            "type": "integer"
+          },
+          "points_per_game": {
+            "title": "Points Per Game",
+            "type": "number"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "season",
+          "games",
+          "points_per_game"
+        ],
+        "title": "SeasonFormOut",
         "type": "object"
       },
       "TeamOut": {
@@ -1215,6 +1254,47 @@
         "title": "TeammateOut",
         "type": "object"
       },
+      "ThisWeekOut": {
+        "description": "Sleeper's own projection for the current week. Shown beside the value, never added to it.",
+        "properties": {
+          "opponent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "projected",
+              "bye",
+              "not_projected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "week",
+          "status",
+          "points",
+          "opponent"
+        ],
+        "title": "ThisWeekOut",
+        "type": "object"
+      },
       "TradeEvaluateRequest": {
         "additionalProperties": false,
         "description": "What each team RECEIVES, plus the league format to value it in.",
@@ -1285,7 +1365,7 @@
             "type": "number"
           },
           "method": {
-            "const": "projection_vor_v0",
+            "const": "projections_and_results_v1",
             "title": "Method",
             "type": "string"
           },
@@ -2421,7 +2501,7 @@
     },
     "/api/v1/trades/evaluate": {
       "post": {
-        "description": "Who wins a trade under v0 values, and by how much.",
+        "description": "Who wins a trade under our values, and by how much.",
         "operationId": "evaluate_api_v1_trades_evaluate_post",
         "requestBody": {
           "content": {
@@ -2575,7 +2655,7 @@
     },
     "/api/v1/values": {
       "get": {
-        "description": "Players ranked by v0 value (projected points over replacement) for a league format.",
+        "description": "Players ranked by value (expected points over replacement) for a league format.",
         "operationId": "list_values_api_v1_values_get",
         "parameters": [
           {

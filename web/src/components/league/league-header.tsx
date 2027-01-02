@@ -1,7 +1,7 @@
 import { Chip } from "@/components/ui/chip";
 import Link from "next/link";
 
-import { formatDate } from "@/components/rankings/format";
+import { formatDate, formatWeeks } from "@/components/rankings/format";
 import { ordinal } from "@/lib/ordinal";
 
 import { FormatChips } from "./format-chips";
@@ -52,7 +52,7 @@ export function LeagueHeader({
         <time dateTime={analysis.snapshot_date}>
           {formatDate(analysis.snapshot_date)}
         </time>
-        {" · "}Weeks {analysis.from_week}–{analysis.through_week}
+        {" · "}Covers {formatWeeks(analysis.from_week, analysis.through_week)}
         {" · "}Data from{" "}
         <a href="https://sleeper.com" className={TEXT_LINK_CLASSES}>
           Sleeper

@@ -65,8 +65,8 @@ describe("TrendingView", () => {
   it("says which two snapshots risers and fallers compare", () => {
     renderView();
 
-    expect(screen.getByText(/^Projection changes over/).textContent).toMatch(
-      /^Projection changes over 7 days, from Oct 7, 2026 to Oct 14, 2026\. Players are ranked by the change in their own projected rest-of-season points\./,
+    expect(screen.getByText(/^Changes over/).textContent).toMatch(
+      /^Changes over 7 days, from Oct 7, 2026 to Oct 14, 2026\. Players are ranked by the change in their own expected rest-of-season points,/,
     );
   });
 
@@ -168,7 +168,7 @@ describe("TrendingView", () => {
     ).toBeInTheDocument();
   });
 
-  it("says when no player's projection rose over the window", () => {
+  it("says when no player's expected points rose over the window", () => {
     renderView({
       result: {
         kind: "ok",
@@ -181,7 +181,7 @@ describe("TrendingView", () => {
 
     expect(
       screen.getByText(
-        "No player's projection rose by half a point or more over 7 days.",
+        "No player's expected points rose by half a point or more over 7 days.",
       ),
     ).toBeInTheDocument();
   });

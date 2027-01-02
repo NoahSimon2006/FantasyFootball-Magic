@@ -13,7 +13,7 @@
 
 Data comes from [Sleeper](https://sleeper.com)'s public API, for non-commercial use.
 
-Every expected verdict comes from this one snapshot. A newer snapshot changes player values, which would make correct answers look wrong. **Run the evals against the fixture, never against whatever is newest in the database.** The eval database should hold only this snapshot and no trades.
+Every expected verdict comes from this one snapshot. A newer snapshot changes player values, which would make correct answers look wrong. **Run the evals against the fixture, never against whatever is newest in the database.** The eval database should hold only this snapshot, no trades and no weekly results: results are mixed into values, so loading them would change every expected verdict.
 
 Check that the cases still match the model (no database needed):
 

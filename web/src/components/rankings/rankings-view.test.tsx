@@ -113,7 +113,7 @@ describe("RankingsView", () => {
     ]).toEqual([
       "TIME",
       "2026-10-14",
-      expect.stringContaining("Values use projections for weeks 7–17"),
+      expect.stringContaining("Values cover weeks 7–17"),
     ]);
   });
 
@@ -141,12 +141,12 @@ describe("RankingsView", () => {
     ).toBeInTheDocument();
   });
 
-  it("explains value in plain English, including that v0 uses projections only", () => {
+  it("explains value in plain English, including what goes into it", () => {
     renderView();
 
     expect(
       screen.getByRole("heading", { name: "What “value” means" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("v0: projections only")).toBeInTheDocument();
+    expect(screen.getByText("Projections + real results")).toBeInTheDocument();
   });
 });

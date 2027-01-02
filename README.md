@@ -6,13 +6,22 @@ Redraft fantasy football trade values, built from real trades.
 
 Fantasy Magic studies trades that actually happened in public Sleeper leagues to estimate what each player is worth. Those values power a trade calculator ("am I getting value?"), a trending page (who's rising and falling), and trade targets for your own Sleeper roster.
 
-**Status:** early development, working end to end. The data pipeline, value model v0, league analyzer, API and website exist; validating the team grades, value model v1 (learned from real trades) and the AI trade advisor are next. See the [roadmap](#roadmap).
+**Status:** early development, working end to end. The data pipeline, value model, league analyzer, API and website exist; validating the team grades, a value model learned from real trades and the AI trade advisor are next. See the [roadmap](#roadmap).
 
-## How values work today (v0)
+## How values work today
 
-A player's value is how many more fantasy points he is projected to score over the rest of the season than a replacement-level player in your league format (teams, PPR, superflex). Replacement level comes from simulating every team's lineup against one shared player pool, so superflex raises quarterback values for the right reason. A trade's verdict sums each side's values with a discount for extra pieces, and every adjustment is returned as a visible "driver" rather than hidden in a total.
+A player's value is how many more fantasy points they should score over the rest of the season than a replacement-level player in your league format (teams, PPR, superflex). Replacement level comes from simulating every team's lineup against one shared player pool, so superflex raises quarterback values for the right reason. A trade's verdict sums each side's values with a discount for extra pieces, and every adjustment is returned as a visible "driver" rather than hidden in a total.
 
-v0 uses projections only. The next version replaces its hand-picked adjustments with values learned from the trades the crawler collects, and is backtested against v0.
+Expected points mix Sleeper's projections with what a player has really scored: the projection counts as 20 games, each game this season as one, and last season as at most four. The current week comes from the NFL schedule, so the same code works in week 1 (projections plus last season) and week 17. This week's plain projection and opponent are shown beside the value but never change a verdict.
+
+Backtest on the rest of the 2026 season, from a snapshot saved in mid-October (average miss in points per game, full PPR):
+
+| Players | Projections only | With results mixed in |
+| --- | --- | --- |
+| Projected for 5 or more (196) | 2.89 | 2.86 (a tie: the 95% interval for the change is −0.10 to +0.04) |
+| Projected for less (199) | 1.80 | 1.68 (better: −0.18 to −0.05) |
+
+The 20-game weight was chosen with those numbers in view, so the 2027 season is its first fair test. The next version learns its adjustments from the trades the crawler collects.
 
 ## Stack
 
@@ -69,6 +78,7 @@ The website shows "no data yet" states until you load some. From `api/`:
 uv run python -m app.ingest players       # NFL players (one ~15 MB download per day at most)
 uv run python -m app.ingest projections   # weekly projections, snapshotted under today's date
 
+uv run python -m app.ingest results       # points really scored: this season, and last season once
 uv run python -m app.ingest injuries      # weekly injury reports and practice status (nflverse)
 uv run python -m app.ingest usage         # weekly passes, carries and targets (nflverse)
 
@@ -105,6 +115,7 @@ Done:
 - [x] Lineup-aware trades inside a league: trade targets, waiver pickups, and a trade builder that shows how both teams' best weekly lineups change
 - [x] Facts beside every verdict: injury report, practice status, target and carry share, and the teammates that matter, kept apart from the value so nothing is counted twice
 - [x] Experimental outcome model (scikit-learn): learns from five NFL seasons which side of a trade comes out ahead. On 5,325 real 2026 trades it had never seen, it picked the better side 60.3% of the time against 56.9% for season averages, but its percentages were too cautious, so it missed one of two pre-set targets. The version in the app drops the tested one's adjustment for earlier trade prices (60.7% without it on the same trades) and has recalibrated percentages (`uv run python -m outcome_model evaluate`), so it still needs a test on new trades
+- [x] Values that mix projections with real results in any week of any season, with this week's projection and opponent shown beside them
 - [x] Site redesign: one design system across home, league, calculator, rankings, trending, and methodology
 
 Next:
@@ -124,7 +135,7 @@ AI engineering
 
 Data and modeling
 
-- [ ] Value model v1 learned from real trades, backtested against v0, with calibrated uncertainty shown for every value
+- [ ] Value model learned from real trades, backtested against today's, with calibrated uncertainty shown for every value
 - [ ] Monte Carlo playoff and title odds for every team, checked against real outcomes
 - [ ] Public methodology notebook: data, baselines, the pre-registered validation result, and failure cases
 

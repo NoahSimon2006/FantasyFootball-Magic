@@ -14,7 +14,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "api"))
 
-from app.services.values import LAST_FANTASY_WEEK, league_format  # noqa: E402
+from app.services.values import league_format  # noqa: E402
+from app.valuation.calendar import LAST_FANTASY_WEEK  # noqa: E402
 from app.valuation.projection_values import (  # noqa: E402
     WeeklyProjection,
     player_values,

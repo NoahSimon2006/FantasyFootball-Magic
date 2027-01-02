@@ -1,6 +1,12 @@
 import { positionFill } from "@/components/ui/position-badge";
-import { formatPoints, hasNoProjection, NO_PROJECTION } from "./format";
+import {
+  describeForm,
+  formatPoints,
+  hasNoProjection,
+  NO_PROJECTION,
+} from "./format";
 import { PlayerName } from "./player-name";
+import { ThisWeek } from "./this-week";
 import {
   TABLE_CELL_CLASSES as CELL_CLASSES,
   TABLE_FRAME_CLASSES,
@@ -27,6 +33,7 @@ export function RankingsTable({
   players: readonly PlayerValue[];
   caption: string;
 }) {
+  const week = players[0]?.this_week.week;
   const topValue = Math.max(0, ...players.map((player) => player.value));
 
   return (
@@ -46,9 +53,23 @@ export function RankingsTable({
             <th scope="col" className={HEAD_CLASSES}>
               Player
             </th>
+            {/* A phone has room for the overall numbers only. */}
+            <th
+              scope="col"
+              className={`${HEAD_CLASSES} hidden text-right md:table-cell`}
+            >
+              Scored per game
+            </th>
+            <th
+              scope="col"
+              className={`${HEAD_CLASSES} hidden text-right sm:table-cell`}
+            >
+              {week === undefined ? "This week" : `Week ${week}`}
+              <span className="sr-only"> projected points</span>
+            </th>
             <th scope="col" className={`${HEAD_CLASSES} text-right`}>
-              <span aria-hidden="true">Proj. pts</span>
-              <span className="sr-only">Projected points</span>
+              Rest of season
+              <span className="sr-only"> expected points</span>
             </th>
             <th scope="col" className={HEAD_CLASSES}>
               Value
@@ -71,6 +92,26 @@ export function RankingsTable({
               <th scope="row" className={`${CELL_CLASSES} font-normal`}>
                 <PlayerName player={player} />
               </th>
+              <td
+                className={`${CELL_CLASSES} ${NUMERIC} hidden text-ink-muted md:table-cell`}
+              >
+                <span aria-hidden="true">
+                  {player.form
+                    ? formatPoints(player.form.points_per_game)
+                    : "—"}
+                  {player.form ? (
+                    <span className="block text-xs whitespace-nowrap">
+                      {player.form.games}{" "}
+                      {player.form.games === 1 ? "game" : "games"},{" "}
+                      {player.form.season}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="sr-only">{describeForm(player.form)}</span>
+              </td>
+              <td className={`${CELL_CLASSES} ${NUMERIC} hidden sm:table-cell`}>
+                <ThisWeek week={player.this_week} />
+              </td>
               {hasNoProjection(player) ? (
                 <td colSpan={2} className={`${CELL_CLASSES} text-ink-muted`}>
                   {NO_PROJECTION}
@@ -84,7 +125,7 @@ export function RankingsTable({
                     <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                       <span
                         aria-hidden="true"
-                        className="block h-2 w-10 shrink-0 overflow-hidden rounded-full bg-well sm:w-40 md:w-48"
+                        className="block h-2 w-10 shrink-0 overflow-hidden rounded-full bg-well sm:w-20 lg:w-48"
                       >
                         <span
                           data-testid="value-bar"

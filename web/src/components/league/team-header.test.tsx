@@ -70,7 +70,7 @@ describe("TeamHeader", () => {
       "https://sleeper.com",
     );
     expect(screen.getByText(/Values as of/)).toHaveTextContent(
-      "Values as of Oct 20, 2026 · projections for weeks 7–17 · Data from Sleeper",
+      "Values as of Oct 20, 2026 · covering weeks 7–17 · Data from Sleeper",
     );
   });
 });

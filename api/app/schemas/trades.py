@@ -69,8 +69,8 @@ class TradeEvaluationResponse(BaseModel):
     player_context: list[PlayerContextOut]
     # A second opinion from the experimental trained model. It never changes the verdict.
     outcome_estimate: OutcomeEstimateOut
-    # How the values were computed. v0 uses projections only, with no trade-market
-    # evidence yet; the field exists so the UI and advisor can say so honestly.
-    method: Literal["projection_vor_v0"]
+    # How the values were computed: projections mixed with real results, with no trade-market
+    # evidence yet. The field exists so the UI and advisor can say so honestly.
+    method: Literal["projections_and_results_v1"]
     snapshot_date: date
     league_format: LeagueFormatOut

@@ -45,12 +45,38 @@ export default function MethodologyPage() {
       <div className="space-y-10 leading-relaxed text-pretty">
         <Section title="What a value means">
           <p>
-            A player&apos;s value is how many more fantasy points he is
-            projected to score from this week to the end of the fantasy season
-            than a <em>replacement-level</em> player at his position: the best
-            one you could pick up for free. Values depend on your league&apos;s
-            format (number of teams, points per reception, and superflex), so
-            the same player has a different value in different leagues.
+            A player&apos;s value is how many more fantasy points they should
+            score from this week to the end of the fantasy season than a{" "}
+            <em>replacement-level</em> player at his position: the best one you
+            could pick up for free. Values depend on your league&apos;s format
+            (number of teams, points per reception, and superflex), so the same
+            player has a different value in different leagues.
+          </p>
+        </Section>
+
+        <Section title="Where the expected points come from">
+          <p>
+            Each week&apos;s projection is mixed with what the player has really
+            averaged. The projection counts as 20 games, and every game played
+            this season counts as one, so results matter more as the season goes
+            on. Last season counts too, as at most four games. In week 1 that
+            means values lean on projections and last season; a rookie starts on
+            projections alone.
+          </p>
+          <p className="mt-4">
+            We checked this against the rest of the 2026 season from a
+            mid-October snapshot. For players projected for 5 or more points a
+            game it was a tie: the average miss was 2.86 points a game with
+            results mixed in and 2.89 without, too close to call an improvement.
+            For players projected for less, it was better: 1.68 against 1.80.
+            Using results alone was clearly worse. The 20-game weight was picked
+            with those numbers in view, so next season is the real test.
+          </p>
+          <p className="mt-4">
+            This week&apos;s number is different: it is the plain projection for
+            one game, with the opponent named. It&apos;s there to help with your
+            lineup and never changes a verdict. We don&apos;t call a matchup
+            easy or hard, because we haven&apos;t measured that.
           </p>
         </Section>
 
@@ -137,24 +163,25 @@ export default function MethodologyPage() {
           <p>
             &ldquo;Most traded&rdquo; counts the redraft trades a player was
             part of in the last few days, next to the same number for the days
-            before. Risers and fallers compare each player&apos;s projected
+            before. Risers and fallers compare each player&apos;s expected
             rest-of-season points now with an earlier snapshot, over the same
             remaining weeks, so a week of games being played never looks like
-            lost value. They are ranked by the player&apos;s <em>own</em>{" "}
-            projected points, not by value: value is measured against
-            replacement level, which also moves, so when it rises every player
-            at that position loses value without changing at all. In real data,
-            four elite running backs once showed as top &ldquo;fallers&rdquo;
-            for exactly that reason while their own projections moved by about a
-            point. Players who are below replacement level both before and after
-            are left out, since they have no trade value either way.
+            lost value. A big game can still move a player, because results
+            count. They are ranked by the player&apos;s <em>own</em> expected
+            points, not by value: value is measured against replacement level,
+            which also moves, so when it rises every player at that position
+            loses value without changing at all. In real data, four elite
+            running backs once showed as top &ldquo;fallers&rdquo; for exactly
+            that reason while their own projections moved by about a point.
+            Players who are below replacement level both before and after are
+            left out, since they have no trade value either way.
           </p>
         </Section>
 
         <Section title="Where the data comes from">
           <p>
-            Projections, trades and roster status come from Sleeper&apos;s
-            public API. Weekly injury reports and usage come from{" "}
+            Projections, weekly results, trades and roster status come from
+            Sleeper&apos;s public API. Weekly injury reports and usage come from{" "}
             <a
               href="https://github.com/nflverse/nflverse-data"
               className={TEXT_LINK_CLASSES}
@@ -176,10 +203,9 @@ export default function MethodologyPage() {
         <Section title="What this version can't do yet">
           <ul className="list-disc space-y-2 pl-6">
             <li>
-              Values come from projections only. The trades being collected are
-              not used to set prices yet, so these are &ldquo;what the
-              projections say&rdquo;, not &ldquo;what managers actually
-              pay&rdquo;.
+              The trades being collected are not used to set prices yet, so
+              values are &ldquo;what a player should score&rdquo;, not
+              &ldquo;what managers actually pay&rdquo;.
             </li>
             <li>
               In superflex, real trade markets usually value top quarterbacks
@@ -187,6 +213,11 @@ export default function MethodologyPage() {
               is so hard to find.
             </li>
             <li>Kickers and defenses aren&apos;t valued.</li>
+            <li>
+              Before week 1 there are no practice reports: teams start
+              publishing them that week, and we have no source for training
+              camp.
+            </li>
             <li>
               The discount for extra players is a hand-picked starting point,
               not yet measured from real trades.
@@ -199,8 +230,7 @@ export default function MethodologyPage() {
             The next version learns values from the real trades the crawler
             collects, shows the evidence behind every value (how many trades,
             how recent, how uncertain), and is checked every week against this
-            projection-only version. The results of those checks will be
-            published on this page.
+            version. The results of those checks will be published on this page.
           </p>
         </Section>
       </div>

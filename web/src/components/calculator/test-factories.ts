@@ -37,6 +37,8 @@ export function makePlayerValue(
     value: 60.5,
     overall_rank: 3,
     position_rank: 1,
+    this_week: { week: 7, status: "projected", points: 18.2, opponent: "PIT" },
+    form: { season: 2026, games: 6, points_per_game: 19.4 },
     ...overrides,
   };
 }
@@ -54,6 +56,13 @@ export function makeUnprojected(
     value: 0,
     overall_rank: null,
     position_rank: null,
+    this_week: {
+      week: 7,
+      status: "not_projected",
+      points: 0,
+      opponent: null,
+    },
+    form: null,
     ...overrides,
   });
 }
@@ -164,7 +173,7 @@ export function makeEvaluation(
     ],
     player_context: [],
     outcome_estimate: makeOutcome(),
-    method: "projection_vor_v0",
+    method: "projections_and_results_v1",
     snapshot_date: "2026-10-14",
     league_format: { teams: 12, ppr: 1, superflex: false },
     ...overrides,

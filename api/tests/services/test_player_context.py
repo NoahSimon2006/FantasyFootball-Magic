@@ -5,13 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.schemas.player_context import PlayerContextOut
 from app.services.player_context import player_context
-from tests.seed import add_injury, add_player, add_usage
+from tests.seed import SEASON, add_injury, add_player, add_usage
 
 WEEKS = (11, 12, 13, 14, 15, 16)
 
 
-def context_of(session: Session, player_id: str) -> PlayerContextOut:
-    (result,) = player_context(session, [player_id])
+def context_of(session: Session, player_id: str, season: int = SEASON) -> PlayerContextOut:
+    (result,) = player_context(session, [player_id], season=season)
     return result
 
 
@@ -106,7 +106,7 @@ def test_kicker_has_availability_but_no_usage_or_cast(denver: Session) -> None:
 def test_team_defense_and_unknown_ids_are_left_out(denver: Session) -> None:
     add_player(denver, "DEN", "DEF")
 
-    assert player_context(denver, ["DEN", "nobody"]) == []
+    assert player_context(denver, ["DEN", "nobody"], season=SEASON) == []
 
 
 # --- Quarterback changes and trades -------------------------------------------------------
@@ -230,3 +230,16 @@ def test_no_data_at_all_still_returns_sleepers_facts(db_session: Session) -> Non
     assert facts.availability.sleeper_status == "Questionable"
     assert facts.availability.report.state == "no_data"
     assert (facts.usage, facts.supporting_cast) == (None, [])
+
+
+def test_week_one_does_not_repeat_last_seasons_report_or_usage(db_session: Session) -> None:
+    add_player(db_session, "wr1", "WR", team="DEN", injury_status="Questionable")
+    add_injury(db_session, "wr1")
+    add_usage(db_session, "wr1", (17,), targets=9)
+
+    facts = context_of(db_session, "wr1", season=SEASON + 1)
+
+    assert facts.availability.report.state == "no_data"
+    assert facts.availability.report.practice_status is None
+    assert facts.usage is None
+    assert facts.availability.sleeper_status == "Questionable"  # Sleeper's status is current

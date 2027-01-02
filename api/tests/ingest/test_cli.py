@@ -10,7 +10,7 @@ checks the arguments the CLI passed them.
 import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import httpx2
 import pytest
@@ -18,7 +18,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.db.models import InjuryReport, Player, PlayerWeekUsage, ProjectionSnapshot
+from app.db.models import (
+    InjuryReport,
+    Player,
+    PlayerWeekPoints,
+    PlayerWeekUsage,
+    ProjectionSnapshot,
+)
 from app.ingest import __main__ as cli
 from app.ingest.crawl import SeedResult
 from app.sleeper.client import SleeperClient
@@ -210,6 +216,61 @@ def test_projections_command_refuses_a_snapshot_with_no_fantasy_weeks_left(
     assert exit_code == 1
     assert sleeper.requested == [NFL_STATE_PATH]  # nothing was fetched or written
     assert "values stop at week 17" in caplog.text
+
+
+@pytest.mark.parametrize(("season_type", "week"), [("pre", 3), ("off", 0)])
+def test_projections_before_the_season_start_at_week_1(
+    sleeper: FakeSleeper, db: Session, season_type: str, week: int
+) -> None:
+    """Sleeper numbers preseason weekends too; its "week 3" in August is not week 3."""
+    state = {**nfl_state(season=2026, week=week), "season_type": season_type}
+    sleeper.routes[NFL_STATE_PATH] = state
+    sleeper.routes[projections_path(2026, 1)] = [sleeper_projection("1", week=1)]
+
+    cli.main(["projections", "--to-week", "1"])
+
+    assert sleeper.requested == [NFL_STATE_PATH, projections_path(2026, 1)]
+
+
+def test_projections_are_refused_during_the_nfl_playoffs(
+    sleeper: FakeSleeper, no_db: Session
+) -> None:
+    sleeper.routes[NFL_STATE_PATH] = {
+        **nfl_state(season=2026, week=1),
+        "season_type": "post",
+    }
+
+    assert cli.main(["projections"]) == 1
+
+
+def test_results_command_loads_this_season_and_then_last(
+    sleeper: FakeSleeper, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "open_client", lambda: make_client(sleeper))  # one per run
+    for season in (2025, 2026):
+        for week in range(1, 18):
+            played = sleeper_projection("1", season=season, week=week)
+            played["stats"]["gp"] = 1.0
+            played["date"] = "2026-09-14"
+            benched = sleeper_projection("2", season=season, week=week)
+            sleeper.routes[f"/stats/nfl/{season}/{week}"] = [played, benched]
+
+    assert cli.main(["results"]) == 0
+    assert cli.main(["results"]) == 0  # a second run replaces this season, and skips the last
+
+    this_season = [f"/stats/nfl/2026/{week}" for week in range(1, 7)]
+    last_season = [f"/stats/nfl/2025/{week}" for week in range(1, 18)]
+    assert sleeper.requested == [
+        NFL_STATE_PATH,
+        *this_season,
+        *last_season,
+        NFL_STATE_PATH,
+        *this_season,
+    ]
+    rows = db.scalars(select(PlayerWeekPoints)).all()
+    assert {row.player_id for row in rows} == {"1"}  # only players who played
+    assert len(rows) == 6 + 17
+    assert rows[0].game_date == date(2026, 9, 14)
 
 
 @pytest.mark.parametrize(

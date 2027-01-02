@@ -5,9 +5,10 @@ fixture rolls everything back after the test).
 """
 
 from collections.abc import Mapping
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
@@ -16,6 +17,7 @@ from app.db.models import (
     LeagueRosterSnapshot,
     Player,
     PlayerOutlookRow,
+    PlayerWeekPoints,
     PlayerWeekUsage,
     ProjectionSnapshot,
     Trade,
@@ -161,7 +163,12 @@ def add_trade(
 
 
 def add_snapshot(
-    session: Session, day: date, weekly_points: Mapping[str, float], weeks: tuple[int, ...]
+    session: Session,
+    day: date,
+    weekly_points: Mapping[str, float],
+    weeks: tuple[int, ...],
+    *,
+    season: int = SEASON,
 ) -> None:
     """A projection snapshot taken on `day`: each player scores `points` in each of `weeks`.
 
@@ -172,7 +179,7 @@ def add_snapshot(
             session.add(
                 ProjectionSnapshot(
                     snapshot_date=day,
-                    season=SEASON,
+                    season=season,
                     week=week,
                     player_id=player_id,
                     pts_ppr=points,
@@ -180,6 +187,40 @@ def add_snapshot(
                     pts_std=points,
                 )
             )
+    session.flush()
+
+
+def add_results(
+    session: Session, player_id: str, points: Mapping[int, float], *, season: int = SEASON
+) -> None:
+    """Games played: week -> points, the same in every scoring. Week 1 is played on Monday
+    September 14 and each later week seven days after, in any season."""
+    for week, scored in points.items():
+        session.add(
+            PlayerWeekPoints(
+                season=season,
+                week=week,
+                player_id=player_id,
+                game_date=monday_night(week, season),
+                pts_ppr=scored,
+                pts_half_ppr=scored,
+                pts_std=scored,
+            )
+        )
+    session.flush()
+
+
+def monday_night(week: int, season: int = SEASON) -> date:
+    """The last game day of `week` in test data."""
+    return date(season, 9, 14) + timedelta(weeks=week - 1)
+
+
+def add_schedule(session: Session, games: Mapping[str, str], *, season: int = SEASON) -> None:
+    """Give every stored projection its week's Monday date, and `games` (player -> opponent)."""
+    rows = session.scalars(select(ProjectionSnapshot).where(ProjectionSnapshot.season == season))
+    for row in rows:
+        row.game_date = monday_night(row.week, season)
+        row.opponent = games.get(row.player_id)
     session.flush()
 
 

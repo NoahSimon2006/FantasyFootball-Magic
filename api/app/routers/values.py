@@ -2,10 +2,10 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
-from app.db.models import Player
 from app.deps import DbSession
 from app.errors import ApiError, error_responses
-from app.schemas.values import LeagueFormatOut, PlayerValueOut, ValuesResponse
+from app.schemas.values import LeagueFormatOut, ValuesResponse
+from app.services.player_values_out import player_value_out
 from app.services.values import (
     ValuesResult,
     ValuesUnavailableError,
@@ -13,7 +13,6 @@ from app.services.values import (
     league_format,
 )
 from app.valuation.formats import LeagueFormat
-from app.valuation.projection_values import PlayerValue
 
 router = APIRouter(tags=["values"], responses=error_responses(422, 503))
 
@@ -30,20 +29,6 @@ def format_out(fmt: LeagueFormat) -> LeagueFormatOut:
     return LeagueFormatOut(teams=fmt.teams, ppr=fmt.ppr, superflex=fmt.is_superflex)
 
 
-def player_value_out(player: Player, value: PlayerValue | None) -> PlayerValueOut:
-    """API view of one player; `value=None` means known player with no projection (worth 0)."""
-    return PlayerValueOut(
-        player_id=player.player_id,
-        name=player.full_name,
-        position=player.position or "",
-        team=player.team,
-        ros_points=round(value.ros_points, 2) if value else 0.0,
-        value=round(value.value, 2) if value else 0.0,
-        overall_rank=value.overall_rank if value else None,
-        position_rank=value.position_rank if value else None,
-    )
-
-
 @router.get("/values", response_model=ValuesResponse)
 def list_values(
     db: DbSession,
@@ -54,7 +39,7 @@ def list_values(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> ValuesResponse:
-    """Players ranked by v0 value (projected points over replacement) for a league format."""
+    """Players ranked by value (expected points over replacement) for a league format."""
     fmt = league_format(teams=teams, ppr=ppr, superflex=superflex)
     result = values_or_503(db, fmt)
     ranked = sorted(result.values.values(), key=lambda value: value.overall_rank)
@@ -68,5 +53,5 @@ def list_values(
         through_week=result.through_week,
         league_format=format_out(fmt),
         total=len(ranked),
-        players=[player_value_out(result.players[v.player_id], v) for v in page],
+        players=[player_value_out(result, v.player_id, result.players[v.player_id]) for v in page],
     )

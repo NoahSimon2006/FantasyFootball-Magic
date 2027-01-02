@@ -103,7 +103,7 @@ class TeamOut(BaseModel):
 
 class LeagueAnalysisResponse(BaseModel):
     league: LeagueSummaryOut
-    method: Literal["projection_vor_v0"]
+    method: Literal["projections_and_results_v1"]
     snapshot_date: date
     from_week: int
     through_week: int

@@ -29,7 +29,13 @@ describe("RankingsTable", () => {
       within(row)
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["7", "201.4", "74.4"]);
+    ).toEqual([
+      "7",
+      "19.46 games, 202619.4 a game in 2026 (6 games)",
+      "18.2opp.  against PIT",
+      "201.4",
+      "74.4",
+    ]);
     expect(within(row).getByRole("rowheader")).toHaveTextContent(
       "RBBijan RobinsonATL",
     );
@@ -46,7 +52,9 @@ describe("RankingsTable", () => {
     ).toEqual([
       "Rank",
       "Player",
-      "Proj. ptsProjected points",
+      "Scored per game",
+      "Week 7 projected points",
+      "Rest of season expected points",
       "Valuepts over replacement",
     ]);
   });
@@ -67,7 +75,7 @@ describe("RankingsTable", () => {
     ).toEqual(["100%", "25%"]);
   });
 
-  it("shows “No projection” instead of a bare 0 for an unprojected player", () => {
+  it("shows “No projection” instead of a bare 0 value for an unprojected player", () => {
     render(
       <RankingsTable
         caption={CAPTION}
@@ -78,7 +86,12 @@ describe("RankingsTable", () => {
     );
 
     expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(
-      ["—", "No projection"],
+      [
+        "—",
+        "19.46 games, 202619.4 a game in 2026 (6 games)",
+        "18.2opp.  against PIT",
+        "No projection",
+      ],
     );
   });
 

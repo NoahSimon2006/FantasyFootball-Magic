@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { describeFormat } from "@/lib/league-format";
 
-import { formatCount, formatDate } from "./format";
+import { formatCount, formatDate, formatWeeks } from "./format";
 import { hrefWith, type SearchParams } from "./href";
 import { Pagination, pageWindow } from "./pagination";
 import { RankingsTable } from "./rankings-table";
@@ -92,9 +92,8 @@ export function RankingsView({
         <time dateTime={data.snapshot_date}>
           {formatDate(data.snapshot_date)}
         </time>
-        {" · "}Values use projections for weeks {data.from_week}–
-        {data.through_week} of the {data.season} season. Bars compare players on
-        this page.
+        {" · "}Values cover {formatWeeks(data.from_week, data.through_week)} of
+        the {data.season} season. Bars compare players on this page.
       </p>
       <RankingsTable players={data.players} caption={caption} />
       <Pagination

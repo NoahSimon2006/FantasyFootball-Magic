@@ -1,7 +1,7 @@
 import { PANEL_CLASSES } from "@/components/ui/styles";
 import { Chip } from "@/components/ui/chip";
 
-/** What "value" means, in plain English, plus an honest note on what v0 leaves out. */
+/** What "value" means, in plain English, plus an honest note on what it leaves out. */
 export function ValueExplainer() {
   return (
     <section
@@ -16,8 +16,8 @@ export function ValueExplainer() {
       </h2>
       <div className="mt-4 grid max-w-4xl gap-x-10 gap-y-4 text-pretty text-ink-muted md:grid-cols-2">
         <p>
-          Value is how many more fantasy points a player is projected to score
-          over the rest of the season than a replacement: the best player at his
+          Value is how many more fantasy points a player should score over the
+          rest of the season than a replacement: the best player at the same
           position who wouldn’t start for any team in your league, roughly
           what’s left on waivers. A value of 0 means waiver-level.
         </p>
@@ -29,11 +29,11 @@ export function ValueExplainer() {
         </p>
       </div>
       <p className="mt-6 flex max-w-4xl flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-ink-muted">
-        <Chip tone="info">v0: projections only</Chip>
+        <Chip tone="info">Projections + real results</Chip>
         <span>
-          These values come from Sleeper’s projections alone. Evidence from real
-          trades in public Sleeper leagues is coming next and will be blended
-          in.
+          Sleeper’s projections are mixed with what each player has really
+          scored, and the real games count for more as the season goes on.
+          Evidence from real trades isn’t used yet.
         </span>
       </p>
     </section>

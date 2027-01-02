@@ -51,6 +51,26 @@ class ProjectionSnapshot(Base):
     pts_ppr: Mapped[float]
     pts_half_ppr: Mapped[float]
     pts_std: Mapped[float]
+    # NULL in snapshots taken before 2027-01-02, which didn't store the schedule.
+    opponent: Mapped[str | None]
+    game_date: Mapped[date | None]
+
+
+class PlayerWeekPoints(Base):
+    """What a player actually scored in one game, in the formats Sleeper provides.
+
+    Only games played have a row, so counting rows counts games.
+    """
+
+    __tablename__ = "player_week_points"
+
+    season: Mapped[int] = mapped_column(primary_key=True)
+    week: Mapped[int] = mapped_column(primary_key=True)
+    player_id: Mapped[str] = mapped_column(primary_key=True)
+    game_date: Mapped[date | None]
+    pts_ppr: Mapped[float]
+    pts_half_ppr: Mapped[float]
+    pts_std: Mapped[float]
 
 
 class InjuryReport(Base):

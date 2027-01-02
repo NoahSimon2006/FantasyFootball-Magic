@@ -33,6 +33,6 @@ class MethodologyResponse(BaseModel):
     """The model's real settings and the data behind it, so the methodology page can never
     describe numbers the code doesn't use."""
 
-    model: Literal["projection_vor_v0"]
+    model: Literal["projections_and_results_v1"]
     parameters: ModelParameters
     data: DataFreshness

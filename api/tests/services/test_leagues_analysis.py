@@ -80,7 +80,7 @@ def test_the_response_names_the_snapshot_and_the_remaining_weeks(seeded: Session
     assert (response.snapshot_date, response.from_week, response.method) == (
         ANALYSIS_DAY,
         6,
-        "projection_vor_v0",
+        "projections_and_results_v1",
     )
 
 

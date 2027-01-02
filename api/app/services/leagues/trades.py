@@ -167,7 +167,7 @@ def _market_out(
         drivers=[*build_drivers(evaluation), *extra_drivers],
         player_context=context,
         outcome_estimate=outcome,
-        method="projection_vor_v0",
+        method="projections_and_results_v1",
         snapshot_date=loaded.values.snapshot_date,
         league_format=LeagueFormatOut(teams=fmt.teams, ppr=fmt.ppr, superflex=fmt.is_superflex),
     )
@@ -320,7 +320,7 @@ def evaluate_in_league(
             evaluation.market,
             loaded,
             extra_drivers=lineup_drivers,
-            context=player_context(session, traded),
+            context=player_context(session, traded, season=loaded.values.season),
             outcome=outcome_estimate(
                 session,
                 loaded.fmt,

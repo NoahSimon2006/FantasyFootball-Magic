@@ -25,8 +25,8 @@ from app.services.leagues.lookup import (
     format_of,
     kind_of,
 )
+from app.services.player_values_out import player_value_out
 from app.services.values import (
-    LAST_FANTASY_WEEK,
     Snapshot,
     ValuesResult,
     ValuesUnavailableError,
@@ -35,6 +35,7 @@ from app.services.values import (
 )
 from app.sleeper.cached import CachedSleeperReader
 from app.sleeper.models import SleeperLeague, SleeperRoster
+from app.valuation.calendar import LAST_FANTASY_WEEK
 from app.valuation.formats import LeagueFormat
 from app.valuation.lineup import SeasonLineup, season_lineup
 from app.valuation.projection_values import points_for_format
@@ -59,21 +60,7 @@ def player_out(
     player_id: str, players: Mapping[str, Player], values: ValuesResult
 ) -> PlayerValueOut:
     """Display fields for any Sleeper player id, including ones we have never heard of."""
-    row = players.get(player_id)
-    name = row.full_name if row is not None else f"Unknown player {player_id}"
-    position = (row.position if row is not None else None) or "UNK"
-    team = row.team if row is not None else None
-    value = values.values.get(player_id)
-    return PlayerValueOut(
-        player_id=player_id,
-        name=name,
-        position=position,
-        team=team,
-        ros_points=value.ros_points if value else 0.0,
-        value=value.value if value else 0.0,
-        overall_rank=value.overall_rank if value else None,
-        position_rank=value.position_rank if value else None,
-    )
+    return player_value_out(values, player_id, players.get(player_id), unknown_position="UNK")
 
 
 @dataclass(frozen=True)
@@ -169,7 +156,11 @@ def load_league(
 
     fmt = format_of(league)
     weeks = sorted(
-        {p.week for p in snapshot.projections if snapshot.first_week <= p.week <= LAST_FANTASY_WEEK}
+        {
+            p.week
+            for p in snapshot.projections
+            if snapshot.current_week <= p.week <= LAST_FANTASY_WEEK
+        }
     )
     if not weeks:
         raise ValuesUnavailableError("the projections snapshot has no remaining weeks")

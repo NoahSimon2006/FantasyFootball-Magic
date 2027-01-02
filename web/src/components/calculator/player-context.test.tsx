@@ -43,7 +43,10 @@ describe("describeReport", () => {
       "Nothing from CIN for week 17: not posted yet, or a bye",
     ],
     [makeReport({ state: "no_team" }), "No team, so no report"],
-    [makeReport({ state: "no_data", week: null }), "No injury reports loaded"],
+    [
+      makeReport({ state: "no_data", week: null }),
+      "No injury report for this season yet",
+    ],
   ])("says exactly what the report does and doesn't say", (report, text) => {
     expect(describeReport(makeAvailability({ report }), "CIN")).toBe(text);
   });

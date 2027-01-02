@@ -17,8 +17,8 @@ export function SiteFooter() {
         <div className="max-w-xl space-y-2">
           <p className="text-base font-bold text-ink">Fantasy Magic</p>
           <p>
-            Values are experimental: model v0 uses projections only, not yet
-            real trades. See the{" "}
+            Values are experimental: they mix projections with real results, not
+            yet real trades. See the{" "}
             <Link href="/methodology" className={TEXT_LINK_CLASSES}>
               methodology
             </Link>{" "}

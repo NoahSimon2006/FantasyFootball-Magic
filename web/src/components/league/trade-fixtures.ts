@@ -27,6 +27,8 @@ function makePlayerValue(overrides: Partial<PlayerValue> = {}): PlayerValue {
     value: 12.5,
     overall_rank: 140,
     position_rank: 55,
+    this_week: { week: 7, status: "projected", points: 18.2, opponent: "PIT" },
+    form: { season: 2026, games: 6, points_per_game: 19.4 },
     ...overrides,
   };
 }
@@ -170,7 +172,7 @@ export function makeLeagueTrade(
       drivers: [],
       player_context: [],
       outcome_estimate: makeOutcome(),
-      method: "projection_vor_v0",
+      method: "projections_and_results_v1",
       snapshot_date: "2026-10-20",
       league_format: { teams: 12, ppr: 1, superflex: false },
     },

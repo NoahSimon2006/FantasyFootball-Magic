@@ -5,9 +5,9 @@ parsed here, at the edge of the app. Unknown fields are ignored; a missing *requ
 fails loudly. Only the fields this project uses are declared.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class NflState(BaseModel):
@@ -18,6 +18,14 @@ class NflState(BaseModel):
     season_type: str  # "pre" | "regular" | "post" | "off"
     previous_season: int
     display_week: int
+
+    @property
+    def regular_season_week(self) -> int:
+        """The regular-season week it is. Sleeper counts preseason and playoff weeks from 1
+        too, so its `week` alone would call the second preseason weekend "week 2"."""
+        if self.season_type == "post":
+            return 18
+        return max(self.week, 1) if self.season_type == "regular" else 1
 
 
 class SleeperUser(BaseModel):
@@ -183,12 +191,21 @@ class SleeperPlayer(BaseModel):
 
 
 class ProjectionRow(BaseModel):
-    """One element of the UNOFFICIAL `api.sleeper.com/projections/nfl/<season>/<week>`."""
+    """One element of the UNOFFICIAL `api.sleeper.com/projections/nfl/<season>/<week>`.
+
+    `/stats/nfl/<season>/<week>` has the same shape, with what really happened in `stats`.
+    """
 
     player_id: str
     season: int
     week: int
+    opponent: str | None = None
+    game_date: date | None = Field(default=None, alias="date")
     stats: dict[str, float | None] = {}
+
+    @property
+    def played(self) -> bool:
+        return bool(self.stats.get("gp"))
 
     @property
     def pts_ppr(self) -> float:

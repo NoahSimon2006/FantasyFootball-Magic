@@ -111,7 +111,7 @@ function Estimate({
         <p className="mt-2 max-w-prose text-sm font-medium text-pretty text-ink">
           This disagrees with the verdict above.
           {unprojected.length === 0
-            ? " The verdict uses projections; this model uses what players have done so far and the games they tend to miss."
+            ? " The verdict mixes projections with points scored; this model ignores projections and uses what players have done so far and the games they tend to miss."
             : null}
         </p>
       ) : null}

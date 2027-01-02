@@ -155,7 +155,7 @@ def test_every_verdict_comes_with_its_drivers_and_method(
 ) -> None:
     result = evaluate(client, receives_a=["q1"], receives_b=["q2", "q3"])
 
-    assert result["method"] == "projection_vor_v0"
+    assert result["method"] == "projections_and_results_v1"
     drivers = result["drivers"]
     assert isinstance(drivers, list)
     assert [d["kind"] for d in drivers][0] == "value_gap"

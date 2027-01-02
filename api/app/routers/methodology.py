@@ -9,7 +9,7 @@ from app.schemas.methodology import (
     MethodologyResponse,
     ModelParameters,
 )
-from app.services.values import LAST_FANTASY_WEEK
+from app.valuation.calendar import LAST_FANTASY_WEEK
 from app.valuation.formats import STANDARD_1QB, STANDARD_SUPERFLEX, VALUED_POSITIONS
 from app.valuation.trade import DEPTH_DECAY, EVEN_THRESHOLD
 
@@ -27,7 +27,7 @@ def methodology(db: DbSession) -> MethodologyResponse:
         )
     ).one()
     return MethodologyResponse(
-        model="projection_vor_v0",
+        model="projections_and_results_v1",
         parameters=ModelParameters(
             depth_decay=DEPTH_DECAY,
             even_threshold=EVEN_THRESHOLD,

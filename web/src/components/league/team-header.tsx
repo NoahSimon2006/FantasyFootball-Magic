@@ -1,7 +1,11 @@
 import { PANEL_CLASSES } from "@/components/ui/styles";
 import Link from "next/link";
 
-import { formatDate, formatPoints } from "@/components/rankings/format";
+import {
+  formatDate,
+  formatPoints,
+  formatWeeks,
+} from "@/components/rankings/format";
 import { ordinal } from "@/lib/ordinal";
 
 import type { LeagueAnalysis, Team } from "./types";
@@ -93,8 +97,7 @@ export function TeamHeader({
         <time dateTime={analysis.snapshot_date}>
           {formatDate(analysis.snapshot_date)}
         </time>
-        {" · "}projections for weeks {analysis.from_week}–
-        {analysis.through_week}
+        {" · "}covering {formatWeeks(analysis.from_week, analysis.through_week)}
         {" · "}Data from{" "}
         <a href="https://sleeper.com" className={TEXT_LINK_CLASSES}>
           Sleeper

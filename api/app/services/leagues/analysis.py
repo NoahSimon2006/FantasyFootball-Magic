@@ -186,7 +186,7 @@ def analyze_league(
     unvalued = len({pid for pid in rostered if pid not in values.values})
     return LeagueAnalysisResponse(
         league=summarize(league),
-        method="projection_vor_v0",
+        method="projections_and_results_v1",
         snapshot_date=values.snapshot_date,
         from_week=values.from_week,
         through_week=values.through_week,

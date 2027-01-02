@@ -14,6 +14,8 @@ export function makePlayerValue(
     value: 98.2,
     overall_rank: 1,
     position_rank: 1,
+    this_week: { week: 7, status: "projected", points: 18.2, opponent: "PIT" },
+    form: { season: 2026, games: 6, points_per_game: 19.4 },
     ...overrides,
   };
 }

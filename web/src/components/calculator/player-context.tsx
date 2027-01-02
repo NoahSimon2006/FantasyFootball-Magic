@@ -83,7 +83,7 @@ export function describeReport(
     case "no_team":
       return "No team, so no report";
     case "no_data":
-      return "No injury reports loaded";
+      return "No injury report for this season yet";
   }
 }
 
@@ -262,8 +262,15 @@ function Facts({
                   <li key={teammate.player_id}>
                     {teammate.name}{" "}
                     <span className="text-ink-muted">
-                      {teammate.amount} {ROLE[role].unit}
-                      {note ? ` · ${note}` : ""}
+                      {/* Before a new season's first game there is nothing to count yet. */}
+                      {[
+                        teammate.amount > 0
+                          ? `${teammate.amount} ${ROLE[role].unit}`
+                          : null,
+                        note,
+                      ]
+                        .filter((part) => part !== null)
+                        .join(" · ")}
                     </span>
                   </li>
                 );

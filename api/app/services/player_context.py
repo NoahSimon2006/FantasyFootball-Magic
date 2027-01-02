@@ -65,8 +65,13 @@ class _Usage:
     for_team: dict[tuple[str, str], _Totals]  # (team, player_id) -> his chances for that team
 
 
-def player_context(session: Session, player_ids: Sequence[str]) -> list[PlayerContextOut]:
-    """The facts for each player, in the order given.
+def player_context(
+    session: Session, player_ids: Sequence[str], *, season: int
+) -> list[PlayerContextOut]:
+    """The facts for each player in `season`, in the order given.
+
+    Before a season's first reports and games there is nothing to say yet, and last season's
+    practice report must not stand in for it.
 
     Team defenses and ids we don't know are left out: no injury report covers them. Player
     rows are read here rather than taken from the cached valuation, so that new injury news
@@ -85,13 +90,13 @@ def player_context(session: Session, player_ids: Sequence[str]) -> list[PlayerCo
     ):
         mates[cast(str, row.team)].append(row)
 
-    usage = _load_usage(session, subjects, teams)
+    usage = _load_usage(session, subjects, teams, season)
     cast_of = {
         pid: _supporting_cast(row, mates[row.team] if row.team else [], usage)
         for pid, row in subjects.items()
     }
     everyone = {*subjects, *(mate.player_id for c in cast_of.values() for _, mate, _ in c)}
-    reports = _load_reports(session, everyone)
+    reports = _load_reports(session, everyone, season)
     return [
         PlayerContextOut(
             player_id=pid,
@@ -114,15 +119,16 @@ def player_context(session: Session, player_ids: Sequence[str]) -> list[PlayerCo
     ]
 
 
-def _load_reports(session: Session, player_ids: Iterable[str]) -> _Reports:
+def _load_reports(session: Session, player_ids: Iterable[str], season: int) -> _Reports:
     newest = session.execute(
-        select(InjuryReport.season, InjuryReport.week, InjuryReport.source_updated_at)
-        .order_by(InjuryReport.season.desc(), InjuryReport.week.desc())
+        select(InjuryReport.week, InjuryReport.source_updated_at)
+        .where(InjuryReport.season == season)
+        .order_by(InjuryReport.week.desc())
         .limit(1)
     ).one_or_none()
     if newest is None:
         return _Reports()
-    season, week, published_at = newest
+    week, published_at = newest
     this_week = (InjuryReport.season == season, InjuryReport.week == week)
     listed = session.scalars(
         select(InjuryReport).where(*this_week, InjuryReport.player_id.in_(player_ids))
@@ -137,14 +143,13 @@ def _load_reports(session: Session, player_ids: Iterable[str]) -> _Reports:
 
 
 def _load_usage(
-    session: Session, player_ids: Iterable[str], current_teams: set[str]
+    session: Session, player_ids: Iterable[str], current_teams: set[str], season: int
 ) -> _Usage | None:
-    """`None` when no usage has been loaded."""
+    """`None` before the season's first games are loaded."""
     table = PlayerWeekUsage
-    season = session.scalar(select(func.max(table.season)))
-    if season is None:
-        return None
     through_week = session.scalar(select(func.max(table.week)).where(table.season == season))
+    if through_week is None:
+        return None
     games: dict[str, list[PlayerWeekUsage]] = defaultdict(list)
     for game in session.scalars(
         select(table)
@@ -176,7 +181,7 @@ def _load_usage(
             .group_by(table.team, table.player_id)
         )
     }
-    return _Usage(season, through_week or 0, games, week_totals, for_team)
+    return _Usage(season, through_week, games, week_totals, for_team)
 
 
 def _availability(player: Player, reports: _Reports) -> AvailabilityOut:

@@ -17,9 +17,8 @@ Cached snapshots are shared between requests, so callers must treat them as read
 
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass
-from datetime import date
 
 SNAPSHOT_TTL_SECONDS = 60.0
 # Requests use the newest snapshot plus, for trending, the one it is compared with.
@@ -33,7 +32,7 @@ class _Entry[T]:
 
 
 class SnapshotCache[T]:
-    """Snapshot date -> loaded snapshot, kept for `ttl` seconds. A `ttl` of 0 turns it off."""
+    """Snapshot key -> loaded snapshot, kept for `ttl` seconds. A `ttl` of 0 turns it off."""
 
     def __init__(
         self,
@@ -46,10 +45,10 @@ class SnapshotCache[T]:
         self._max_entries = max_entries
         self._clock = clock
         self._lock = threading.Lock()
-        self._entries: dict[date, _Entry[T]] = {}  # insertion order = oldest first
+        self._entries: dict[Hashable, _Entry[T]] = {}  # insertion order = oldest first
 
-    def get(self, day: date, load: Callable[[], T]) -> T:
-        """The snapshot for `day`, calling `load` when it is missing or too old.
+    def get(self, key: Hashable, load: Callable[[], T]) -> T:
+        """The snapshot for `key`, calling `load` when it is missing or too old.
 
         The lock is held while loading, on purpose: when an entry expires under traffic, one
         request reloads it and the rest wait for that result instead of all repeating it. A
@@ -58,12 +57,12 @@ class SnapshotCache[T]:
         if self.ttl <= 0:
             return load()
         with self._lock:
-            entry = self._entries.get(day)
+            entry = self._entries.get(key)
             if entry is not None and entry.expires_at > self._clock():
                 return entry.value
             value = load()
-            self._entries.pop(day, None)
-            self._entries[day] = _Entry(value, self._clock() + self.ttl)
+            self._entries.pop(key, None)
+            self._entries[key] = _Entry(value, self._clock() + self.ttl)
             while len(self._entries) > self._max_entries:
                 del self._entries[next(iter(self._entries))]
             return value

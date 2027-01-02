@@ -2,6 +2,7 @@
 
     uv run python -m app.ingest players
     uv run python -m app.ingest projections [--season S] [--from-week W] [--to-week W]
+    uv run python -m app.ingest results [--season S]
     uv run python -m app.ingest seed
     uv run python -m app.ingest crawl [--max-requests N] [--seasons S [S ...]]
     uv run python -m app.ingest trades [--season S] [--max-requests N]
@@ -23,16 +24,19 @@ import time
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.db.models import PlayerWeekPoints
 from app.db.session import session_scope
 from app.ingest.players import ingest_players
 from app.ingest.projections import ingest_projections
+from app.ingest.results import ingest_results
 from app.ingest.stats import collect_stats, format_stats
 from app.nflverse.client import NflverseClient, NflverseError
-from app.services.values import LAST_FANTASY_WEEK
 from app.sleeper.client import SleeperClient, SleeperError
+from app.valuation.calendar import LAST_FANTASY_WEEK
 
 # Named explicitly: under `python -m`, __name__ is "__main__", which says nothing in a log.
 logger = logging.getLogger("app.ingest")
@@ -102,6 +106,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="default: %(default)s, the last regular-season week",
     )
     projections.set_defaults(run=_projections)
+
+    results = commands.add_parser(
+        "results", help="store what players actually scored each week (run weekly)"
+    )
+    results.add_argument(
+        "--season", type=int, help="default: the current season, plus last season if missing"
+    )
+    results.set_defaults(run=_results)
 
     seed = commands.add_parser(
         "seed", help="start the crawl frontier from the SLEEPER_SEED_USERNAMES users"
@@ -243,9 +255,8 @@ def _projections(args: argparse.Namespace, session: Session, client: SleeperClie
         if season is None:
             season = state.season
         if from_week is None:
-            # The current season's earlier weeks are already played. max(): weeks start at
-            # 1, so this guards against a week 0 if Sleeper reports one off-season.
-            from_week = max(state.week, 1) if season == state.season else 1
+            # The current season's earlier weeks are already played.
+            from_week = state.regular_season_week if season == state.season else 1
     to_week: int = args.to_week
     if from_week > to_week:
         raise CommandError(f"no weeks to fetch: from week {from_week} is after week {to_week}")
@@ -270,6 +281,24 @@ def _projections(args: argparse.Namespace, session: Session, client: SleeperClie
         f"projection rows stored: {written:,} ({season} weeks {from_week}-{to_week}, "
         f"snapshot {snapshot_date.isoformat()})"
     )
+
+
+def _results(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:
+    state = client.get_nfl_state()
+    seasons: list[int] = [args.season] if args.season is not None else [state.season]
+    last_season = state.season - 1
+    if args.season is None and not session.scalar(
+        select(PlayerWeekPoints.player_id).where(PlayerWeekPoints.season == last_season).limit(1)
+    ):
+        seasons.append(last_season)  # what week 1 leans on, before anyone has played
+    summaries = []
+    for season in seasons:
+        through = LAST_FANTASY_WEEK
+        if season == state.season:
+            through = min(state.regular_season_week, LAST_FANTASY_WEEK)
+        written = ingest_results(session, client, season=season, weeks=range(1, through + 1))
+        summaries.append(f"{season} weeks 1-{through}: {written:,}")
+    return f"player games stored: {', '.join(summaries)}"
 
 
 def _seed(args: argparse.Namespace, session: Session, client: SleeperClient) -> str:
@@ -309,8 +338,9 @@ def _trades(args: argparse.Namespace, session: Session, client: SleeperClient) -
     season: int = state.season if args.season is None else args.season
     if season == state.season:
         # This week's trades may still be coming in: fetch through this week, but count
-        # only the weeks before it as complete. max(): never week -1 if Sleeper says week 0.
-        through_week, completed_through_week = state.week, max(state.week - 1, 0)
+        # only the weeks before it as complete.
+        through_week = state.regular_season_week
+        completed_through_week = through_week - 1
     else:
         # A past season is over, so every regular-season week is complete.
         through_week = completed_through_week = LAST_REGULAR_SEASON_WEEK

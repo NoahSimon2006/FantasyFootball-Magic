@@ -169,15 +169,15 @@ describe("TradeResult", () => {
     expect(unprojected).toHaveTextContent("No projection");
     expect(unprojected).not.toHaveTextContent("0.0");
     const projected = screen.getByRole("row", { name: /Ja'Marr Chase/ });
-    expect(projected).toHaveTextContent("12.30.0#300");
+    expect(projected).toHaveTextContent("18.2opp. against PIT12.30.0");
   });
 
-  it("explains the v0 method in plain English and dates the snapshot", () => {
+  it("explains the method in plain English and dates the snapshot", () => {
     render(<TradeResult evaluation={makeEvaluation()} />);
 
     expect(
       screen.getByText(
-        /uses projections only, with no evidence from real trades/,
+        /mixes projections with what the player has really scored/,
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Oct 14, 2026")).toHaveAttribute(

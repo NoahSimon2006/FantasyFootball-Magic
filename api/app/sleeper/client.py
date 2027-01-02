@@ -40,8 +40,8 @@ logger = logging.getLogger(__name__)
 logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 API_BASE_URL = "https://api.sleeper.app/v1"
-# The projections endpoint is unofficial and lives on a different host. Only
-# `get_weekly_projections` touches it, so it can be swapped for another source.
+# Weekly projections and results are unofficial endpoints on a different host. Only
+# `_weekly_stats` touches them, so they can be swapped for another source.
 PROJECTIONS_BASE_URL = "https://api.sleeper.com"
 USER_AGENT = "fantasy-magic/0.1"
 
@@ -189,7 +189,21 @@ class SleeperClient:
         Kept self-contained so another projections source can replace it without touching
         callers.
         """
-        path = f"/projections/nfl/{season}/{week}"
+        return self._weekly_stats("projections", season, week, positions)
+
+    def get_weekly_results(
+        self,
+        season: int,
+        week: int,
+        positions: Sequence[str] = ("QB", "RB", "WR", "TE"),
+    ) -> list[ProjectionRow]:
+        """What players really scored in one regular-season week. Same unofficial host."""
+        return self._weekly_stats("stats", season, week, positions)
+
+    def _weekly_stats(
+        self, kind: str, season: int, week: int, positions: Sequence[str]
+    ) -> list[ProjectionRow]:
+        path = f"/{kind}/nfl/{season}/{week}"
         params = httpx2.QueryParams(
             [
                 ("season_type", "regular"),

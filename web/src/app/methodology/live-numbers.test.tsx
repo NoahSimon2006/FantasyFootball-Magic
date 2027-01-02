@@ -5,7 +5,7 @@ import type { Methodology } from "./data";
 import { describeLineup, LiveNumbers } from "./live-numbers";
 
 const METHODOLOGY: Methodology = {
-  model: "projection_vor_v0",
+  model: "projections_and_results_v1",
   parameters: {
     depth_decay: 0.85,
     even_threshold: 0.05,

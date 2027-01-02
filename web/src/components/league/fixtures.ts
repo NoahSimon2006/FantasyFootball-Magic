@@ -37,6 +37,8 @@ function makePlayer(overrides: Partial<PlayerValue> = {}): PlayerValue {
     value: 42.0,
     overall_rank: 20,
     position_rank: 8,
+    this_week: { week: 7, status: "projected", points: 18.2, opponent: "PIT" },
+    form: { season: 2026, games: 6, points_per_game: 19.4 },
     ...overrides,
   };
 }
@@ -215,7 +217,7 @@ export function makeAnalysis(
     snapshot_date: "2026-10-20",
     from_week: 7,
     through_week: 17,
-    method: "projection_vor_v0",
+    method: "projections_and_results_v1",
     notices: [],
     teams,
     ...overrides,

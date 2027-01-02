@@ -202,7 +202,7 @@ export interface paths {
         put?: never;
         /**
          * Evaluate
-         * @description Who wins a trade under v0 values, and by how much.
+         * @description Who wins a trade under our values, and by how much.
          */
         post: operations["evaluate_api_v1_trades_evaluate_post"];
         delete?: never;
@@ -240,7 +240,7 @@ export interface paths {
         };
         /**
          * List Values
-         * @description Players ranked by v0 value (projected points over replacement) for a league format.
+         * @description Players ranked by value (expected points over replacement) for a league format.
          */
         get: operations["list_values_api_v1_values_get"];
         put?: never;
@@ -383,7 +383,7 @@ export interface components {
              * Method
              * @constant
              */
-            method: "projection_vor_v0";
+            method: "projections_and_results_v1";
             /** Notices */
             notices: components["schemas"]["NoticeOut"][];
             /**
@@ -491,7 +491,7 @@ export interface components {
              * Model
              * @constant
              */
-            model: "projection_vor_v0";
+            model: "projections_and_results_v1";
             parameters: components["schemas"]["ModelParameters"];
         };
         /** ModelParameters */
@@ -584,6 +584,7 @@ export interface components {
         };
         /** PlayerValueOut */
         PlayerValueOut: {
+            form: components["schemas"]["SeasonFormOut"] | null;
             /** Name */
             name: string;
             /** Overall Rank */
@@ -598,6 +599,7 @@ export interface components {
             ros_points: number;
             /** Team */
             team: string | null;
+            this_week: components["schemas"]["ThisWeekOut"];
             /** Value */
             value: number;
         };
@@ -638,6 +640,18 @@ export interface components {
             start_share: number;
             /** Valued */
             valued: boolean;
+        };
+        /**
+         * SeasonFormOut
+         * @description Real results: this season once they have played, otherwise last season.
+         */
+        SeasonFormOut: {
+            /** Games */
+            games: number;
+            /** Points Per Game */
+            points_per_game: number;
+            /** Season */
+            season: number;
         };
         /** TeamOut */
         TeamOut: {
@@ -697,6 +711,23 @@ export interface components {
             role: "starting_qb" | "most_pass_attempts" | "target_leader" | "next_rusher";
         };
         /**
+         * ThisWeekOut
+         * @description Sleeper's own projection for the current week. Shown beside the value, never added to it.
+         */
+        ThisWeekOut: {
+            /** Opponent */
+            opponent: string | null;
+            /** Points */
+            points: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "projected" | "bye" | "not_projected";
+            /** Week */
+            week: number;
+        };
+        /**
          * TradeEvaluateRequest
          * @description What each team RECEIVES, plus the league format to value it in.
          */
@@ -734,7 +765,7 @@ export interface components {
              * Method
              * @constant
              */
-            method: "projection_vor_v0";
+            method: "projections_and_results_v1";
             outcome_estimate: components["schemas"]["OutcomeEstimateOut"];
             /** Player Context */
             player_context: components["schemas"]["PlayerContextOut"][];

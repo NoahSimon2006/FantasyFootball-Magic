@@ -83,6 +83,8 @@ def ingest_projections(
                         "pts_ppr": statement.excluded.pts_ppr,
                         "pts_half_ppr": statement.excluded.pts_half_ppr,
                         "pts_std": statement.excluded.pts_std,
+                        "opponent": statement.excluded.opponent,
+                        "game_date": statement.excluded.game_date,
                     },
                 )
             )
@@ -118,6 +120,8 @@ def _rows(
                 "pts_ppr": projection.pts_ppr,
                 "pts_half_ppr": projection.pts_half_ppr,
                 "pts_std": projection.pts_std,
+                "opponent": projection.opponent,
+                "game_date": projection.game_date,
             },
         )
     return list(rows.values())

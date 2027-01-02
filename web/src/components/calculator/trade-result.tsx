@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { useId } from "react";
 
-import { hasNoProjection, NO_PROJECTION } from "@/components/rankings/format";
+import {
+  describeForm,
+  hasNoProjection,
+  NO_PROJECTION,
+} from "@/components/rankings/format";
+import { ThisWeek } from "@/components/rankings/this-week";
 import { Chip } from "@/components/ui/chip";
 import { PositionBadge } from "@/components/ui/position-badge";
 import { PANEL_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
@@ -36,8 +41,8 @@ function headline(verdict: Verdict, names: TeamNames): string {
  * method from the API fails the type check until it is described here.
  */
 const METHOD_DESCRIPTION: Record<TradeEvaluation["method"], string> = {
-  projection_vor_v0:
-    "Values come from model v0: each player's projected rest-of-season fantasy points above a replacement-level player in this league format. It uses projections only, with no evidence from real trades yet.",
+  projections_and_results_v1:
+    "Value is the fantasy points a player should score over the rest of the season, above a replacement-level player in this league format. It mixes projections with what the player has really scored. Value decides the verdict; this week's projection is shown for your lineup and doesn't. Real trades aren't used yet.",
 };
 
 const NOTHING_TO_COMPARE = "Nothing to compare";
@@ -368,6 +373,7 @@ function SideTable({
   names: TeamNames;
   values: SideValues;
 }) {
+  const week = values.players[0]?.this_week.week;
   return (
     <div className={`${PANEL_CLASSES} p-5 sm:p-6`}>
       <table className="w-full text-sm">
@@ -380,14 +386,15 @@ function SideTable({
               Player
             </th>
             <th scope="col" className="py-2 pl-2 text-right font-medium">
-              <span aria-hidden="true">Proj.</span>
-              <span className="sr-only">Projected rest-of-season points</span>
+              {week === undefined ? "This week" : `Week ${week}`}
+              <span className="sr-only"> projected points</span>
+            </th>
+            <th scope="col" className="py-2 pl-2 text-right font-medium">
+              Rest of season
+              <span className="sr-only"> expected points</span>
             </th>
             <th scope="col" className="py-2 pl-2 text-right font-medium">
               Value
-            </th>
-            <th scope="col" className="py-2 pl-2 text-right font-medium">
-              Rank
             </th>
           </tr>
         </thead>
@@ -414,6 +421,12 @@ function SideTable({
                       {player.position_rank !== null
                         ? ` · ${player.position}${player.position_rank}`
                         : ""}
+                      {player.overall_rank !== null
+                        ? ` · #${player.overall_rank} overall`
+                        : ""}
+                    </span>
+                    <span className="block text-xs text-ink-muted">
+                      {describeForm(player.form)}
                     </span>
                   </span>
                 </span>
@@ -424,21 +437,14 @@ function SideTable({
                 </td>
               ) : (
                 <>
+                  <td className="py-3 pl-2 text-right text-ink">
+                    <ThisWeek week={player.this_week} />
+                  </td>
                   <td className="py-3 pl-2 text-right text-ink-muted">
                     {formatPoints(player.ros_points)}
                   </td>
                   <td className="py-3 pl-2 text-right font-semibold text-ink">
                     {formatPoints(player.value)}
-                  </td>
-                  <td className="py-3 pl-2 text-right text-ink-muted">
-                    {player.overall_rank !== null ? (
-                      `#${player.overall_rank}`
-                    ) : (
-                      <>
-                        <span aria-hidden="true">—</span>
-                        <span className="sr-only">Unranked</span>
-                      </>
-                    )}
                   </td>
                 </>
               )}
@@ -449,7 +455,7 @@ function SideTable({
           <tr>
             <th
               scope="row"
-              colSpan={2}
+              colSpan={3}
               className="pt-3 text-left font-normal text-ink-muted"
             >
               Added up
@@ -457,12 +463,11 @@ function SideTable({
             <td className="pt-3 pl-2 text-right text-ink-muted">
               {formatPoints(values.raw_total)}
             </td>
-            <td />
           </tr>
           <tr>
             <th
               scope="row"
-              colSpan={2}
+              colSpan={3}
               className="pt-1 text-left font-semibold wrap-anywhere"
             >
               Worth to {names[OTHER_SIDE[side]]}
@@ -470,7 +475,6 @@ function SideTable({
             <td className="pt-1 pl-2 text-right font-semibold">
               {formatPoints(values.adjusted_total)}
             </td>
-            <td />
           </tr>
         </tfoot>
       </table>
