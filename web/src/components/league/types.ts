@@ -16,6 +16,8 @@ export type Team = Schemas["TeamOut"];
 export type Grade = Schemas["GradeOut"];
 export type RosterPlayer = Schemas["RosterPlayerOut"];
 export type PlayerValue = Schemas["PlayerValueOut"];
+/** What a trade does to one team's lineup and league ranks. */
+export type LineupImpactOut = Schemas["LineupImpactOut"];
 export type Notice = Schemas["NoticeOut"];
 /** The API's single error body, `{"error": {"code", "message"}}`. */
 export type ApiErrorBody = Schemas["ErrorResponse"];

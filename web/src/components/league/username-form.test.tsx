@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { USERNAME_STORAGE_KEY, UsernameForm } from "./username-form";
+import { USERNAME_STORAGE_KEY } from "@/lib/remembered";
+
+import { UsernameForm } from "./username-form";
 
 function field(): HTMLInputElement {
   return screen.getByRole("textbox", { name: "Sleeper username" });

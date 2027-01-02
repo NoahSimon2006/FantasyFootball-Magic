@@ -1,36 +1,17 @@
 "use client";
 
 import { FIELD_CLASSES } from "@/components/ui/styles";
-import { useId, useRef, useState, useSyncExternalStore } from "react";
+import { useId, useRef, useState } from "react";
 
 import { USERNAME_INPUT_PATTERN } from "@/app/leagues/query";
-import { clearStored, readStored, writeStored } from "@/lib/storage";
+import {
+  forget,
+  remember,
+  USERNAME_STORAGE_KEY,
+  useRemembered,
+} from "@/lib/remembered";
 
 import { ACTION_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
-
-/** Where the remembered Sleeper username lives in this browser's localStorage. */
-export const USERNAME_STORAGE_KEY = "fantasy-magic:sleeper-username";
-
-// The remembered username, read through useSyncExternalStore so server rendering and
-// hydration both see "nothing remembered" (the server can't see localStorage) and the
-// browser then re-renders with the stored value: no hydration mismatch, no effect.
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  window.addEventListener("storage", listener); // Another tab changed it.
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
-function notifyListeners(): void {
-  for (const listener of listeners) listener();
-}
-
-const readRemembered = () => readStored(USERNAME_STORAGE_KEY);
-const rememberedOnServer = () => null;
 
 /**
  * The Sleeper username field. A plain GET form to /leagues, so it works before (or
@@ -46,25 +27,18 @@ const rememberedOnServer = () => null;
 export function UsernameForm({ username }: { username?: string }) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const remembered = useSyncExternalStore(
-    subscribe,
-    readRemembered,
-    rememberedOnServer,
-  );
+  const remembered = useRemembered(USERNAME_STORAGE_KEY);
   // null until the visitor types, so the field keeps following the URL/remembered name.
   const [draft, setDraft] = useState<string | null>(null);
   const value = draft ?? (username || remembered || "");
 
-  function remember() {
+  function save() {
     const name = value.trim();
-    if (name !== "" && writeStored(USERNAME_STORAGE_KEY, name)) {
-      notifyListeners();
-    }
+    if (name !== "") remember(USERNAME_STORAGE_KEY, name);
   }
 
-  function forget() {
-    clearStored(USERNAME_STORAGE_KEY);
-    notifyListeners();
+  function change() {
+    forget(USERNAME_STORAGE_KEY);
     setDraft("");
     inputRef.current?.focus();
   }
@@ -73,7 +47,7 @@ export function UsernameForm({ username }: { username?: string }) {
     <form
       method="get"
       action="/leagues"
-      onSubmit={remember}
+      onSubmit={save}
       className="w-full max-w-lg"
     >
       <label
@@ -113,7 +87,7 @@ export function UsernameForm({ username }: { username?: string }) {
             you?{" "}
             <button
               type="button"
-              onClick={forget}
+              onClick={change}
               className={`${TEXT_LINK_CLASSES} font-semibold`}
             >
               Change

@@ -15,11 +15,13 @@ export function CalculatorSkeleton() {
       <p role="status" className="sr-only">
         Loading the calculator…
       </p>
-      <div className={`h-[4.625rem] ${BLOCK}`} />
+      <div className={`${PANEL_CLASSES} p-4 sm:p-6`}>
+        <div className={`h-[4.625rem] ${BLOCK}`} />
+      </div>
       <div className="grid gap-4 md:grid-cols-2">
         {(["a", "b"] as const).map((side) => (
           <div key={side} className={`${PANEL_CLASSES} p-4 sm:p-6`}>
-            <p className="flex items-center gap-2.5 text-xl font-semibold text-ink">
+            <p className="flex min-h-11 items-center gap-2.5 text-xl font-semibold text-ink">
               <TeamBadge side={side} />
               {TEAM_NAME[side]} gives
             </p>

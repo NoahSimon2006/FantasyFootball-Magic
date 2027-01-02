@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useRef, type ReactNode } from "react";
 
 import { PositionBadge } from "@/components/ui/position-badge";
 import { PANEL_CLASSES } from "@/components/ui/styles";
@@ -14,6 +14,7 @@ import {
   sideOf,
   TEAM_NAME,
   type PlayerRef,
+  type TeamNames,
   type TradePicks,
   type TradeSide,
 } from "./trade-rules";
@@ -22,8 +23,19 @@ export interface PlayerPickerProps {
   side: TradeSide;
   /** Both sides of the trade: a player can't be added twice or to both sides. */
   picks: TradePicks;
+  /** What the teams are called; the managers' names once a league is synced. */
+  names?: TeamNames;
+  /** Replaces the plain team name in the heading row: the menu that picks Team B. */
+  teamMenu?: ReactNode;
+  /** Marks the visitor's own team. */
+  badge?: ReactNode;
   onAdd: (player: PlayerRef) => void;
   onRemove: (playerId: string) => void;
+  /** A reason to refuse `player` that only the synced league knows, or null. */
+  refuse?: (player: PlayerRef) => string | null;
+  /** See PlayerSearch. */
+  prefer?: readonly string[];
+  rosterLabel?: (player: PlayerRef) => string | null;
   /** The API client; tests pass one with a fake fetch. */
   client?: ApiClient;
 }
@@ -32,18 +44,25 @@ export interface PlayerPickerProps {
 export function PlayerPicker({
   side,
   picks,
+  names = TEAM_NAME,
+  teamMenu,
+  badge,
   onAdd,
   onRemove,
+  refuse,
+  prefer,
+  rosterLabel,
   client = browserApi,
 }: PlayerPickerProps) {
   const headingId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const team = TEAM_NAME[side];
+  const team = names[side];
   const players = picks[side];
   const full = players.length >= MAX_PLAYERS_PER_SIDE;
 
   function handlePick(player: PlayerRef): string | null {
-    const refusal = pickRejection(player, side, picks);
+    const refusal =
+      pickRejection(player, side, picks, names) ?? refuse?.(player) ?? null;
     if (refusal === null) onAdd(player);
     return refusal;
   }
@@ -51,7 +70,7 @@ export function PlayerPicker({
   function tagFor(player: PlayerRef): string | null {
     const current = sideOf(player.player_id, picks);
     if (current === null) return null;
-    return current === side ? "Added" : `On ${TEAM_NAME[current]}`;
+    return current === side ? "Added" : `On ${names[current]}`;
   }
 
   return (
@@ -60,13 +79,24 @@ export function PlayerPicker({
       className={`${PANEL_CLASSES} p-4 sm:p-6`}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2
-          id={headingId}
-          className="flex items-center gap-2.5 text-xl font-semibold text-ink"
-        >
-          <TeamBadge side={side} />
-          {team} gives
-        </h2>
+        {teamMenu !== undefined ? (
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 text-xl font-semibold text-ink">
+            <h2 id={headingId} className="sr-only">
+              {team} gives
+            </h2>
+            {teamMenu}
+            <span aria-hidden="true">gives</span>
+          </div>
+        ) : (
+          <h2
+            id={headingId}
+            className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2.5 text-xl font-semibold text-ink"
+          >
+            {names[side] === TEAM_NAME[side] ? <TeamBadge side={side} /> : null}
+            <span className="min-w-0 wrap-anywhere">{team} gives</span>
+            {badge}
+          </h2>
+        )}
         <p className="text-sm whitespace-nowrap text-ink-muted">
           {players.length} of {MAX_PLAYERS_PER_SIDE}
         </p>
@@ -78,6 +108,8 @@ export function PlayerPicker({
           client={client}
           onPick={handlePick}
           tagFor={tagFor}
+          prefer={prefer}
+          rosterLabel={rosterLabel}
           unavailableReason={
             full
               ? `${team}'s side is full: a side can hold at most ${MAX_PLAYERS_PER_SIDE} players. Remove one to add another.`

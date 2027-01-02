@@ -43,16 +43,17 @@ export function pickRejection(
   player: PlayerRef,
   side: TradeSide,
   picks: TradePicks,
+  names: TeamNames = TEAM_NAME,
 ): string | null {
   const current = sideOf(player.player_id, picks);
   if (current === side) {
-    return `${player.name} is already on ${TEAM_NAME[side]}'s side.`;
+    return `${player.name} is already on ${names[side]}'s side.`;
   }
   if (current !== null) {
-    return `${player.name} is already on ${TEAM_NAME[current]}'s side. A player can only be on one side of a trade.`;
+    return `${player.name} is already on ${names[current]}'s side. A player can only be on one side of a trade.`;
   }
   if (picks[side].length >= MAX_PLAYERS_PER_SIDE) {
-    return `${TEAM_NAME[side]}'s side is full: a side can hold at most ${MAX_PLAYERS_PER_SIDE} players. Remove one to add another.`;
+    return `${names[side]}'s side is full: a side can hold at most ${MAX_PLAYERS_PER_SIDE} players. Remove one to add another.`;
   }
   return null;
 }

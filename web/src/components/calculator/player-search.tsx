@@ -20,6 +20,8 @@ export const SEARCH_DEBOUNCE_MS = 250;
 /** The API's minimum query length for GET /api/v1/players. */
 export const MIN_QUERY_LENGTH = 2;
 const RESULT_LIMIT = 8;
+/** The API's limit on `prefer`. Rosters are about half this at most. */
+const MAX_PREFERRED = 60;
 
 type SearchState =
   | { status: "idle" }
@@ -40,6 +42,10 @@ export interface PlayerSearchProps {
   onPick: (player: PlayerRef) => string | null;
   /** A short tag for a player who is already in the trade ("On Team B"), or null. */
   tagFor?: (player: PlayerRef) => string | null;
+  /** Player ids to list before everyone else: the roster of the team being searched for. */
+  prefer?: readonly string[];
+  /** Whose roster a player is on in the synced league, in words; null without a league. */
+  rosterLabel?: (player: PlayerRef) => string | null;
   /** When set, the search is read-only and this sentence says why. */
   unavailableReason?: string | null;
   inputRef?: Ref<HTMLInputElement>;
@@ -55,6 +61,8 @@ export function PlayerSearch({
   client,
   onPick,
   tagFor,
+  prefer = [],
+  rosterLabel,
   unavailableReason = null,
   inputRef,
 }: PlayerSearchProps) {
@@ -105,7 +113,15 @@ export function PlayerSearch({
     inFlight.current = controller;
     try {
       const { data } = await client.GET("/api/v1/players", {
-        params: { query: { q, limit: RESULT_LIMIT } },
+        params: {
+          query: {
+            q,
+            limit: RESULT_LIMIT,
+            ...(prefer.length > 0
+              ? { prefer: prefer.slice(0, MAX_PREFERRED) }
+              : {}),
+          },
+        },
         signal: controller.signal,
       });
       if (controller.signal.aborted) return; // a newer query took over
@@ -284,6 +300,7 @@ export function PlayerSearch({
         >
           {players.map((player, index) => {
             const tag = tagFor?.(player) ?? null;
+            const roster = rosterLabel?.(player) ?? null;
             return (
               <li
                 key={player.player_id}
@@ -304,8 +321,9 @@ export function PlayerSearch({
                   >
                     {player.name}
                   </span>
-                  <span className="block text-xs text-ink-muted">
+                  <span className="block truncate text-xs text-ink-muted">
                     {player.team ?? "Free agent"}
+                    {roster !== null ? ` · ${roster}` : null}
                   </span>
                 </span>
                 {tag !== null ? <Chip>{tag}</Chip> : null}

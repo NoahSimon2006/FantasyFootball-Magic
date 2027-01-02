@@ -52,6 +52,10 @@ export async function readApi<T>(
   try {
     result = await call();
   } catch (cause) {
+    // The caller cancelled it (a newer request, or the page went away): nothing went wrong.
+    if (cause instanceof Error && cause.name === "AbortError") {
+      return { kind: "error" };
+    }
     console.error(`${label}: the API could not be reached`, cause);
     return { kind: "error" };
   }
