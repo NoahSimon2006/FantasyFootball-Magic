@@ -57,6 +57,17 @@ describe("arrowPosition", () => {
   });
 });
 
+describe("a close answer without a percentage", () => {
+  it("says so under 5% apart, and stays quiet otherwise", () => {
+    expect(
+      confidenceText(backup({ winner: "b", value_a: 9.6, value_b: 10 })),
+    ).toBe("But only just: it’s nearly even");
+    expect(
+      confidenceText(backup({ winner: "b", value_a: 9.5, value_b: 10 })),
+    ).toBeNull();
+  });
+});
+
 describe("the headline", () => {
   it.each([
     [YOU, "a", "You’re winning"],

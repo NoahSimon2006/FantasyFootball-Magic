@@ -42,8 +42,11 @@ export interface PlayerSearchProps {
   onPick: (player: PlayerRef) => string | null;
   /** A short tag for a player who is already in the trade ("On Team B"), or null. */
   tagFor?: (player: PlayerRef) => string | null;
-  /** Player ids to list before everyone else: the roster of the team being searched for. */
-  prefer?: readonly string[];
+  /**
+   * The synced team this search is for. Its players are listed before anything is typed, and
+   * come first in the results.
+   */
+  roster?: readonly PlayerRef[];
   /** Whose roster a player is on in the synced league, in words; null without a league. */
   rosterLabel?: (player: PlayerRef) => string | null;
   /** When set, the search is read-only and this sentence says why. */
@@ -61,7 +64,7 @@ export function PlayerSearch({
   client,
   onPick,
   tagFor,
-  prefer = [],
+  roster = [],
   rosterLabel,
   unavailableReason = null,
   inputRef,
@@ -103,9 +106,16 @@ export function PlayerSearch({
   }, [activeIndex]);
 
   const unavailable = unavailableReason !== null;
-  const players = search.status === "done" ? search.players : [];
-  const expanded = open && !unavailable && players.length > 0;
   const trimmed = query.trim();
+  const fromRoster = trimmed.length < MIN_QUERY_LENGTH;
+  const players = fromRoster
+    ? roster.filter(({ name }) =>
+        name.toLowerCase().includes(trimmed.toLowerCase()),
+      )
+    : search.status === "done"
+      ? search.players
+      : [];
+  const expanded = open && !unavailable && players.length > 0;
 
   async function runSearch(q: string) {
     inFlight.current?.abort();
@@ -117,8 +127,12 @@ export function PlayerSearch({
           query: {
             q,
             limit: RESULT_LIMIT,
-            ...(prefer.length > 0
-              ? { prefer: prefer.slice(0, MAX_PREFERRED) }
+            ...(roster.length > 0
+              ? {
+                  prefer: roster
+                    .slice(0, MAX_PREFERRED)
+                    .map(({ player_id }) => player_id),
+                }
               : {}),
           },
         },
@@ -287,6 +301,8 @@ export function PlayerSearch({
           onChange={(event) => handleChange(event.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => setOpen(true)}
+          // Picking a player closes the list but keeps the focus, so a second click reopens it.
+          onClick={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           className="h-11 w-full rounded-control border border-rule-strong bg-card pr-3 pl-10 text-base text-ink placeholder:text-ink-faint aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
         />
@@ -294,13 +310,15 @@ export function PlayerSearch({
           ref={listRef}
           id={listId}
           role="listbox"
-          aria-label="Matching players"
+          aria-label={
+            fromRoster ? "Players on this roster" : "Matching players"
+          }
           hidden={!expanded}
           className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-80 overflow-y-auto rounded-control bg-card p-1 shadow-[0_2px_8px_rgb(0_0_0/0.28)]"
         >
           {players.map((player, index) => {
             const tag = tagFor?.(player) ?? null;
-            const roster = rosterLabel?.(player) ?? null;
+            const holder = rosterLabel?.(player) ?? null;
             return (
               <li
                 key={player.player_id}
@@ -323,7 +341,7 @@ export function PlayerSearch({
                   </span>
                   <span className="block truncate text-xs text-ink-muted">
                     {player.team ?? "Free agent"}
-                    {roster !== null ? ` · ${roster}` : null}
+                    {holder !== null ? ` · ${holder}` : null}
                   </span>
                 </span>
                 {tag !== null ? <Chip>{tag}</Chip> : null}

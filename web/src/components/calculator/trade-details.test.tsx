@@ -150,7 +150,7 @@ describe("TradeDetails", () => {
   it("explains the method that answered, the weeks and the date", () => {
     renderDetails();
     const method = screen.getByText(/our trained model expects/);
-    expect(method).toHaveTextContent("Covers weeks 7 to 16 of 2026.");
+    expect(method).toHaveTextContent("Covers weeks 7–16 of 2026.");
     expect(screen.getByText("Oct 14, 2026")).toHaveAttribute(
       "dateTime",
       "2026-10-14",

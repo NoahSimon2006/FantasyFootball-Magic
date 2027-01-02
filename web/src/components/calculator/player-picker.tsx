@@ -34,7 +34,7 @@ export interface PlayerPickerProps {
   /** A reason to refuse `player` that only the synced league knows, or null. */
   refuse?: (player: PlayerRef) => string | null;
   /** See PlayerSearch. */
-  prefer?: readonly string[];
+  roster?: readonly PlayerRef[];
   rosterLabel?: (player: PlayerRef) => string | null;
   /** The API client; tests pass one with a fake fetch. */
   client?: ApiClient;
@@ -50,7 +50,7 @@ export function PlayerPicker({
   onAdd,
   onRemove,
   refuse,
-  prefer,
+  roster,
   rosterLabel,
   client = browserApi,
 }: PlayerPickerProps) {
@@ -108,7 +108,7 @@ export function PlayerPicker({
           client={client}
           onPick={handlePick}
           tagFor={tagFor}
-          prefer={prefer}
+          roster={roster}
           rosterLabel={rosterLabel}
           unavailableReason={
             full

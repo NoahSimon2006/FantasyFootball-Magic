@@ -14,7 +14,7 @@ export function ownerOf(playerId: string, teams: readonly Team[]): Team | null {
   );
 }
 
-export function rosterIds(team: Team | null): string[] {
+function rosterIds(team: Team | null): string[] {
   return team?.players.map(({ player }) => player.player_id) ?? [];
 }
 

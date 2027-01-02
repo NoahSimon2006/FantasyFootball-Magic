@@ -195,6 +195,20 @@ describe("TradeWorkspace with a league", () => {
     expect(evaluations(api.requests)).toHaveLength(0);
   });
 
+  it("lists a team's own players before anything is typed", async () => {
+    const api = renderWorkspace();
+    await sync();
+    const before = api.requests.length;
+    fireEvent.focus(
+      screen.getByRole("combobox", { name: "Add a player to Test User 1" }),
+    );
+    fireEvent.click(screen.getByRole("option", { name: /Test Player 1-1/ }));
+    expect(
+      screen.getByRole("button", { name: /^Remove Test Player 1-1/ }),
+    ).toBeInTheDocument();
+    expect(api.requests).toHaveLength(before);
+  });
+
   it("searches each team's own roster first", async () => {
     const api = renderWorkspace();
     await sync();

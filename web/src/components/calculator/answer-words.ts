@@ -72,9 +72,18 @@ export function isCoinFlip(answer: TradeAnswer): boolean {
   );
 }
 
-/** "62% sure", or null when this answer has no tested percentage. */
+/** Sides closer than this share of the larger one are close; the projections verdict's band. */
+const CLOSE_SHARE = 0.05;
+
+/** "62% sure". Without a tested percentage: null, or that it is close when it is. */
 export function confidenceText(answer: TradeAnswer): string | null {
-  if (answer.winner === null || answer.confidence === null) return null;
+  if (answer.winner === null) return null;
+  if (answer.confidence === null) {
+    const larger = Math.max(answer.value_a, answer.value_b);
+    return Math.abs(answer.value_a - answer.value_b) < larger * CLOSE_SHARE
+      ? "But only just: it’s nearly even"
+      : null;
+  }
   const percent = percentOf(answer.confidence);
   return isCoinFlip(answer)
     ? `Basically a coin flip (${percent}%)`

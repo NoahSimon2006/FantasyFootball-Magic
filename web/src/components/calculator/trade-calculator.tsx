@@ -25,7 +25,6 @@ import {
   marketFormat,
   ownerOf,
   partnerFromPicks,
-  rosterIds,
   splitByRoster,
   type OffRoster,
 } from "./league-rules";
@@ -320,7 +319,9 @@ export function TradeCalculator({
             onAdd={(player) => add(side, player)}
             onRemove={(playerId) => remove(side, playerId)}
             refuse={(player) => refusal(side, player)}
-            prefer={rosterIds(side === "a" ? mine : partner)}
+            roster={(side === "a" ? mine : partner)?.players.map(({ player }) =>
+              toRef(player),
+            )}
             rosterLabel={rosterLabel}
             client={client}
           />

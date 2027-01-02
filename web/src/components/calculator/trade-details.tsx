@@ -6,6 +6,7 @@ import {
   describeForm,
   hasNoProjection,
   NO_PROJECTION,
+  formatWeeks,
 } from "@/components/rankings/format";
 import { ThisWeek } from "@/components/rankings/this-week";
 import { PositionBadge } from "@/components/ui/position-badge";
@@ -137,8 +138,9 @@ export function TradeDetails({
       <PlayerContextSection evaluation={evaluation} names={names} />
 
       <p className="max-w-prose pt-2 text-sm text-pretty text-ink-muted">
-        {METHOD_DESCRIPTION[answer.method]} Covers weeks {answer.from_week} to{" "}
-        {answer.through_week} of {answer.season}. Projections as of{" "}
+        {METHOD_DESCRIPTION[answer.method]} Covers{" "}
+        {formatWeeks(answer.from_week, answer.through_week)} of {answer.season}.
+        Projections as of{" "}
         <time dateTime={evaluation.snapshot_date}>
           {formatSnapshotDate(evaluation.snapshot_date)}
         </time>
