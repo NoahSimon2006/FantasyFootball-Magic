@@ -28,7 +28,21 @@ Tested on 2,920 decided redraft trades made from mid-October 2026 on, using only
 | 67% | 68% |
 | 78% | 76% |
 
+The full test was less kind. On all 5,325 trades the first version was tried on, across the whole 2026 season, it was right 60.3% of the time against 56.9% for season averages, and it failed one of its two pre-set checks: its percentages were too cautious. They were rescaled afterwards. The 2,920 above are the trades made once projections had been saved, so all three methods could be compared.
+
 Limits: the percentages were scaled on trades that include these, so 2027 is their first fully fair test; projections were only saved in mid-October, which may undersell the backup; weeks 1 and 17 are untested. `uv run python -m outcome_model evaluate` scores the model on every stored trade.
+
+## Ranking teams: one win, one loss
+
+On 398 of 400 randomly drawn leagues, each team's week-6 roster was ranked and compared with the best lineup points it could have scored in weeks 7 to 14 (average rank correlation within a league, 95% interval for the difference):
+
+| Ranking | Correlation | Ours minus this |
+| --- | --- | --- |
+| Ours (best projected lineup) | 0.431 | |
+| Total trade value on the roster | 0.417 | +0.015 (+0.003 to +0.027) |
+| Points scored in weeks 1 to 6 | **0.487** | −0.056 (−0.080 to −0.032) |
+
+So it beats adding up trade value, and loses to simply looking at who has scored most so far. The comparison was planned in October, but the rosters were rebuilt afterwards from Sleeper's records, and our projections were saved on October 16, before most of week 6 was played, while the points include all of week 6.
 
 ## How values work
 
@@ -109,7 +123,7 @@ The website shows "no data yet" states until you load some. From `api/`:
 uv run python -m weekly
 ```
 
-That one command refreshes everything: players, projections, results, injuries, usage, the trained model, then leagues and trades. Run it on Tuesdays during the season. It's safe to run twice, a job that fails is reported without stopping the others, and after week 17 it does nothing. The jobs also run one at a time:
+That one command refreshes everything: players, projections, results, injuries, usage, the trained model, then leagues and trades. Run it on Tuesdays during the season. It's safe to run twice, a job that fails is reported without stopping the others, and it stops on its own after the season. The jobs also run one at a time:
 
 ```bash
 uv run python -m app.ingest players       # NFL players (one ~15 MB download per day at most)

@@ -14,11 +14,6 @@ from dataclasses import dataclass
 
 from app.valuation.formats import SLOT_ELIGIBILITY, VALUED_POSITIONS
 
-# Two lineups whose totals differ by less than this are the same lineup as far as tie-breaking
-# goes. Without it a 1e-16 float wobble from summing in a different order would decide which of
-# two equal assignments "wins" and the result would depend on traversal order.
-_TIE_EPSILON = 1e-9
-
 
 @dataclass(frozen=True)
 class Lineup:
@@ -83,14 +78,14 @@ def optimal_lineup(
     a flex slot, the two trade places, which keeps the total and stays legal because the flex
     slot accepts that position too.
 
-    Step 2, the remaining flex-type slots (FLEX, SUPER_FLEX, WRRB_FLEX, REC_FLEX; at most
-    about four in real leagues) are searched exhaustively over the top-m remaining players
-    per eligible position, m being the number of flex slots. Another exchange argument shows
-    nothing deeper is needed: m slots use at most m players, so if a used player is outside
-    his position's top m, one of those top m is unused and can take his seat for no loss.
+    Step 2, the remaining flex-type slots (FLEX, SUPER_FLEX, WRRB_FLEX, REC_FLEX) go to the
+    remaining players best first. Each one is seated if the players already seated can be
+    shuffled to make room, and skipped otherwise. The sets of players that can be seated
+    together form a transversal matroid, and on a matroid taking the best first is optimal.
+    The work grows with the cube of the seat count at worst, where trying every assignment
+    grows exponentially: leagues with a dozen flex seats exist, and one of them would hang.
 
-    Ties break deterministically: players rank by (points desc, id), and the search keeps the
-    first best assignment it meets in that order.
+    Ties break deterministically: players rank by (points desc, id).
     """
     _validate_slots(slots)
     by_position: dict[str, list[str]] = {position: [] for position in VALUED_POSITIONS}
@@ -131,49 +126,39 @@ def _best_flex_assignment(
     flex_slots: Sequence[str], by_position: Mapping[str, Sequence[str]], points: Mapping[str, float]
 ) -> list[str | None]:
     """One player (or None for an empty seat) per flex seat, maximizing total points."""
-    if not flex_slots:
-        return []
     seats = len(flex_slots)
     eligible_positions = {pos for slot in flex_slots for pos in SLOT_ELIGIBILITY[slot]}
-    candidates = _ranked(
-        [pid for pos in eligible_positions for pid in by_position[pos][:seats]], points
-    )
+    # m seats use at most m players, so nobody below his position's top m is ever needed.
     position_of = {pid: pos for pos in eligible_positions for pid in by_position[pos][:seats]}
-    # Candidate indices each seat could take, best player first.
-    options = [
-        [i for i, pid in enumerate(candidates) if position_of[pid] in SLOT_ELIGIBILITY[slot]]
-        for slot in flex_slots
-    ]
+    seated: list[str | None] = [None] * seats
 
-    best_total = -1.0
-    best_pick: list[str | None] = [None] * seats
-    pick: list[str | None] = [None] * seats
-    used: set[int] = set()
+    def seat(player_id: str, visited: set[int]) -> bool:
+        """Seat the player, moving others to another seat they can fill if that's needed."""
+        options = [
+            i
+            for i, slot in enumerate(flex_slots)
+            if i not in visited and position_of[player_id] in SLOT_ELIGIBILITY[slot]
+        ]
+        for i in options:
+            if seated[i] is None:
+                seated[i] = player_id
+                return True
+        for i in options:
+            if i in visited:  # a deeper call already found this seat can't be freed
+                continue
+            visited.add(i)
+            occupant = seated[i]
+            if occupant is not None and seat(occupant, visited):
+                seated[i] = player_id
+                return True
+        return False
 
-    def search(seat: int, running: float, floor: int) -> None:
-        nonlocal best_total, best_pick
-        if seat == seats:
-            if running > best_total + _TIE_EPSILON:
-                best_total = running
-                best_pick = list(pick)
-            return
-        # Seats with the same slot code are interchangeable, so only look at increasing
-        # candidate indices across them; otherwise every permutation is searched.
-        same_as_previous = seat > 0 and flex_slots[seat] == flex_slots[seat - 1]
-        free = [i for i in options[seat] if i not in used and (not same_as_previous or i > floor)]
-        if not free:
-            pick[seat] = None
-            search(seat + 1, running, floor)
-            return
-        for i in free:
-            used.add(i)
-            pick[seat] = candidates[i]
-            search(seat + 1, running + points[candidates[i]], i)
-            used.discard(i)
-        pick[seat] = None
-
-    search(0, 0.0, -1)
-    return best_pick
+    full: set[str] = set()
+    for player_id in _ranked(list(position_of), points):
+        # Once one player at a position can't be seated, no later one at it can be either.
+        if position_of[player_id] not in full and not seat(player_id, set()):
+            full.add(position_of[player_id])
+    return seated
 
 
 def season_lineup(

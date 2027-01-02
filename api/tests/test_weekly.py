@@ -69,16 +69,31 @@ def test_the_model_is_published_for_the_season_being_played() -> None:
 
 @pytest.mark.parametrize(
     ("season_type", "week", "expected"),
-    [("pre", 3, True), ("regular", 17, True), ("regular", 18, False), ("post", 1, False)],
+    [("pre", 3, 0), ("regular", 17, 17), ("regular", 18, 18), ("post", 1, None), ("off", 0, None)],
 )
-def test_the_update_runs_from_preseason_through_week_17(
-    season_type: str, week: int, expected: bool
-) -> None:
-    assert weekly.in_season(state(season_type, week)) is expected
+def test_the_week_to_update_for(season_type: str, week: int, expected: int | None) -> None:
+    assert weekly.week_of(state(season_type, week)) == expected
+
+
+def names_run(week: int) -> set[str]:
+    ran = Calls()
+    jobs = [
+        weekly.Job(j.name, ran, (j.name,), j.first_week, j.last_week) for j in weekly.jobs_for(2027)
+    ]
+    weekly.run_jobs(jobs, week=week)
+    return {name for (name,) in ran.calls}
+
+
+def test_week_18_still_collects_week_17s_points_but_no_new_projections() -> None:
+    assert names_run(18) == {"players", "results", "injuries", "usage", "leagues", "trades"}
+
+
+def test_preseason_skips_everything_that_needs_a_game_or_a_practice_report() -> None:
+    assert names_run(0) == {"players", "projections", "results", "leagues", "trades"}
 
 
 def test_after_the_season_nothing_is_downloaded(monkeypatch: pytest.MonkeyPatch) -> None:
-    sleeper = FakeSleeper({NFL_STATE_PATH: nfl_state(week=18)})
+    sleeper = FakeSleeper({NFL_STATE_PATH: {**nfl_state(), "season_type": "post"}})
     monkeypatch.setattr(ingest_cli, "open_client", lambda: make_client(sleeper))
     monkeypatch.setattr(ingest_cli, "configure_logging", lambda: None)
     ran = Calls()

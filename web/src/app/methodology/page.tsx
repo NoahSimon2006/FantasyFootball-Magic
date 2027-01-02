@@ -160,11 +160,45 @@ export default function MethodologyPage() {
             ]}
           />
           <p className="mt-4">
+            The bigger test was less kind. On 5,325 trades from the whole 2026
+            season, the first version was right 60.3% of the time against 56.9%
+            for season averages, and it failed one of the two checks we set
+            beforehand: its percentages were too cautious. We adjusted them
+            afterwards. The 2,920 trades above are the ones made once we had
+            saved projections, so all three methods could be compared.
+          </p>
+          <p className="mt-4">
             Three things to know about these numbers. The percentages were
             adjusted using trades that include these ones, so next season is
             their first fully fair test. Projections may be a little better than
             they look here, because we only had ones saved in mid-October. And
             weeks 1 and 17 weren&apos;t tested at all.
+          </p>
+        </Section>
+
+        <Section title="How good our team rankings are">
+          <p>
+            We ranked every team in 398 randomly drawn leagues by its week 6
+            roster, then checked who could have scored the most in weeks 7 to
+            14. Our ranking did slightly better than adding up trade value. It
+            did worse than simply looking at who had scored the most points so
+            far. So treat a team&apos;s rank as a look at its roster, and its
+            points so far as the better guide to what comes next.
+          </p>
+          <AccuracyTable
+            caption="How well each ranking matched the rest of the season (1 is perfect, 0 is random)"
+            head={["Ranking", "Match"]}
+            rows={[
+              ["Points scored so far", "0.49"],
+              ["Ours: best projected lineup", "0.43"],
+              ["Total trade value", "0.42"],
+            ]}
+          />
+          <p className="mt-4">
+            We planned this comparison in October but rebuilt the rosters
+            afterwards from Sleeper&apos;s records. Our projections were saved
+            before most of week 6 was played, while the points include all of
+            it, which helps the points a little.
           </p>
         </Section>
 

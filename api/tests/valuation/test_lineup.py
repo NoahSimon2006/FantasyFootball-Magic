@@ -308,6 +308,14 @@ def test_exact_lineup_equals_brute_force_on_random_rosters() -> None:
         assert lineup.total == brute_force_total(points, slots), (case, points, slots)
 
 
+def test_a_league_with_a_dozen_flex_seats_is_solved_without_trying_every_lineup() -> None:
+    # Trying every assignment here takes hours, so this test hangs if the search comes back.
+    # 15 each of RB/WR/TE score 1..45, and 12 FLEX seats take anyone: 45 + 44 + ... + 34 = 474.
+    points = {f"{('RB', 'WR', 'TE')[i % 3]}{i}": float(i) for i in range(1, 46)}
+
+    assert best(points, {"FLEX": 12}).total == 474.0
+
+
 def test_random_lineups_are_legal_and_account_for_every_player() -> None:
     rng = random.Random(7)
     for case in range(CASES):

@@ -26,6 +26,10 @@ from app.valuation.outcome import OUTCOME_FIRST_WEEK
 
 logger = logging.getLogger("weekly")
 
+PRESEASON = 0
+# The week after the last fantasy week still runs, or that week's points would never be stored.
+LAST_WEEK = LAST_FANTASY_WEEK + 1
+
 Run = Callable[[Sequence[str]], int]  # takes command-line arguments, returns an exit code
 
 
@@ -34,22 +38,24 @@ class Job:
     name: str
     run: Run
     arguments: tuple[str, ...]
-    first_week: int = 1  # before this week there are no games for the job to read
+    first_week: int = PRESEASON  # before this week there is nothing for the job to read
+    last_week: int = LAST_WEEK
 
 
 def jobs_for(season: int) -> list[Job]:
     """In order of how much the site needs them, so a run cut short has done the most."""
     return [
         Job("players", ingest_cli.main, ("players",)),
-        Job("projections", ingest_cli.main, ("projections",)),
+        Job("projections", ingest_cli.main, ("projections",), last_week=LAST_FANTASY_WEEK),
         Job("results", ingest_cli.main, ("results",)),
-        Job("injuries", ingest_cli.main, ("injuries",)),
+        Job("injuries", ingest_cli.main, ("injuries",), first_week=1),
         Job("usage", ingest_cli.main, ("usage",), first_week=2),
         Job(
             "trained model",
             model_cli.main,
             ("publish", "--season", str(season)),
             first_week=OUTCOME_FIRST_WEEK,
+            last_week=LAST_FANTASY_WEEK,
         ),
         # Only the yearly accuracy test reads these two, and they take the most requests.
         Job("leagues", ingest_cli.main, ("crawl",)),
@@ -65,16 +71,19 @@ def main() -> int:
     except SleeperError as exc:
         logger.error("weekly update not started: Sleeper didn't say what week it is | %s", exc)
         return 1
-    if not in_season(state):
+    week = week_of(state)
+    if week is None:
         logger.info("nothing to update: the %d fantasy season isn't being played", state.season)
         return 0
-    return run_jobs(jobs_for(state.season), week=state.regular_season_week)
+    return run_jobs(jobs_for(state.season), week=week)
 
 
-def in_season(state: NflState) -> bool:
-    """Preseason counts: week 1 is valued from projections before anyone has played."""
-    playing = state.season_type in ("pre", "regular")
-    return playing and state.regular_season_week <= LAST_FANTASY_WEEK
+def week_of(state: NflState) -> int | None:
+    """The week to update for, or None once there is nothing left to collect. Preseason counts:
+    week 1 is valued from projections before anyone has played."""
+    if state.season_type == "pre":
+        return PRESEASON
+    return state.regular_season_week if state.season_type == "regular" else None
 
 
 def run_jobs(jobs: Sequence[Job], *, week: int) -> int:
@@ -84,6 +93,9 @@ def run_jobs(jobs: Sequence[Job], *, week: int) -> int:
     for job in jobs:
         if week < job.first_week:
             results.append(f"{job.name}: skipped until week {job.first_week}")
+            continue
+        if week > job.last_week:
+            results.append(f"{job.name}: skipped after week {job.last_week}")
             continue
         logger.info("starting %s", job.name)
         started = time.monotonic()
