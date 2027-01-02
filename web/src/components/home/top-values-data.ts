@@ -7,7 +7,7 @@ import { API_TIMEOUT_MS, readApi, type Outcome } from "@/lib/api/read-api";
 export type TopValuesResult = Outcome<ValuesResponse>;
 
 /** How many players the home page shows. */
-export const TOP_VALUES_LIMIT = 10;
+const TOP_VALUES_LIMIT = 10;
 
 /** The top players from GET /api/v1/values in the default format. Never throws; tests pass a fake client. */
 export function fetchTopValues(client: ApiClient): Promise<TopValuesResult> {

@@ -50,6 +50,14 @@ Interactive docs at `/docs` when the API is running. The website calls it throug
 | `GET /api/v1/health` | Liveness check |
 | `GET /api/v1/health/ready` | Readiness check: the API can reach its database |
 
+## Security
+
+- **Bots:** trade evaluation allows 30 requests a minute per visitor and 600 in total. Over that, the API answers 429 with a `Retry-After` header. Both numbers are settings (`api/example.env`). Counts are kept in memory, so they cover one API process.
+- **Secrets:** settings come from environment variables or `api/.env`, which is never committed, and passwords and keys are masked if the settings are ever printed. No key reaches the browser.
+- **HTTPS:** the website refuses to build or start if `API_BASE_URL` is plain http, unless the API is on the same machine. Every page sends HSTS and a few other security headers.
+
+The site isn't deployed yet. Whatever hosts it must redirect http to https and replace the `X-Forwarded-For` header visitors send (otherwise a bot can fake its address and only the total limit applies), and a hosted database needs `sslmode=require`.
+
 ## Run it locally
 
 Prerequisites: [Docker Desktop](https://www.docker.com/products/docker-desktop/), [uv](https://docs.astral.sh/uv/), and Node.js 24.

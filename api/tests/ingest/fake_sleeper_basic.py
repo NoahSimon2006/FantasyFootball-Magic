@@ -111,6 +111,5 @@ def nfl_state(*, season: int = 2026, week: int = 6) -> dict[str, Any]:
         "season": str(season),
         "previous_season": str(season - 1),
         "week": week,
-        "display_week": week,
         "leg": week,
     }

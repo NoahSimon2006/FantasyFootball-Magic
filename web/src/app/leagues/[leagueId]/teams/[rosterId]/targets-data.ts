@@ -11,7 +11,7 @@ import type { components } from "@/lib/api/schema";
 export type TradeTargets = components["schemas"]["TradeTargetsResponse"];
 
 /** How many suggestions the team page asks for. */
-export const TARGETS_LIMIT = 5;
+const TARGETS_LIMIT = 5;
 
 const LABEL =
   "GET /api/v1/sleeper/leagues/{league_id}/teams/{roster_id}/targets";

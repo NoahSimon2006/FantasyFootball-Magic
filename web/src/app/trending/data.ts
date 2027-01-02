@@ -13,7 +13,7 @@ import { formatToQuery } from "@/lib/league-format";
 import type { TrendingQuery } from "./query";
 
 /** Players per list. */
-export const TRENDING_LIMIT = 10;
+const TRENDING_LIMIT = 10;
 
 export type TrendingResult = Outcome<TrendingData>;
 

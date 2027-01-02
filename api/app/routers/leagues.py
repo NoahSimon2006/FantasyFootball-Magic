@@ -2,10 +2,11 @@ import logging
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Depends, Path, Query
 
 from app.deps import DbSession, Sleeper
 from app.errors import ApiError, error_responses
+from app.rate_limit import limit_evaluations
 from app.schemas.leagues import (
     LeagueAnalysisResponse,
     LeagueTradeRequest,
@@ -133,7 +134,8 @@ def waiver_pickups(
 @router.post(
     "/sleeper/leagues/{league_id}/trades/evaluate",
     response_model=LeagueTradeResponse,
-    responses=error_responses(404, 503),
+    responses=error_responses(404, 429, 503),
+    dependencies=[Depends(limit_evaluations)],
 )
 def evaluate_trade_in_league(
     sleeper: Sleeper, db: DbSession, league_id: LeagueId, body: LeagueTradeRequest

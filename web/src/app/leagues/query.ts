@@ -4,7 +4,7 @@
 type SearchParamValue = string | string[] | undefined;
 
 /** The API's own rule for a Sleeper username (letters, digits, underscores; up to 40). */
-export const USERNAME_PATTERN = /^[A-Za-z0-9_]{1,40}$/;
+const USERNAME_PATTERN = /^[A-Za-z0-9_]{1,40}$/;
 
 /** The same rule as an HTML `pattern` attribute, so browsers check it before submitting. */
 export const USERNAME_INPUT_PATTERN = "[A-Za-z0-9_]{1,40}";

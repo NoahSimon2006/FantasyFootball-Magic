@@ -18,7 +18,7 @@ import type { PlayerRef } from "./trade-rules";
 /** Search once typing pauses this long: one request per pause, not one per keystroke. */
 export const SEARCH_DEBOUNCE_MS = 250;
 /** The API's minimum query length for GET /api/v1/players. */
-export const MIN_QUERY_LENGTH = 2;
+const MIN_QUERY_LENGTH = 2;
 const RESULT_LIMIT = 8;
 /** The API's limit on `prefer`. Rosters are about half this at most. */
 const MAX_PREFERRED = 60;

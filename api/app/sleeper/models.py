@@ -17,7 +17,6 @@ class NflState(BaseModel):
     week: int
     season_type: str  # "pre" | "regular" | "post" | "off"
     previous_season: int
-    display_week: int
 
     @property
     def regular_season_week(self) -> int:
@@ -41,7 +40,6 @@ class LeagueSettings(BaseModel):
     type: int | None = None
     trade_deadline: int | None = None
     best_ball: int | None = None  # 1 = best ball (no weekly lineup decisions)
-    playoff_week_start: int | None = None  # first playoff week; the regular season ends before it
 
 
 class SleeperLeague(BaseModel):
@@ -99,8 +97,6 @@ class RosterSettings(BaseModel):
     ties: int = 0
     fpts: int = 0
     fpts_decimal: int = 0
-    fpts_against: int = 0
-    fpts_against_decimal: int = 0
     # "Max points for": the points of each week's best possible lineup, summed. Missing in
     # some leagues, so optional.
     ppts: int | None = None

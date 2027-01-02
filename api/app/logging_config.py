@@ -6,20 +6,23 @@ serves. Usernames are never logged, so the path is rewritten before the line is 
 
 import logging
 import re
+from urllib.parse import quote, unquote
 
 # Everything between /sleeper/users/ and the end of the path is treated as the username, not
-# just one segment: uvicorn logs the decoded path, so a username sent as "a%2Fb" shows up as
-# "a/b". A final /leagues is kept, so the log still says which endpoint was called.
-_USERNAME_IN_PATH = re.compile(
-    r"(/sleeper/+users/)[^?]*?(/leagues/?)?(?=\?|$)",
-    re.IGNORECASE,
-)
+# just one segment: a username sent as "a%2Fb" decodes to "a/b". A final /leagues is kept, so
+# the log still says which endpoint was called.
+_USERNAME_IN_PATH = re.compile(r"(/sleeper/+users/).*?(/leagues/?)?\Z", re.IGNORECASE | re.DOTALL)
 
 
 def _redact(value: object) -> object:
     if not isinstance(value, str):
         return value
-    return _USERNAME_IN_PATH.sub(r"\1<redacted>\2", value)
+    # uvicorn logs the path as it was sent, but routes match the decoded one, so
+    # "/sleep%65r/users/name" must be recognized too. Re-encoding keeps a decoded line break
+    # from starting a fake log line.
+    path, mark, query = value.partition("?")
+    redacted, matches = _USERNAME_IN_PATH.subn(r"\1<redacted>\2", unquote(path))
+    return quote(redacted, safe="/<>") + mark + query if matches else value
 
 
 class RedactUsernames(logging.Filter):

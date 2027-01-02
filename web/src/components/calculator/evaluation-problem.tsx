@@ -26,7 +26,7 @@ function playersNamedIn(message: string, picks: TradePicks): PlayerRef[] {
   );
 }
 
-export function describeProblem(
+function describeProblem(
   problem: EvaluationProblem,
   picks: TradePicks,
 ): ProblemCopy {
@@ -51,6 +51,12 @@ export function describeProblem(
         retry: false,
       };
     }
+    case "rate-limited":
+      return {
+        title: "Too many evaluations right now",
+        body: "There's a limit on how many trades can be evaluated each minute. Your trade stays here. Wait a minute, then try again.",
+        retry: true,
+      };
     case "rejected":
       return {
         title: "This trade can't be evaluated",

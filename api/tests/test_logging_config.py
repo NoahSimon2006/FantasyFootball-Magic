@@ -4,6 +4,7 @@ import io
 import logging
 import logging.config
 from collections.abc import Iterator
+from urllib.parse import quote
 
 import pytest
 from uvicorn.config import LOGGING_CONFIG
@@ -40,10 +41,11 @@ def configure_uvicorn(logger: logging.Logger) -> io.StringIO:
 
 
 def log_request(logger: logging.Logger, path: str, query: bytes = b"") -> None:
-    """Log one request with the format, args and path quoting uvicorn uses. `path` is the
-    decoded path, which is what the ASGI scope holds."""
+    """Log one request with the format, args and path uvicorn uses. `path` is the decoded path;
+    an already encoded one goes through unchanged."""
+    raw_path = quote(path, safe="/%").encode()
     full_path = get_path_with_query_string(
-        {"type": "http", "path": path, "query_string": query}  # type: ignore[typeddict-item]
+        {"type": "http", "raw_path": raw_path, "query_string": query}  # type: ignore[typeddict-item]
     )
     logger.info('%s - "%s %s HTTP/%s" %d', "127.0.0.1:5000", "GET", full_path, "1.1", 200)
 
@@ -62,6 +64,10 @@ def log_request(logger: logging.Logger, path: str, query: bytes = b"") -> None:
         (f"{USERS}/a/secretname/leagues", b"", f"{USERS}/<redacted>/leagues"),
         (f"{USERS}/a/leagues/secretname", b"", f"{USERS}/<redacted>"),
         (f"{USERS}//secretname/leagues", b"", f"{USERS}/<redacted>/leagues"),
+        # routes match the decoded path, so these reach the endpoint as well
+        ("/api/v1/sleep%65r/users/secretname/leagues", b"", f"{USERS}/<redacted>/leagues"),
+        ("/api/v1/sleeper%2Fusers/secretname", b"", f"{USERS}/<redacted>"),
+        ("/%0Afake/sleeper/users/secretname", b"", "/%0Afake/sleeper/users/<redacted>"),
         (
             "/API/v1/Sleeper//Users/secretname/leagues",
             b"",

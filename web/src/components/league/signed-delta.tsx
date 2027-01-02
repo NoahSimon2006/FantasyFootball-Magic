@@ -1,7 +1,7 @@
 import { formatSignedPoints } from "@/components/rankings/format";
 
 /** Rise = blue, fall = orange (design direction §3); zero stays ink. Text is never colour alone. */
-export function deltaTone(change: number): string {
+function deltaTone(change: number): string {
   if (change > 0) return "text-rise";
   if (change < 0) return "text-fall";
   return "text-ink-muted";

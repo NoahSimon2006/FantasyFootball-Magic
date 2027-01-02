@@ -23,7 +23,7 @@ export const HEAT_STEPS = [
  * scores the extremes reach about ±1.6σ, so every step gets used; with a normal spread
  * roughly 20% of teams land in each outer band (|z| ≥ 1.25 → ~21% across both sides).
  */
-export const HEAT_EDGES = [0.25, 0.75, 1.25] as const;
+const HEAT_EDGES = [0.25, 0.75, 1.25] as const;
 
 /**
  * The ramp step for a z-score. Symmetric: `heatStep(-z) === -heatStep(z)`. NaN maps to 0

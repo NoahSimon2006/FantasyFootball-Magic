@@ -7,7 +7,7 @@ import { MESSAGE_CLASSES, PANEL_LIST_CLASSES } from "@/components/ui/styles";
 import type { Grade, GradePosition, Team } from "./types";
 
 /** The starting groups drawn as strips. BENCH is trade value, not pts/wk, so it isn't one. */
-export const STRIP_POSITIONS = [
+const STRIP_POSITIONS = [
   "QB",
   "RB",
   "WR",
@@ -19,7 +19,7 @@ export function rankLabel(grade: Pick<Grade, "rank" | "tied" | "of">): string {
   return `${ordinal(grade.rank, grade.tied)} of ${grade.of}`;
 }
 
-export interface StripDot {
+interface StripDot {
   rosterId: number;
   manager: string;
   score: number;

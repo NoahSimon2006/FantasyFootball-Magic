@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 from app.db.models import (
     InjuryReport,
     League,
-    LeagueRosterSnapshot,
     Player,
     PlayerOutlookRow,
     PlayerWeekPoints,
@@ -227,37 +226,6 @@ def add_schedule(session: Session, games: Mapping[str, str], *, season: int = SE
 def add_validation_league(session: Session, league_id: str) -> None:
     """Put an existing league (see `add_league`) into the grade-validation sample."""
     session.add(ValidationLeague(league_id=league_id, reason="test sample"))
-    session.flush()
-
-
-def add_roster_snapshot(
-    session: Session,
-    day: date,
-    league_id: str,
-    roster_id: int,
-    *,
-    players: tuple[str, ...] = (),
-    starters: tuple[str, ...] = (),
-    record: tuple[int, int, int] = (0, 0, 0),
-    points_for: float = 0.0,
-    max_points_for: float | None = None,
-) -> None:
-    """One roster of `league_id` as it stood on `day`. `record` is (wins, losses, ties)."""
-    wins, losses, ties = record
-    session.add(
-        LeagueRosterSnapshot(
-            snapshot_date=day,
-            league_id=league_id,
-            roster_id=roster_id,
-            players=list(players),
-            starters=list(starters),
-            wins=wins,
-            losses=losses,
-            ties=ties,
-            points_for=points_for,
-            max_points_for=max_points_for,
-        )
-    )
     session.flush()
 
 

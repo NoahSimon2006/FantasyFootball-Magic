@@ -11,7 +11,7 @@ import type { components } from "@/lib/api/schema";
 export type Waivers = components["schemas"]["WaiverResponse"];
 
 /** How many pickups the team page asks for. */
-export const WAIVERS_LIMIT = 5;
+const WAIVERS_LIMIT = 5;
 
 const LABEL =
   "GET /api/v1/sleeper/leagues/{league_id}/teams/{roster_id}/waivers";

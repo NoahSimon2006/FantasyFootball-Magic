@@ -18,6 +18,8 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from app.rate_limit import evaluations
+
 # 127.0.0.1 and connect_timeout, never "localhost": see tasks/lessons.md (IPv6 hang).
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -52,6 +54,12 @@ def _no_snapshot_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     """Turn the process-wide snapshot cache off: tests reuse the same dates with different
     rows, so one test's snapshot would otherwise answer the next test's request."""
     monkeypatch.setattr("app.services.values._snapshots.ttl", 0.0)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limit() -> None:
+    """Every test posts from the same address, so together they would hit the limit."""
+    evaluations.reset()
 
 
 @pytest.fixture(scope="session")

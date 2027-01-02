@@ -61,12 +61,12 @@ describe("createApiClient", () => {
   });
 
   it("uses the API_BASE_URL env var when no baseUrl is passed", async () => {
-    vi.stubEnv("API_BASE_URL", "http://api.example:9000");
+    vi.stubEnv("API_BASE_URL", "https://api.example:9000");
     const { fetch, requests } = fakeFetch({ status: "ok" });
 
     await createApiClient({ fetch }).GET("/api/v1/health");
 
-    expect(requests[0]?.url).toBe("http://api.example:9000/api/v1/health");
+    expect(requests[0]?.url).toBe("https://api.example:9000/api/v1/health");
   });
 
   it.each([

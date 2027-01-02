@@ -3,7 +3,7 @@ import type { ApiClient } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 
 export type LeagueTrade = components["schemas"]["LeagueTradeResponse"];
-export type LeagueTradeRequest = components["schemas"]["LeagueTradeRequest"];
+type LeagueTradeRequest = components["schemas"]["LeagueTradeRequest"];
 
 /** A trade between two rosters: `give` leaves roster `a` for `b`, `get` comes back. */
 export interface LeagueTradeSelection {
@@ -28,9 +28,7 @@ export type LeagueTradeOutcome =
 const EVALUATE_TIMEOUT_MS = 15_000;
 
 /** The API's body: each roster names what it RECEIVES, as the calculator does. */
-export function leagueTradeBody(
-  selection: LeagueTradeSelection,
-): LeagueTradeRequest {
+function leagueTradeBody(selection: LeagueTradeSelection): LeagueTradeRequest {
   return {
     roster_a: selection.a,
     roster_b: selection.b,
@@ -67,6 +65,12 @@ function problemFor(status: number, body: unknown): LeagueTradeProblem {
       return {
         title: "Sleeper isn’t answering",
         body: "The rosters come from Sleeper, and it didn’t respond in time. Evaluate again in a minute.",
+        retry: true,
+      };
+    case "RATE_LIMITED":
+      return {
+        title: "Too many evaluations right now",
+        body: "There’s a limit on how many trades can be evaluated each minute. Your trade stays here. Wait a minute, then evaluate again.",
         retry: true,
       };
     case "VALIDATION_ERROR":

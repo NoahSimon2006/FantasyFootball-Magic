@@ -3,10 +3,8 @@
 // on both sides (api/tests/test_openapi_contract.py, schema.test.ts) fail while they're stale.
 import createClient, { type Client, type ClientOptions } from "openapi-fetch";
 
+import { apiBaseUrl } from "./base-url";
 import type { paths } from "./schema";
-
-/** The local FastAPI server. 127.0.0.1, not "localhost", which hangs on this Windows setup. */
-const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
 
 /** A client whose paths, parameters, and responses are all typed from the API's schema. */
 export type ApiClient = Client<paths>;
@@ -19,8 +17,7 @@ export interface ApiClientOptions {
 }
 
 export function createApiClient({
-  // `||`, not `??`, so an empty `API_BASE_URL=` line counts as unset.
-  baseUrl = process.env.API_BASE_URL || DEFAULT_API_BASE_URL,
+  baseUrl = apiBaseUrl(),
   // Look the global fetch up on each request rather than letting openapi-fetch capture it
   // once: Next.js swaps in its own instrumented fetch on the server, and a reference taken
   // before that swap would silently bypass it.

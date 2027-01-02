@@ -19,11 +19,8 @@ export type PlayerValue = Schemas["PlayerValueOut"];
 /** What a trade does to one team's lineup and league ranks. */
 export type LineupImpactOut = Schemas["LineupImpactOut"];
 export type Notice = Schemas["NoticeOut"];
-/** The API's single error body, `{"error": {"code", "message"}}`. */
-export type ApiErrorBody = Schemas["ErrorResponse"];
 
 export type GradePosition = Grade["position"];
-export type NoticeCode = Notice["code"];
 export type LeagueKind = LeagueSummary["kind"];
 export type RosterRole = RosterPlayer["role"];
 
@@ -42,7 +39,7 @@ export const GRADE_POSITIONS = [
  * keep it in step with that table. (The API can also answer NOT_FOUND / HTTP_<status> for
  * unknown routes and LEAGUE_ANALYSIS_FAILED as a fallback; pages treat those as generic.)
  */
-export const API_ERROR_CODES = [
+const API_ERROR_CODES = [
   "VALIDATION_ERROR",
   "PLAYER_NOT_FOUND",
   "SLEEPER_USER_NOT_FOUND",

@@ -174,6 +174,19 @@ describe("TradeCalculator", () => {
     expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
   });
 
+  it("asks for a minute's wait when the evaluation limit is hit", async () => {
+    renderCalculator(() =>
+      apiErrorResponse(429, "RATE_LIMITED", "Too many trade evaluations."),
+    );
+
+    await buildTradeAndEvaluate();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Too many evaluations right now",
+    );
+    expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+  });
+
   it("explains a refused trade (422) in words, without a retry", async () => {
     renderCalculator(() =>
       apiErrorResponse(

@@ -54,7 +54,7 @@ function percent(share: number): string {
 }
 
 /** "QB 18%, RB 41%, WR 33%, TE 8%": the bar as text, for screen readers. */
-export function describeComposition(segments: readonly Segment[]): string {
+function describeComposition(segments: readonly Segment[]): string {
   return segments
     .map(({ position, share }) => `${position} ${percent(share)}`)
     .join(", ");

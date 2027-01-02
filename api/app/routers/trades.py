@@ -1,7 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.deps import DbSession
 from app.errors import ApiError, error_responses
+from app.rate_limit import limit_evaluations
 from app.routers.values import format_out, values_or_503
 from app.schemas.trades import TradeEvaluateRequest, TradeEvaluationResponse, TradeSideOut
 from app.services.explain import build_drivers
@@ -14,7 +15,12 @@ from app.valuation.trade import SideValue, UnknownPlayerError, evaluate_trade
 router = APIRouter(tags=["trades"], responses=error_responses(404, 422, 503))
 
 
-@router.post("/trades/evaluate", response_model=TradeEvaluationResponse)
+@router.post(
+    "/trades/evaluate",
+    response_model=TradeEvaluationResponse,
+    responses=error_responses(429),
+    dependencies=[Depends(limit_evaluations)],
+)
 def evaluate(body: TradeEvaluateRequest, db: DbSession) -> TradeEvaluationResponse:
     """Who wins a trade under our values, and by how much."""
     fmt = league_format(teams=body.teams, ppr=body.ppr, superflex=body.superflex)

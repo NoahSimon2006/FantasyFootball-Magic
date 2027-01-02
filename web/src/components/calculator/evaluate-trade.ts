@@ -24,6 +24,8 @@ export type EvaluationProblem =
   | { kind: "values-unavailable" }
   /** 404 PLAYER_NOT_FOUND: a picked player isn't in the current value snapshot. */
   | { kind: "player-not-found"; message: string }
+  /** 429 RATE_LIMITED: too many evaluations this minute, from this visitor or everyone. */
+  | { kind: "rate-limited" }
   /** Any other 4xx in the API's error shape (e.g. 422 VALIDATION_ERROR). */
   | { kind: "rejected"; message: string }
   /** A 5xx in the API's error shape: the API answered, but failed. */
@@ -86,6 +88,7 @@ function classify(status: number, body: unknown): EvaluationProblem {
   if (apiError.code === "PLAYER_NOT_FOUND") {
     return { kind: "player-not-found", message: apiError.message };
   }
+  if (apiError.code === "RATE_LIMITED") return { kind: "rate-limited" };
   return status >= 500
     ? { kind: "server", message: apiError.message }
     : { kind: "rejected", message: apiError.message };

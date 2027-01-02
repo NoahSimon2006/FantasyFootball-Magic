@@ -1,14 +1,24 @@
 import type { NextConfig } from "next";
 
-// Where the FastAPI server runs; same default as src/lib/api/client.ts. `||` (not `??`) so an
-// empty `API_BASE_URL=` line counts as unset; 127.0.0.1 because "localhost" hangs on this
-// Windows setup. Trailing slashes are trimmed so the destination never has "//api".
-const API_BASE_URL = (
-  process.env.API_BASE_URL || "http://127.0.0.1:8000"
-).replace(/\/+$/, "");
+import { apiBaseUrl } from "./src/lib/api/base-url";
+
+const API_BASE_URL = apiBaseUrl();
+
+// Sent with every page. There is no script-src: Next.js puts inline scripts in its pages, and
+// allowing those safely needs a fresh nonce per request, which rules out prerendered pages.
+const SECURITY_HEADERS = [
+  // Use https for the next year. Browsers ignore this on plain http, so localhost still works.
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -18,6 +28,9 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
   // Browser code calls the API at the web app's own origin (`browserApi` in
   // src/lib/api/client.ts) and Next.js proxies those requests to FastAPI. Read when the
