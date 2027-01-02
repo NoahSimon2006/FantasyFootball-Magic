@@ -15,18 +15,21 @@ import {
 } from "./number-format";
 import { OutcomeEstimate } from "./outcome-estimate";
 import { PlayerContextSection } from "./player-context";
-import { TeamBadge } from "./team-badge";
-import { OTHER_SIDE, TEAM_NAME, type TradeSide } from "./trade-rules";
+import { TeamGives } from "./team-badge";
+import {
+  OTHER_SIDE,
+  TEAM_NAME,
+  type TeamNames,
+  type TradeSide,
+} from "./trade-rules";
 
 type Verdict = TradeEvaluation["verdict"];
 type Driver = TradeEvaluation["drivers"][number];
 type SideValues = TradeEvaluation["side_a"];
 
-const HEADLINE: Record<Verdict, string> = {
-  a: "Team A wins",
-  b: "Team B wins",
-  even: "Too close to call",
-};
+function headline(verdict: Verdict, names: TeamNames): string {
+  return verdict === "even" ? "Too close to call" : `${names[verdict]} wins`;
+}
 
 /**
  * Each valuation method in plain English. Keyed by the schema's `method` type, so a new
@@ -51,26 +54,31 @@ function isWorthless(evaluation: TradeEvaluation): boolean {
 }
 
 /** One sentence for screen readers when a verdict arrives. */
-export function verdictSummary(evaluation: TradeEvaluation): string {
+export function verdictSummary(
+  evaluation: TradeEvaluation,
+  names: TeamNames = TEAM_NAME,
+): string {
   if (isWorthless(evaluation)) {
     return `${NOTHING_TO_COMPARE}: neither side has any trade value.`;
   }
   const margin = formatPoints(evaluation.margin);
   return evaluation.verdict === "even"
     ? `Too close to call: the sides are ${margin} value points apart.`
-    : `${HEADLINE[evaluation.verdict]} by ${margin} value points.`;
+    : `${headline(evaluation.verdict, names)} by ${margin} value points.`;
 }
 
 /**
  * A trade verdict: who wins and by how much, the value each team gets, the reasons
  * (drivers), each player's numbers, and how the values were made. `stale` dims it when the
- * trade has changed since it was computed.
+ * trade has changed since it was computed. `names` says who the teams are in a synced league.
  */
 export function TradeResult({
   evaluation,
+  names = TEAM_NAME,
   stale = false,
 }: {
   evaluation: TradeEvaluation;
+  names?: TeamNames;
   stale?: boolean;
 }) {
   const headingId = useId();
@@ -96,9 +104,9 @@ export function TradeResult({
           <div>
             <h2
               id={headingId}
-              className="text-4xl leading-tight font-bold sm:text-5xl"
+              className="text-4xl leading-tight font-bold text-balance wrap-anywhere sm:text-5xl"
             >
-              {worthless ? NOTHING_TO_COMPARE : HEADLINE[verdict]}
+              {worthless ? NOTHING_TO_COMPARE : headline(verdict, names)}
             </h2>
             <p className="mt-1 text-sm font-medium">
               {describeFormat(evaluation.league_format)}
@@ -126,6 +134,7 @@ export function TradeResult({
           </p>
         ) : (
           <ValueBars
+            names={names}
             a={evaluation.side_a.adjusted_total}
             b={evaluation.side_b.adjusted_total}
           />
@@ -135,6 +144,8 @@ export function TradeResult({
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {/* With no value on either side, a "Value gap 0.0" reason would only repeat the headline. */}
         <Drivers
+          evaluation={evaluation}
+          names={names}
           drivers={
             worthless
               ? evaluation.drivers.filter(
@@ -143,12 +154,12 @@ export function TradeResult({
               : evaluation.drivers
           }
         />
-        <OutcomeEstimate evaluation={evaluation} />
+        <OutcomeEstimate evaluation={evaluation} names={names} />
       </div>
 
       <div className="grid items-start gap-4 md:grid-cols-2">
-        <SideTable side="a" values={givenBy(evaluation, "a")} />
-        <SideTable side="b" values={givenBy(evaluation, "b")} />
+        <SideTable side="a" names={names} values={givenBy(evaluation, "a")} />
+        <SideTable side="b" names={names} values={givenBy(evaluation, "b")} />
       </div>
 
       {unprojected ? (
@@ -159,7 +170,7 @@ export function TradeResult({
         </p>
       ) : null}
 
-      <PlayerContextSection evaluation={evaluation} />
+      <PlayerContextSection evaluation={evaluation} names={names} />
 
       <p className="max-w-prose pt-2 text-sm text-pretty text-ink-muted">
         {METHOD_DESCRIPTION[evaluation.method]} Projections as of{" "}
@@ -178,27 +189,36 @@ export function TradeResult({
 /**
  * What each team gets, as two bars on one scale: the larger side fills its track. The bars
  * are decorative; each row prints its number. They take the panel's text colour, so they
- * read on the accent and on a plain panel alike.
+ * read on the accent and on a plain panel alike. The rows share the figure's columns, so both
+ * bars start at the same place however long the names are.
  */
-function ValueBars({ a, b }: { a: number; b: number }) {
+function ValueBars({
+  a,
+  b,
+  names,
+}: {
+  a: number;
+  b: number;
+  names: TeamNames;
+}) {
   // Never 0: two worthless sides get no bars (see isWorthless).
   const larger = Math.max(a, b);
   const rows = [
-    { team: TEAM_NAME.a, value: a },
-    { team: TEAM_NAME.b, value: b },
-  ];
+    { side: "a", value: a },
+    { side: "b", value: b },
+  ] as const;
 
   return (
-    <figure className="mt-6 space-y-3 sm:mt-8">
+    <figure className="mt-6 grid gap-x-4 gap-y-3 sm:mt-8 sm:grid-cols-[fit-content(16rem)_1fr_auto]">
       <figcaption className="sr-only">
         Value each team gets, after the depth discount
       </figcaption>
-      {rows.map(({ team, value }) => (
+      {rows.map(({ side, value }) => (
         <div
-          key={team}
-          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 text-sm font-semibold sm:grid-cols-[6.5rem_1fr_6rem]"
+          key={side}
+          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 text-sm font-semibold sm:col-span-3 sm:grid-cols-subgrid"
         >
-          <span>{team} gets</span>
+          <span className="min-w-0 wrap-anywhere">{names[side]} gets</span>
           <span className="text-right sm:order-last">
             {formatPoints(value)} points
           </span>
@@ -217,7 +237,36 @@ function ValueBars({ a, b }: { a: number; b: number }) {
   );
 }
 
-function Drivers({ drivers }: { drivers: Driver[] }) {
+/**
+ * A driver in words. The API doesn't know who the teams are and writes "Team A", so the two
+ * market reasons that name a team are written here, from the same numbers.
+ */
+function driverText(
+  driver: Driver,
+  evaluation: TradeEvaluation,
+  names: TeamNames,
+): string {
+  const { kind, side, amount, label } = driver;
+  if (side === null) return label;
+  if (kind === "value_gap") {
+    return `${names[side]} gets ${formatPoints(amount)} more value points (${formatPercent(evaluation.margin_share)} of the larger side)`;
+  }
+  if (kind === "depth_adjustment") {
+    const { players } = side === "a" ? evaluation.side_a : evaluation.side_b;
+    return `The ${players.length} players ${names[side]} gets are discounted by ${formatPoints(amount)} points because extra players compete for starting spots`;
+  }
+  return label;
+}
+
+function Drivers({
+  drivers,
+  evaluation,
+  names,
+}: {
+  drivers: Driver[];
+  evaluation: TradeEvaluation;
+  names: TeamNames;
+}) {
   const headingId = useId();
   if (drivers.length === 0) return null;
 
@@ -236,8 +285,10 @@ function Drivers({ drivers }: { drivers: Driver[] }) {
             key={`${driver.kind}-${driver.side ?? "none"}-${index}`}
             className="flex flex-col items-start gap-1.5"
           >
-            <DriverChip driver={driver} />
-            <span className="text-sm text-pretty text-ink">{driver.label}</span>
+            <DriverChip driver={driver} names={names} />
+            <span className="text-sm text-pretty wrap-anywhere text-ink">
+              {driverText(driver, evaluation, names)}
+            </span>
           </li>
         ))}
       </ul>
@@ -249,7 +300,7 @@ function Drivers({ drivers }: { drivers: Driver[] }) {
  * Value gaps (who comes out ahead), depth discounts (an adjustment), and, for a trade inside
  * a league, lineup changes and forced roster drops each get their own chip.
  */
-function DriverChip({ driver }: { driver: Driver }) {
+function DriverChip({ driver, names }: { driver: Driver; names: TeamNames }) {
   if (driver.kind === "value_gap") {
     return (
       <Chip tone="info">
@@ -275,7 +326,7 @@ function DriverChip({ driver }: { driver: Driver }) {
       </Chip>
     );
   }
-  const team = driver.side !== null ? ` · ${TEAM_NAME[driver.side]}` : "";
+  const team = driver.side !== null ? ` · ${names[driver.side]}` : "";
   if (driver.kind === "lineup_change") {
     // A lineup can get worse, so the sign is printed either way (never colour alone).
     const sign = driver.amount > 0 ? "+" : driver.amount < 0 ? "−" : "";
@@ -308,15 +359,20 @@ function DriverChip({ driver }: { driver: Driver }) {
   );
 }
 
-function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
+function SideTable({
+  side,
+  names,
+  values,
+}: {
+  side: TradeSide;
+  names: TeamNames;
+  values: SideValues;
+}) {
   return (
     <div className={`${PANEL_CLASSES} p-5 sm:p-6`}>
       <table className="w-full text-sm">
         <caption className="mb-3 text-left text-lg font-semibold text-ink">
-          <span className="mr-2.5 inline-block align-middle">
-            <TeamBadge side={side} />
-          </span>
-          {TEAM_NAME[side]} gives
+          <TeamGives side={side} names={names} />
         </caption>
         <thead>
           <tr className="border-b border-rule text-xs text-ink-muted">
@@ -407,9 +463,9 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
             <th
               scope="row"
               colSpan={2}
-              className="pt-1 text-left font-semibold"
+              className="pt-1 text-left font-semibold wrap-anywhere"
             >
-              Worth to {TEAM_NAME[OTHER_SIDE[side]]}
+              Worth to {names[OTHER_SIDE[side]]}
             </th>
             <td className="pt-1 pl-2 text-right font-semibold">
               {formatPoints(values.adjusted_total)}

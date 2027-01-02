@@ -4,8 +4,8 @@ import { PANEL_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
 
 import { givenBy, type TradeEvaluation } from "./evaluate-trade";
 import { formatPercent, formatSnapshotDate } from "./number-format";
-import { TeamBadge } from "./team-badge";
-import { TEAM_NAME, type TradeSide } from "./trade-rules";
+import { TeamGives } from "./team-badge";
+import { TEAM_NAME, type TeamNames, type TradeSide } from "./trade-rules";
 
 type PlayerValue = TradeEvaluation["side_a"]["players"][number];
 type PlayerContext = TradeEvaluation["player_context"][number];
@@ -117,8 +117,10 @@ function teammateNote(teammate: Teammate): string | null {
  */
 export function PlayerContextSection({
   evaluation,
+  names = TEAM_NAME,
 }: {
   evaluation: TradeEvaluation;
+  names?: TeamNames;
 }) {
   const headingId = useId();
   const facts = new Map(
@@ -144,11 +146,13 @@ export function PlayerContextSection({
       <div className="mt-5 grid gap-8 md:grid-cols-2 md:gap-12">
         <SideFacts
           side="a"
+          names={names}
           players={givenBy(evaluation, "a").players}
           facts={facts}
         />
         <SideFacts
           side="b"
+          names={names}
           players={givenBy(evaluation, "b").players}
           facts={facts}
         />
@@ -176,22 +180,20 @@ export function PlayerContextSection({
 
 function SideFacts({
   side,
+  names,
   players,
   facts,
 }: {
   side: TradeSide;
+  names: TeamNames;
   players: readonly PlayerValue[];
   facts: ReadonlyMap<string, PlayerContext>;
 }) {
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="min-w-0">
-      <h4
-        id={headingId}
-        className="flex items-center gap-2.5 font-semibold text-ink"
-      >
-        <TeamBadge side={side} />
-        {TEAM_NAME[side]} gives
+      <h4 id={headingId} className="font-semibold text-ink">
+        <TeamGives side={side} names={names} />
       </h4>
       <ul className="mt-2 divide-y divide-rule">
         {players.length === 0 ? (

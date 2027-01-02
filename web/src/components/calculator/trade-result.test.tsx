@@ -100,6 +100,14 @@ describe("TradeResult", () => {
     render(
       <TradeResult
         evaluation={makeEvaluation({
+          side_b: {
+            players: [
+              makePlayerValue({ player_id: "1" }),
+              makePlayerValue({ player_id: "2" }),
+            ],
+            raw_total: 54.2,
+            adjusted_total: 50,
+          },
           drivers: [
             {
               kind: "value_gap",
@@ -123,7 +131,7 @@ describe("TradeResult", () => {
     expect(within(why).getByText("Depth discount −4.2")).toBeInTheDocument();
     expect(
       within(why).getByText(
-        "The 2 players Team B gets are discounted by 4.2 points",
+        /^The 2 players Team B gets are discounted by 4.2 points/,
       ),
     ).toBeInTheDocument();
   });

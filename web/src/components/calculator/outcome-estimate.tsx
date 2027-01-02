@@ -7,7 +7,7 @@ import { PANEL_CLASSES, TEXT_LINK_CLASSES } from "@/components/ui/styles";
 
 import type { TradeEvaluation } from "./evaluate-trade";
 import { formatPoints } from "./number-format";
-import { TEAM_NAME, type TradeSide } from "./trade-rules";
+import { TEAM_NAME, type TeamNames, type TradeSide } from "./trade-rules";
 
 type Outcome = TradeEvaluation["outcome_estimate"];
 
@@ -25,8 +25,10 @@ function formatChance(chance: number): string {
  */
 export function OutcomeEstimate({
   evaluation,
+  names = TEAM_NAME,
 }: {
   evaluation: TradeEvaluation;
+  names?: TeamNames;
 }) {
   const headingId = useId();
   const outcome = evaluation.outcome_estimate;
@@ -42,7 +44,7 @@ export function OutcomeEstimate({
         </h3>
         <Chip tone="info">Experimental</Chip>
       </div>
-      <Estimate evaluation={evaluation} outcome={outcome} />
+      <Estimate evaluation={evaluation} outcome={outcome} names={names} />
     </section>
   );
 }
@@ -50,9 +52,11 @@ export function OutcomeEstimate({
 function Estimate({
   evaluation,
   outcome,
+  names,
 }: {
   evaluation: TradeEvaluation;
   outcome: Outcome;
+  names: TeamNames;
 }) {
   const {
     win_probability_a: chanceA,
@@ -83,21 +87,21 @@ function Estimate({
 
   return (
     <>
-      <p className="mt-3 text-xl font-semibold text-balance text-ink">
+      <p className="mt-3 text-xl font-semibold text-balance wrap-anywhere text-ink">
         {coinFlip
           ? "Close to a coin flip"
-          : `${TEAM_NAME[favorite]} is ${formatChance(chance)} likely to come out ahead`}
+          : `${names[favorite]} is ${formatChance(chance)} likely to come out ahead`}
       </p>
       <p className="mt-2 max-w-prose text-sm text-pretty text-ink-muted">
         {coinFlip
-          ? `It gives ${TEAM_NAME[favorite]} a ${formatChance(chance)} chance. `
+          ? `It gives ${names[favorite]} a ${formatChance(chance)} chance. `
           : null}
         Expected points above a free agent, weeks {outcome.from_week} to{" "}
-        {outcome.through_week}: Team A gets{" "}
+        {outcome.through_week}: {names.a} gets{" "}
         <span className="font-semibold text-ink">
           {formatPoints(expectedA)}
         </span>
-        , Team B gets{" "}
+        , {names.b} gets{" "}
         <span className="font-semibold text-ink">
           {formatPoints(expectedB)}
         </span>

@@ -18,7 +18,11 @@ export type TradePicks = Record<TradeSide, readonly PlayerRef[]>;
 /** The API refuses a side with more players than this (TradeEvaluateRequest). */
 export const MAX_PLAYERS_PER_SIDE = 10;
 
-export const TEAM_NAME: Record<TradeSide, string> = {
+/** What to call each team on screen. */
+export type TeamNames = Record<TradeSide, string>;
+
+/** The names when no league is synced, so nobody knows who the teams are. */
+export const TEAM_NAME: TeamNames = {
   a: "Team A",
   b: "Team B",
 };

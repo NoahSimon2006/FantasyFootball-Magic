@@ -2,7 +2,11 @@
 
 import { useRef, useState } from "react";
 
-import { TradeResult } from "@/components/calculator/trade-result";
+import {
+  TradeResult,
+  verdictSummary,
+} from "@/components/calculator/trade-result";
+import type { TeamNames } from "@/components/calculator/trade-rules";
 import { formatPoints, NO_PROJECTION } from "@/components/rankings/format";
 import { browserApi, type ApiClient } from "@/lib/api/client";
 
@@ -30,10 +34,13 @@ import type { Team } from "./types";
 
 type Side = "a" | "b";
 
+/** A verdict and who it is about: the pickers may have moved to other teams since. */
+type NamedTrade = { trade: LeagueTrade; names: TeamNames };
+
 type EvaluationState =
   | { status: "idle" }
-  | { status: "loading"; key: string; previous: LeagueTrade | null }
-  | { status: "done"; key: string; trade: LeagueTrade }
+  | { status: "loading"; key: string; previous: NamedTrade | null }
+  | { status: "done"; key: string; result: NamedTrade }
   | { status: "failed"; key: string; problem: LeagueTradeProblem };
 
 /** What a result depends on; when it changes, the result on screen is out of date. */
@@ -95,8 +102,12 @@ export function LeagueTradeBuilder({
 
   const teamA = teams.find((team) => team.roster_id === a);
   const teamB = teams.find((team) => team.roster_id === b);
-  const nameA = teamA ? teamLabel(teamA) : "Team A";
-  const nameB = teamB ? teamLabel(teamB) : "Team B";
+  // Usernames, not team names: they are how league mates know each other, and two teams can
+  // share a team name.
+  const names: TeamNames = {
+    a: teamA?.manager ?? "Your team",
+    b: teamB?.manager ?? "Trade partner",
+  };
 
   const selection: LeagueTradeSelection | null =
     a !== null && b !== null ? { a, b, give, get } : null;
@@ -141,7 +152,7 @@ export function LeagueTradeBuilder({
       key: requestKey,
       previous:
         current.status === "done"
-          ? current.trade
+          ? current.result
           : current.status === "loading"
             ? current.previous
             : null,
@@ -155,7 +166,11 @@ export function LeagueTradeBuilder({
     if (controller.signal.aborted) return;
     setState(
       outcome.ok
-        ? { status: "done", key: requestKey, trade: outcome.trade }
+        ? {
+            status: "done",
+            key: requestKey,
+            result: { trade: outcome.trade, names },
+          }
         : { status: "failed", key: requestKey, problem: outcome.problem },
     );
   }
@@ -163,7 +178,7 @@ export function LeagueTradeBuilder({
   let hint: string;
   if (b === null) hint = "Pick a trade partner.";
   else if (!ready) hint = "Tick at least one player on either side.";
-  else hint = `${nameA} gives ${give.length}, gets ${get.length}.`;
+  else hint = `${names.a} gives ${give.length}, gets ${get.length}.`;
 
   return (
     <div className="space-y-8">
@@ -197,7 +212,7 @@ export function LeagueTradeBuilder({
             onClick={() => setView(side)}
             className={`h-11 truncate rounded-md px-3 text-sm font-semibold ${view === side ? SEGMENT_CURRENT_CLASSES : SEGMENT_IDLE_CLASSES}`}
           >
-            {side === "a" ? nameA : nameB}
+            {names[side]}
           </button>
         ))}
       </div>
@@ -205,7 +220,7 @@ export function LeagueTradeBuilder({
       <div className="grid items-start gap-4 md:grid-cols-2">
         <div className={`${view === "a" ? "" : "hidden"} min-w-0 md:block`}>
           <RosterPicker
-            legend={`${nameA} gives`}
+            legend={`${names.a} gives`}
             team={teamA}
             picked={give}
             onToggle={(id) => toggle("a", id)}
@@ -214,7 +229,7 @@ export function LeagueTradeBuilder({
         <div className={`${view === "b" ? "" : "hidden"} min-w-0 md:block`}>
           {teamB ? (
             <RosterPicker
-              legend={`${nameB} gives`}
+              legend={`${names.b} gives`}
               team={teamB}
               picked={get}
               onToggle={(id) => toggle("b", id)}
@@ -243,8 +258,6 @@ export function LeagueTradeBuilder({
         <ResultArea
           state={state}
           isCurrent={isCurrent}
-          nameA={nameA}
-          nameB={nameB}
           onRetry={() => void evaluate()}
         />
       </section>
@@ -253,11 +266,16 @@ export function LeagueTradeBuilder({
         {loading
           ? "Evaluating the trade…"
           : state.status === "done" && isCurrent
-            ? `${nameA} lineup ${formatPoints(state.trade.lineup_a.change)} points per week; ${nameB} lineup ${formatPoints(state.trade.lineup_b.change)}.`
+            ? resultSummary(state.result)
             : ""}
       </p>
     </div>
   );
+}
+
+/** The result in a few words for screen readers. */
+function resultSummary({ trade, names }: NamedTrade): string {
+  return `${verdictSummary(trade.market, names)} ${names.a} lineup ${formatPoints(trade.lineup_a.change)} points per week; ${names.b} lineup ${formatPoints(trade.lineup_b.change)}.`;
 }
 
 function TeamSelect({
@@ -312,7 +330,7 @@ function RosterPicker({
   return (
     <fieldset className={`${PANEL_CLASSES} overflow-hidden`}>
       {/* Floated so the browser doesn't draw the legend on top of the panel's edge. */}
-      <legend className="float-left w-full px-4 pt-5 text-xl font-semibold text-ink sm:px-6">
+      <legend className="float-left w-full px-4 pt-5 text-xl font-semibold wrap-anywhere text-ink sm:px-6">
         {legend}
       </legend>
       <p className="clear-both px-4 pt-1 pb-4 text-sm text-ink-muted sm:px-6">
@@ -356,14 +374,10 @@ function RosterPicker({
 function ResultArea({
   state,
   isCurrent,
-  nameA,
-  nameB,
   onRetry,
 }: {
   state: EvaluationState;
   isCurrent: boolean;
-  nameA: string;
-  nameB: string;
   onRetry: () => void;
 }) {
   switch (state.status) {
@@ -376,12 +390,7 @@ function ResultArea({
       );
     case "loading":
       return state.previous ? (
-        <TradeOutcome
-          trade={state.previous}
-          nameA={nameA}
-          nameB={nameB}
-          stale
-        />
+        <TradeOutcome result={state.previous} stale />
       ) : (
         <p className={MESSAGE_CLASSES}>Weighing the trade…</p>
       );
@@ -415,32 +424,23 @@ function ResultArea({
               again to update it.
             </Callout>
           ) : null}
-          <TradeOutcome
-            trade={state.trade}
-            nameA={nameA}
-            nameB={nameB}
-            stale={!isCurrent}
-          />
+          <TradeOutcome result={state.result} stale={!isCurrent} />
         </div>
       );
   }
 }
 
 function TradeOutcome({
-  trade,
-  nameA,
-  nameB,
+  result: { trade, names },
   stale,
 }: {
-  trade: LeagueTrade;
-  nameA: string;
-  nameB: string;
+  result: NamedTrade;
   stale: boolean;
 }) {
   const scale = impactScale(trade.lineup_a, trade.lineup_b);
   return (
-    <div className={`space-y-8 ${stale ? "opacity-55" : ""}`}>
-      <div>
+    <div className="space-y-8">
+      <div className={stale ? "opacity-55" : ""}>
         <h2 className="text-xl font-semibold text-ink">Lineup impact</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Each team’s best weekly lineup before and after, in projected points
@@ -449,22 +449,17 @@ function TradeOutcome({
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <LineupImpact
             impact={trade.lineup_a}
-            teamName={nameA}
+            teamName={names.a}
             scale={scale}
           />
           <LineupImpact
             impact={trade.lineup_b}
-            teamName={nameB}
+            teamName={names.b}
             scale={scale}
           />
         </div>
       </div>
-      <div>
-        <p className="mb-3 text-sm text-ink-muted">
-          Market verdict: Team A is {nameA}, Team B is {nameB}.
-        </p>
-        <TradeResult evaluation={trade.market} stale={stale} />
-      </div>
+      <TradeResult evaluation={trade.market} names={names} stale={stale} />
     </div>
   );
 }

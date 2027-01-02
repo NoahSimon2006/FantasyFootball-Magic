@@ -80,8 +80,9 @@ def build_drivers(evaluation: TradeEvaluation) -> list[DriverOut]:
 
 
 # In-league trades are told from one team's seat: side "a" is the team asking ("you"), side
-# "b" its trade partner ("they"). The market drivers above keep their "Team A/B" wording, so
-# the calculator and the league pages say the same thing about the same values.
+# "b" its trade partner ("they"). The market drivers above say "Team A/B": naming the
+# managers would cost the trade endpoint a third Sleeper request, and the league page already
+# knows them, so it writes those sentences with usernames itself (trade-result.tsx).
 
 
 def lineup_change_driver(side: Literal["a", "b"], change: float) -> DriverOut:
