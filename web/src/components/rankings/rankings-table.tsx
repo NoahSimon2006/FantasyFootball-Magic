@@ -84,7 +84,7 @@ export function RankingsTable({
                     <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                       <span
                         aria-hidden="true"
-                        className="block h-2 w-14 shrink-0 overflow-hidden rounded-full bg-well sm:w-48"
+                        className="block h-2 w-10 shrink-0 overflow-hidden rounded-full bg-well sm:w-40 md:w-48"
                       >
                         <span
                           data-testid="value-bar"
