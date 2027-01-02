@@ -957,6 +957,24 @@
         "title": "PlayerValueOut",
         "type": "object"
       },
+      "PlayerWorthOut": {
+        "properties": {
+          "player_id": {
+            "title": "Player Id",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "player_id",
+          "value"
+        ],
+        "title": "PlayerWorthOut",
+        "type": "object"
+      },
       "RankChangeOut": {
         "description": "A team's rank in its league before and after a trade. OVERALL ranks lineup points.",
         "properties": {
@@ -1002,6 +1020,42 @@
           "of"
         ],
         "title": "RankChangeOut",
+        "type": "object"
+      },
+      "ReplayOut": {
+        "description": "The past week the calculator can go back to, when the trained model covers it.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "ReplayOut",
         "type": "object"
       },
       "RosterPlayerOut": {
@@ -1295,6 +1349,118 @@
         "title": "ThisWeekOut",
         "type": "object"
       },
+      "TradeAnswerOut": {
+        "description": "`winner` is the team that receives more value. None only when both sides are equal.",
+        "properties": {
+          "backup_player_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Backup Player Ids",
+            "type": "array"
+          },
+          "backup_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "week_not_covered",
+                  "player_not_covered",
+                  "injured_since"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Reason"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "from_week": {
+            "title": "From Week",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "model",
+              "backup"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "not_counted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Counted",
+            "type": "array"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerWorthOut"
+            },
+            "title": "Players",
+            "type": "array"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "through_week": {
+            "title": "Through Week",
+            "type": "integer"
+          },
+          "value_a": {
+            "title": "Value A",
+            "type": "number"
+          },
+          "value_b": {
+            "title": "Value B",
+            "type": "number"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "enum": [
+                  "a",
+                  "b"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner"
+          }
+        },
+        "required": [
+          "winner",
+          "confidence",
+          "method",
+          "backup_reason",
+          "backup_player_ids",
+          "value_a",
+          "value_b",
+          "players",
+          "not_counted",
+          "season",
+          "from_week",
+          "through_week"
+        ],
+        "title": "TradeAnswerOut",
+        "type": "object"
+      },
       "TradeEvaluateRequest": {
         "additionalProperties": false,
         "description": "What each team RECEIVES, plus the league format to value it in.",
@@ -1324,6 +1490,11 @@
             "title": "Receives B",
             "type": "array"
           },
+          "replay": {
+            "default": false,
+            "title": "Replay",
+            "type": "boolean"
+          },
           "superflex": {
             "default": false,
             "title": "Superflex",
@@ -1346,6 +1517,16 @@
       },
       "TradeEvaluationResponse": {
         "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TradeAnswerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "drivers": {
             "items": {
               "$ref": "#/components/schemas/DriverOut"
@@ -1404,6 +1585,7 @@
           "side_a",
           "side_b",
           "verdict",
+          "answer",
           "margin",
           "margin_share",
           "drivers",
@@ -2576,6 +2758,58 @@
           }
         },
         "summary": "Evaluate",
+        "tags": [
+          "trades"
+        ]
+      }
+    },
+    "/api/v1/trades/replay": {
+      "get": {
+        "description": "The midseason week `replay` goes back to, if its projections and predictions are stored.",
+        "operationId": "replay_week_api_v1_trades_replay_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Replay Week",
         "tags": [
           "trades"
         ]

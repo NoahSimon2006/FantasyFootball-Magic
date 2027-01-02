@@ -211,6 +211,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trades/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Replay Week
+         * @description The midseason week `replay` goes back to, if its projections and predictions are stored.
+         */
+        get: operations["replay_week_api_v1_trades_replay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trending": {
         parameters: {
             query?: never;
@@ -603,6 +623,13 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** PlayerWorthOut */
+        PlayerWorthOut: {
+            /** Player Id */
+            player_id: string;
+            /** Value */
+            value: number;
+        };
         /**
          * RankChangeOut
          * @description A team's rank in its league before and after a trade. OVERALL ranks lineup points.
@@ -623,6 +650,18 @@ export interface components {
              * @enum {string}
              */
             position: "OVERALL" | "QB" | "RB" | "WR" | "TE" | "BENCH";
+        };
+        /**
+         * ReplayOut
+         * @description The past week the calculator can go back to, when the trained model covers it.
+         */
+        ReplayOut: {
+            /** Available */
+            available: boolean;
+            /** Season */
+            season?: number | null;
+            /** Week */
+            week?: number | null;
         };
         /** RosterPlayerOut */
         RosterPlayerOut: {
@@ -728,6 +767,39 @@ export interface components {
             week: number;
         };
         /**
+         * TradeAnswerOut
+         * @description `winner` is the team that receives more value. None only when both sides are equal.
+         */
+        TradeAnswerOut: {
+            /** Backup Player Ids */
+            backup_player_ids: string[];
+            /** Backup Reason */
+            backup_reason: ("week_not_covered" | "player_not_covered" | "injured_since") | null;
+            /** Confidence */
+            confidence: number | null;
+            /** From Week */
+            from_week: number;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "model" | "backup";
+            /** Not Counted */
+            not_counted: string[];
+            /** Players */
+            players: components["schemas"]["PlayerWorthOut"][];
+            /** Season */
+            season: number;
+            /** Through Week */
+            through_week: number;
+            /** Value A */
+            value_a: number;
+            /** Value B */
+            value_b: number;
+            /** Winner */
+            winner: ("a" | "b") | null;
+        };
+        /**
          * TradeEvaluateRequest
          * @description What each team RECEIVES, plus the league format to value it in.
          */
@@ -742,6 +814,11 @@ export interface components {
             /** Receives B */
             receives_b: string[];
             /**
+             * Replay
+             * @default false
+             */
+            replay: boolean;
+            /**
              * Superflex
              * @default false
              */
@@ -754,6 +831,7 @@ export interface components {
         };
         /** TradeEvaluationResponse */
         TradeEvaluationResponse: {
+            answer: components["schemas"]["TradeAnswerOut"] | null;
             /** Drivers */
             drivers: components["schemas"]["DriverOut"][];
             league_format: components["schemas"]["LeagueFormatOut"];
@@ -1397,6 +1475,53 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    replay_week_api_v1_trades_replay_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

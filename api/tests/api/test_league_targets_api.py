@@ -136,6 +136,26 @@ def test_a_league_trade_carries_the_outcome_estimate(serve: Serve, db_session: S
     assert (outcome["state"], outcome["win_probability_a"]) == ("estimated", 0.5)
 
 
+def test_a_league_trade_carries_the_same_answer_the_model_would_give(
+    serve: Serve, db_session: Session
+) -> None:
+    for player_id, points in {"w3": 20.0, "r2": 5.0}.items():
+        add_outlook(db_session, player_id, week=6, points=points)
+
+    answer = call(serve(three_team_sleeper()), "trade").json()["market"]["answer"]
+
+    assert (answer["method"], answer["winner"]) == ("model", "a")
+    assert [player["player_id"] for player in answer["players"]] == ["w3", "r2"]
+
+
+def test_a_league_trade_with_an_empty_side_has_no_answer_yet(serve: Serve) -> None:
+    half_built = {**PLANTED_SWAP, "receives_a": []}
+
+    body = call(serve(three_team_sleeper()), "trade", half_built).json()
+
+    assert body["market"]["answer"] is None
+
+
 def test_a_league_trade_prices_players_as_the_leagues_analysis_does(serve: Serve) -> None:
     # Values come from the league's own lineup slots (one RB, one WR here), not the
     # calculator's default format, so the analysis is the right yardstick.

@@ -111,6 +111,7 @@ describe("TradeCalculator", () => {
       teams: 12,
       ppr: 1,
       superflex: false,
+      replay: false,
     });
     expect(
       screen.getByRole("heading", { level: 2, name: "Team A wins" }),

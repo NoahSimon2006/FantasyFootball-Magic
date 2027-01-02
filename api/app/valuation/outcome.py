@@ -85,6 +85,13 @@ def estimate_outcome(
     )
 
 
+def expected_value(
+    outlook: PlayerOutlook, replacement: Mapping[str, float], *, ppr: float
+) -> float:
+    """One player's share of `estimate_outcome`'s expected value, so a side's players add up."""
+    return _player_value(outlook, outlook.points_per_game(ppr) - replacement[outlook.position])[0]
+
+
 def _side(
     outlooks: Iterable[PlayerOutlook], replacement: Mapping[str, float], ppr: float
 ) -> tuple[float, float]:

@@ -3,6 +3,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.answer import TradeAnswerOut
 from app.schemas.outcome import OutcomeEstimateOut
 from app.schemas.player_context import PlayerContextOut
 from app.schemas.values import LeagueFormatOut, PlayerValueOut
@@ -26,6 +27,8 @@ class TradeEvaluateRequest(BaseModel):
     teams: int = Field(default=12, ge=2, le=32)
     ppr: float = Field(default=1.0, ge=0.0, le=1.0)
     superflex: bool = False
+    # Answer as of the midseason week `GET /trades/replay` names, from what was known then.
+    replay: bool = False
 
     @model_validator(mode="after")
     def _a_real_trade(self) -> Self:
@@ -61,6 +64,9 @@ class TradeEvaluationResponse(BaseModel):
     side_a: TradeSideOut  # what team A receives
     side_b: TradeSideOut  # what team B receives
     verdict: Literal["a", "b", "even"]  # which team receives more value
+    # The answer the page shows: who is winning and how sure. None while a side is empty. The
+    # verdict below is the projections' own, and decides only when `answer.method` is "backup".
+    answer: TradeAnswerOut | None
     margin: float  # gap in adjusted value points
     margin_share: float  # gap as a share of the larger side, 0 to 1
     drivers: list[DriverOut]
@@ -74,3 +80,11 @@ class TradeEvaluationResponse(BaseModel):
     method: Literal["projections_and_results_v1"]
     snapshot_date: date
     league_format: LeagueFormatOut
+
+
+class ReplayOut(BaseModel):
+    """The past week the calculator can go back to, when the trained model covers it."""
+
+    available: bool
+    season: int | None = None
+    week: int | None = None

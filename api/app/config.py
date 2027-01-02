@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     # newest). Keeps a demo or an eval run on one fixed snapshot, e.g. after the season ends.
     values_snapshot_date: date | None = None
 
+    # The day the calculator's midseason replay goes back to. The trained model covers weeks 2 to
+    # 16, so outside them the replay is the only way to see it answer. Needs projections and
+    # predictions stored for that day's week; None switches the replay off.
+    replay_snapshot_date: date | None = date(2026, 10, 15)
+
     # AI trade advisor. Empty key = advisor disabled (its endpoint answers 503); the key is
     # read from the environment / api/.env and never committed. SecretStr prints as asterisks.
     anthropic_api_key: SecretStr = SecretStr("")
@@ -51,10 +56,10 @@ class Settings(BaseSettings):
     # Every advisor question costs real money, so the endpoint rate-limits itself.
     advisor_max_requests_per_hour: int = 20
 
-    @field_validator("values_snapshot_date", mode="before")
+    @field_validator("values_snapshot_date", "replay_snapshot_date", mode="before")
     @classmethod
     def _blank_means_newest(cls, value: object) -> object:
-        """`VALUES_SNAPSHOT_DATE=` in a .env file arrives as an empty string."""
+        """`VALUES_SNAPSHOT_DATE=` in a .env file arrives empty: newest, or no replay."""
         return None if value == "" else value
 
     @property

@@ -7,6 +7,7 @@ import type { PlayerRef } from "./trade-rules";
 type PlayerValue = TradeEvaluation["side_a"]["players"][number];
 type PlayerContext = TradeEvaluation["player_context"][number];
 type Availability = PlayerContext["availability"];
+type TradeAnswer = NonNullable<TradeEvaluation["answer"]>;
 
 export function makePlayer(overrides: Partial<PlayerRef> = {}): PlayerRef {
   return {
@@ -134,6 +135,28 @@ export function makeOutcome(
   };
 }
 
+/** The trained model's answer: Team A is ahead, 62% sure. Override what the test is about. */
+export function makeAnswer(overrides: Partial<TradeAnswer> = {}): TradeAnswer {
+  return {
+    winner: "a",
+    confidence: 0.62,
+    method: "model",
+    backup_reason: null,
+    backup_player_ids: [],
+    value_a: 52.4,
+    value_b: 38.1,
+    players: [
+      { player_id: "7564", value: 52.4 },
+      { player_id: "9509", value: 38.1 },
+    ],
+    not_counted: [],
+    season: 2026,
+    from_week: 7,
+    through_week: 16,
+    ...overrides,
+  };
+}
+
 /** A 1-for-1 trade that Team A wins by 10.5 value points. */
 export function makeEvaluation(
   overrides: Partial<TradeEvaluation> = {},
@@ -172,6 +195,7 @@ export function makeEvaluation(
       },
     ],
     player_context: [],
+    answer: makeAnswer(),
     outcome_estimate: makeOutcome(),
     method: "projections_and_results_v1",
     snapshot_date: "2026-10-14",

@@ -6,6 +6,7 @@ from typing import Literal
 from sqlalchemy.orm import Session
 
 from app.db.models import Player
+from app.schemas.answer import TradeAnswerOut
 from app.schemas.leagues import (
     LeagueTradeRequest,
     LeagueTradeResponse,
@@ -21,6 +22,7 @@ from app.schemas.player_context import PlayerContextOut
 from app.schemas.players import PlayerRef
 from app.schemas.trades import DriverOut, TradeEvaluationResponse, TradeSideOut
 from app.schemas.values import LeagueFormatOut
+from app.services.answer import trade_answer
 from app.services.explain import build_drivers, lineup_change_driver, roster_drop_driver
 from app.services.leagues.loading import (
     LoadedLeague,
@@ -146,6 +148,7 @@ def _market_out(
     extra_drivers: Sequence[DriverOut],
     context: list[PlayerContextOut],
     outcome: OutcomeEstimateOut,
+    answer: TradeAnswerOut | None,
 ) -> TradeEvaluationResponse:
     """The calculator's response for a trade, rounded the way `/trades/evaluate` rounds, with
     `extra_drivers` after the market's own."""
@@ -162,6 +165,7 @@ def _market_out(
         side_a=side_out(evaluation.side_a),
         side_b=side_out(evaluation.side_b),
         verdict=evaluation.verdict,
+        answer=answer,
         margin=round(evaluation.margin, 2),
         margin_share=round(evaluation.margin_share, 4),
         drivers=[*build_drivers(evaluation), *extra_drivers],
@@ -329,6 +333,7 @@ def evaluate_in_league(
                 season=loaded.values.season,
                 from_week=loaded.values.from_week,
             ),
+            answer=trade_answer(session, loaded.values, evaluation.market, values),
         ),
         lineup_a=_impact_out(team_a.roster_id, evaluation.team_a, loaded, ranks[team_a.roster_id]),
         lineup_b=_impact_out(team_b.roster_id, evaluation.team_b, loaded, ranks[team_b.roster_id]),

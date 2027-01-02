@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
@@ -17,10 +18,12 @@ from app.valuation.formats import LeagueFormat
 router = APIRouter(tags=["values"], responses=error_responses(422, 503))
 
 
-def values_or_503(db: DbSession, fmt: LeagueFormat) -> ValuesResult:
+def values_or_503(
+    db: DbSession, fmt: LeagueFormat, *, snapshot_date: date | None = None
+) -> ValuesResult:
     """Compute values, turning "no projections ingested yet" into a clear 503."""
     try:
-        return compute_values(db, fmt)
+        return compute_values(db, fmt, snapshot_date=snapshot_date)
     except ValuesUnavailableError as exc:
         raise ApiError(503, "VALUES_UNAVAILABLE", str(exc)) from exc
 

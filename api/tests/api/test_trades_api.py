@@ -110,6 +110,8 @@ def test_the_outcome_estimate_comes_with_the_verdict_and_does_not_change_it(
     assert (outcome["expected_a"], outcome["expected_b"]) == (100.0, 150.0)
     assert (outcome["from_week"], outcome["through_week"]) == (6, 16)
     assert outcome["trained_through"] == 2025
+    for result in (before, after):
+        result.pop("answer")  # the model decides the answer; see test_trade_answer_api.py
     before.pop("outcome_estimate")
     assert after == before
 

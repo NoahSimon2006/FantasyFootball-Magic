@@ -97,12 +97,14 @@ function classify(status: number, body: unknown): EvaluationProblem {
 /**
  * POST /api/v1/trades/evaluate for the picked players in `format`. Never throws: every
  * failure comes back as a typed problem. `signal` lets the caller cancel a superseded call.
+ * `replay` asks what the answer would have been on the API's fixed midseason date.
  */
 export async function evaluateTrade(
   client: ApiClient,
   picks: TradePicks,
   format: LeagueFormatParams,
   signal: AbortSignal,
+  replay = false,
 ): Promise<EvaluationOutcome> {
   try {
     const { data, error, response } = await client.POST(
@@ -113,6 +115,7 @@ export async function evaluateTrade(
           receives_a: picks.b.map((player) => player.player_id),
           receives_b: picks.a.map((player) => player.player_id),
           ...formatToQuery(format),
+          replay,
         },
         signal: withTimeout(signal, EVALUATE_TIMEOUT_MS),
       },
