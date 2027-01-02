@@ -26,7 +26,7 @@ export interface PlayerPickerProps {
   client?: ApiClient;
 }
 
-/** One side of the trade: what this team receives, with a search to add players. */
+/** One side of the trade: the players this team gives away, with a search to add players. */
 export function PlayerPicker({
   side,
   picks,
@@ -66,7 +66,7 @@ export function PlayerPicker({
             aria-hidden="true"
             className={`size-3 shrink-0 border border-ink ${SIDE_MARK[side]}`}
           />
-          {team} receives
+          {team} gives
         </h2>
         <p className="font-mono text-sm whitespace-nowrap text-ink-muted">
           {players.length} / {MAX_PLAYERS_PER_SIDE} players
@@ -90,13 +90,10 @@ export function PlayerPicker({
 
       {players.length === 0 ? (
         <p className="mt-2 border-y border-rule px-4 py-5 text-sm text-ink-muted">
-          No players yet. Search above to add who {team} gets.
+          No players yet. Search above to add who {team} gives away.
         </p>
       ) : (
-        <ul
-          aria-label={`${team} receives`}
-          className="mt-2 flex flex-wrap gap-2"
-        >
+        <ul aria-label={`${team} gives`} className="mt-2 flex flex-wrap gap-2">
           {players.map((player) => (
             <li
               key={player.player_id}

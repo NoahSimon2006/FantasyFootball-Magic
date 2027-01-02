@@ -28,7 +28,7 @@ function renderBuilder(
 }
 
 function rosterOf(name: string) {
-  return screen.getByRole("group", { name: `${name} sends` });
+  return screen.getByRole("group", { name: `${name} gives` });
 }
 
 describe("LeagueTradeBuilder", () => {

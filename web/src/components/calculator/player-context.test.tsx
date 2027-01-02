@@ -61,7 +61,7 @@ describe("describeReport", () => {
 });
 
 describe("PlayerContextSection", () => {
-  it("puts each player's facts under the side that receives them", () => {
+  it("puts each player's facts under the team that gives them away", () => {
     renderFacts(
       makePlayerContext({
         player_id: "9509",
@@ -72,9 +72,9 @@ describe("PlayerContextSection", () => {
       }),
     );
 
-    const sideB = screen.getByRole("region", { name: "Team B receives" });
+    const teamA = screen.getByRole("region", { name: "Team A gives" });
     expect(
-      within(sideB).getByText("Injured reserve (Knee)"),
+      within(teamA).getByText("Injured reserve (Knee)"),
     ).toBeInTheDocument();
   });
 
@@ -143,7 +143,7 @@ describe("PlayerContextSection", () => {
       }),
     );
 
-    const facts = screen.getByRole("region", { name: "Team A receives" });
+    const facts = screen.getByRole("region", { name: "Team B gives" });
     expect(facts).not.toHaveTextContent(/healthy/i);
   });
 

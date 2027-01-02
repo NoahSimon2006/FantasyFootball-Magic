@@ -5,7 +5,7 @@ import { hasNoProjection, NO_PROJECTION } from "@/components/rankings/format";
 import { Chip } from "@/components/ui/chip";
 import { describeFormat } from "@/lib/league-format";
 
-import type { TradeEvaluation } from "./evaluate-trade";
+import { givenBy, type TradeEvaluation } from "./evaluate-trade";
 import {
   formatPercent,
   formatPoints,
@@ -13,7 +13,12 @@ import {
 } from "./number-format";
 import { OutcomeEstimate } from "./outcome-estimate";
 import { PlayerContextSection } from "./player-context";
-import { SIDE_MARK, TEAM_NAME, type TradeSide } from "./trade-rules";
+import {
+  OTHER_SIDE,
+  SIDE_MARK,
+  TEAM_NAME,
+  type TradeSide,
+} from "./trade-rules";
 
 type Verdict = TradeEvaluation["verdict"];
 type Driver = TradeEvaluation["drivers"][number];
@@ -132,8 +137,8 @@ export function TradeResult({
       <OutcomeEstimate evaluation={evaluation} />
 
       <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-12">
-        <SideTable side="a" values={evaluation.side_a} />
-        <SideTable side="b" values={evaluation.side_b} />
+        <SideTable side="a" values={givenBy(evaluation, "a")} />
+        <SideTable side="b" values={givenBy(evaluation, "b")} />
       </div>
 
       {unprojected ? (
@@ -190,14 +195,14 @@ function BalanceBar({ a, b }: { a: number; b: number }) {
           Share of the trade&apos;s adjusted value:
         </span>
         <span>
-          <span className="font-semibold text-ink">Team A</span>{" "}
+          <span className="font-semibold text-ink">Team A gets</span>{" "}
           <span className="font-mono">
             {formatPercent(shareA)} · {formatPoints(a)}
           </span>{" "}
           points
         </span>
         <span>
-          <span className="font-semibold text-ink">Team B</span>{" "}
+          <span className="font-semibold text-ink">Team B gets</span>{" "}
           <span className="font-mono">
             {formatPercent(1 - shareA)} · {formatPoints(b)}
           </span>{" "}
@@ -294,7 +299,7 @@ function DriverChip({ driver }: { driver: Driver }) {
           strokeWidth="1.5"
         />
       </svg>
-      {`Depth discount${team} −${formatPoints(driver.amount)}`}
+      {`Depth discount −${formatPoints(driver.amount)}`}
     </Chip>
   );
 }
@@ -307,7 +312,7 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
           aria-hidden="true"
           className={`mr-2 inline-block size-2.5 border border-ink align-middle ${SIDE_MARK[side]}`}
         />
-        {TEAM_NAME[side]} receives
+        {TEAM_NAME[side]} gives
       </caption>
       <thead>
         <tr className="border-b border-rule text-xs tracking-[0.06em] text-ink-muted uppercase">
@@ -327,6 +332,14 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
         </tr>
       </thead>
       <tbody>
+        {/* A league trade can be one-sided: this team gives nobody. */}
+        {values.players.length === 0 ? (
+          <tr className="border-b border-rule">
+            <td colSpan={4} className="py-2.5 text-ink-muted">
+              No players
+            </td>
+          </tr>
+        ) : null}
         {values.players.map((player) => (
           <tr key={player.player_id} className="border-b border-rule">
             <th scope="row" className="py-2.5 text-left font-normal">
@@ -372,7 +385,7 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
             colSpan={2}
             className="pt-3 text-left font-normal text-ink-muted"
           >
-            Raw total
+            Added up
           </th>
           <td className="pt-3 pl-2 text-right font-mono text-ink-muted">
             {formatPoints(values.raw_total)}
@@ -381,7 +394,7 @@ function SideTable({ side, values }: { side: TradeSide; values: SideValues }) {
         </tr>
         <tr>
           <th scope="row" colSpan={2} className="pt-1 text-left font-semibold">
-            Adjusted total
+            Worth to {TEAM_NAME[OTHER_SIDE[side]]}
           </th>
           <td className="pt-1 pl-2 text-right font-mono font-semibold">
             {formatPoints(values.adjusted_total)}

@@ -18,7 +18,7 @@ export function CalculatorSkeleton() {
             className="border-t border-rule py-5 md:px-6 md:first:pl-0 md:last:pr-0"
           >
             <p className="font-display text-xl font-bold text-ink-muted">
-              {TEAM_NAME[side]} receives
+              {TEAM_NAME[side]} gives
             </p>
             <div className="mt-11 h-11 animate-pulse rounded-xs bg-well" />
             <div className="mt-3 h-16 border-y border-rule" />

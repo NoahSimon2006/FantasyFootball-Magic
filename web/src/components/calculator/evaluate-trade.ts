@@ -2,9 +2,21 @@ import type { ApiClient } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { formatToQuery, type LeagueFormatParams } from "@/lib/league-format";
 
-import type { TradePicks } from "./trade-rules";
+import type { TradePicks, TradeSide } from "./trade-rules";
 
 export type TradeEvaluation = components["schemas"]["TradeEvaluationResponse"];
+
+/**
+ * The players `team` gives up, with their values. The API's `side_a` is what Team A
+ * receives, so the two cross over. Every list of players on screen goes through here, which
+ * keeps a player under the same team in the verdict as in the picker.
+ */
+export function givenBy(
+  evaluation: TradeEvaluation,
+  team: TradeSide,
+): TradeEvaluation["side_a"] {
+  return team === "a" ? evaluation.side_b : evaluation.side_a;
+}
 
 /** Every way an evaluation can fail, as the UI needs to tell them apart. */
 export type EvaluationProblem =
@@ -94,8 +106,9 @@ export async function evaluateTrade(
       "/api/v1/trades/evaluate",
       {
         body: {
-          receives_a: picks.a.map((player) => player.player_id),
-          receives_b: picks.b.map((player) => player.player_id),
+          // The picks are what each team gives; the API asks what each team receives.
+          receives_a: picks.b.map((player) => player.player_id),
+          receives_b: picks.a.map((player) => player.player_id),
           ...formatToQuery(format),
         },
         signal: withTimeout(signal, EVALUATE_TIMEOUT_MS),

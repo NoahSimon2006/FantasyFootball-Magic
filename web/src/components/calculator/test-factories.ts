@@ -159,8 +159,7 @@ export function makeEvaluation(
         kind: "value_gap",
         side: "a",
         amount: 10.5,
-        label:
-          "Team A receives 10.5 more value points (17% of the larger side)",
+        label: "Team A gets 10.5 more value points (17% of the larger side)",
       },
     ],
     player_context: [],

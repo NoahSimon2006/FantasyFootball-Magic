@@ -56,10 +56,10 @@ describe("TradeResult", () => {
 
     // 60.5 vs 50 adjusted points: 54.8% and 45.2%.
     expect(screen.getByRole("figure")).toHaveTextContent(
-      "Team A 54.8% · 60.5 points",
+      "Team A gets 54.8% · 60.5 points",
     );
     expect(screen.getByRole("figure")).toHaveTextContent(
-      "Team B 45.2% · 50.0 points",
+      "Team B gets 45.2% · 50.0 points",
     );
   });
 
@@ -106,13 +106,13 @@ describe("TradeResult", () => {
               kind: "value_gap",
               side: "a",
               amount: 10.5,
-              label: "Team A receives 10.5 more value points",
+              label: "Team A gets 10.5 more value points",
             },
             {
               kind: "depth_adjustment",
               side: "b",
               amount: 4.2,
-              label: "Team B's 2 players are discounted by 4.2 points",
+              label: "The 2 players Team B gets are discounted by 4.2 points",
             },
           ],
         })}
@@ -121,24 +121,25 @@ describe("TradeResult", () => {
 
     const why = screen.getByRole("region", { name: "Why" });
     expect(within(why).getByText("Value gap 10.5")).toBeInTheDocument();
+    expect(within(why).getByText("Depth discount −4.2")).toBeInTheDocument();
     expect(
-      within(why).getByText("Depth discount · Team B −4.2"),
-    ).toBeInTheDocument();
-    expect(
-      within(why).getByText("Team B's 2 players are discounted by 4.2 points"),
+      within(why).getByText(
+        "The 2 players Team B gets are discounted by 4.2 points",
+      ),
     ).toBeInTheDocument();
   });
 
   it("lists each side's players with projected points, value and rank, plus totals", () => {
     render(<TradeResult evaluation={makeEvaluation()} />);
 
-    const teamA = screen.getByRole("table", { name: "Team A receives" });
-    const row = within(teamA).getByRole("row", { name: /Ja'Marr Chase/ });
+    // side_a is what Team A receives, so its players are the ones Team B gives.
+    const teamB = screen.getByRole("table", { name: "Team B gives" });
+    const row = within(teamB).getByRole("row", { name: /Ja'Marr Chase/ });
     expect(row).toHaveTextContent("180.2");
     expect(row).toHaveTextContent("60.5");
     expect(row).toHaveTextContent("#3");
     expect(
-      within(teamA).getByRole("row", { name: /Adjusted total/ }),
+      within(teamB).getByRole("row", { name: /Worth to Team A/ }),
     ).toHaveTextContent("60.5");
   });
 

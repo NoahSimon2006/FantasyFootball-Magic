@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import type { TradeEvaluation } from "./evaluate-trade";
+import { givenBy, type TradeEvaluation } from "./evaluate-trade";
 import { formatPercent, formatSnapshotDate } from "./number-format";
 import { SIDE_MARK, TEAM_NAME, type TradeSide } from "./trade-rules";
 
@@ -139,8 +139,16 @@ export function PlayerContextSection({
       </p>
 
       <div className="mt-5 grid gap-8 md:grid-cols-2 md:gap-12">
-        <SideFacts side="a" players={evaluation.side_a.players} facts={facts} />
-        <SideFacts side="b" players={evaluation.side_b.players} facts={facts} />
+        <SideFacts
+          side="a"
+          players={givenBy(evaluation, "a").players}
+          facts={facts}
+        />
+        <SideFacts
+          side="b"
+          players={givenBy(evaluation, "b").players}
+          facts={facts}
+        />
       </div>
 
       <p className="mt-6 text-xs leading-relaxed text-pretty text-ink-muted">
@@ -180,9 +188,14 @@ function SideFacts({
           aria-hidden="true"
           className={`mr-2 inline-block size-2.5 border border-ink align-middle ${SIDE_MARK[side]}`}
         />
-        {TEAM_NAME[side]} receives
+        {TEAM_NAME[side]} gives
       </h4>
       <ul className="mt-2 border-t border-rule">
+        {players.length === 0 ? (
+          <li className="border-b border-rule py-4 text-sm text-ink-muted">
+            No players
+          </li>
+        ) : null}
         {players.map((player) => {
           const entry = facts.get(player.player_id);
           return (

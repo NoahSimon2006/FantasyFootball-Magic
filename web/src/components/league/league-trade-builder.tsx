@@ -60,7 +60,7 @@ export function initialSelection(
 }
 
 /**
- * The lineup-aware trade builder: pick both teams, tick what each sends, Evaluate. Like the
+ * The lineup-aware trade builder: pick both teams, tick what each gives away, Evaluate. Like the
  * calculator, it evaluates on a button press, and a result that no longer matches the
  * selection stays on screen dimmed and marked out of date.
  */
@@ -154,7 +154,7 @@ export function LeagueTradeBuilder({
   let hint: string;
   if (b === null) hint = "Pick a trade partner.";
   else if (!ready) hint = "Tick at least one player on either side.";
-  else hint = `${nameA} sends ${give.length}, gets ${get.length}.`;
+  else hint = `${nameA} gives ${give.length}, gets ${get.length}.`;
 
   return (
     <div className="space-y-8">
@@ -196,7 +196,7 @@ export function LeagueTradeBuilder({
       <div className="grid md:grid-cols-2 md:divide-x md:divide-rule">
         <div className={`${view === "a" ? "" : "hidden"} md:block md:pr-6`}>
           <RosterPicker
-            legend={`${nameA} sends`}
+            legend={`${nameA} gives`}
             team={teamA}
             picked={give}
             onToggle={(id) => toggle("a", id)}
@@ -205,7 +205,7 @@ export function LeagueTradeBuilder({
         <div className={`${view === "b" ? "" : "hidden"} md:block md:pl-6`}>
           {teamB ? (
             <RosterPicker
-              legend={`${nameB} sends`}
+              legend={`${nameB} gives`}
               team={teamB}
               picked={get}
               onToggle={(id) => toggle("b", id)}
@@ -366,8 +366,8 @@ function ResultArea({
     case "idle":
       return (
         <p className="border-y border-rule py-6 text-sm text-ink-muted">
-          Tick the players each team sends, then evaluate. You’ll see the market
-          verdict and how both teams’ best weekly lineups change.
+          Tick the players each team gives away, then evaluate. You’ll see the
+          market verdict and how both teams’ best weekly lineups change.
         </p>
       );
     case "loading":

@@ -105,8 +105,9 @@ describe("TradeCalculator", () => {
 
     const request = api.requests.find((r) => r.method === "POST");
     expect(await request?.json()).toEqual({
-      receives_a: [CHASE.player_id],
-      receives_b: [BIJAN.player_id],
+      // Chase was added to Team A, so Team A gives him up and Team B receives him.
+      receives_a: [BIJAN.player_id],
+      receives_b: [CHASE.player_id],
       teams: 12,
       ppr: 1,
       superflex: false,

@@ -250,8 +250,8 @@ function EmptyResult() {
   return (
     <div className="flex min-h-56 items-center border-y border-rule py-8">
       <p className="max-w-md text-pretty text-ink-muted">
-        Add players to both sides, then evaluate. You&apos;ll see who receives
-        more value, by how much, and every reason behind the verdict.
+        Add players to both sides, then evaluate. You&apos;ll see who gets more
+        value, by how much, and every reason behind the verdict.
       </p>
     </div>
   );

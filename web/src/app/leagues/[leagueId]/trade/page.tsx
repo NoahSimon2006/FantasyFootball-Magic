@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 type TradePageProps = PageProps<"/leagues/[leagueId]/trade">;
 
 const DESCRIPTION =
-  "Pick two teams and tick what each sends. You’ll get the market verdict and how both teams’ best weekly lineups change, including anyone a team must drop to make room.";
+  "Pick two teams and tick what each gives away. You’ll get the market verdict and how both teams’ best weekly lineups change, including anyone a team must drop to make room.";
 
 // The league id and the prefill are only known at request time, so the page streams in
 // behind one <Suspense>. The rosters come from the league page's cached analysis.

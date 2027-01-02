@@ -51,7 +51,7 @@ def build_drivers(evaluation: TradeEvaluation) -> list[DriverOut]:
                     side=winner,
                     amount=round(evaluation.margin, 2),
                     label=(
-                        f"Team {winner.upper()} receives {evaluation.margin:.1f} more value "
+                        f"Team {winner.upper()} gets {evaluation.margin:.1f} more value "
                         f"points ({evaluation.margin_share:.0%} of the larger side)"
                     ),
                 )
@@ -70,9 +70,9 @@ def build_drivers(evaluation: TradeEvaluation) -> list[DriverOut]:
                     side=key,
                     amount=round(discount, 2),
                     label=(
-                        f"Team {key.upper()}'s {len(side.player_ids)} players are discounted "
-                        f"by {discount:.1f} points because extra players compete for starting "
-                        f"spots"
+                        f"The {len(side.player_ids)} players Team {key.upper()} gets are "
+                        f"discounted by {discount:.1f} points because extra players compete for "
+                        f"starting spots"
                     ),
                 )
             )

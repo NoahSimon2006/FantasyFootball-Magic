@@ -3,9 +3,16 @@ import type { components } from "@/lib/api/schema";
 /** A player as the search returns him: enough to show him and to send his id back. */
 export type PlayerRef = components["schemas"]["PlayerRef"];
 
-/** The team that RECEIVES a group of players; matches the API's receives_a / receives_b. */
+/** One of the two teams in the trade. */
 export type TradeSide = "a" | "b";
 
+/** The team that gets what `side` gives. */
+export const OTHER_SIDE: Record<TradeSide, TradeSide> = { a: "b", b: "a" };
+
+/**
+ * The players each team GIVES AWAY. The API's receives_a / receives_b are the other way
+ * round; evaluateTrade() is the one place that converts.
+ */
 export type TradePicks = Record<TradeSide, readonly PlayerRef[]>;
 
 /** The API refuses a side with more players than this (TradeEvaluateRequest). */

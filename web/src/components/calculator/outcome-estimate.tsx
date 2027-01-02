@@ -95,9 +95,9 @@ function Estimate({
           ? `It gives ${TEAM_NAME[favorite]} a ${formatChance(chance)} chance. `
           : null}
         Expected points above a free agent, weeks {outcome.from_week} to{" "}
-        {outcome.through_week}: Team A{" "}
+        {outcome.through_week}: Team A gets{" "}
         <span className="font-mono text-ink">{formatPoints(expectedA)}</span>,
-        Team B{" "}
+        Team B gets{" "}
         <span className="font-mono text-ink">{formatPoints(expectedB)}</span>.
       </p>
       {disagrees ? (

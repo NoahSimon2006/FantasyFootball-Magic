@@ -24,7 +24,7 @@ export default function CalculatorPage({
     <>
       <PageHeader
         title="Trade calculator"
-        description="Add what each team receives, then evaluate. Values are worked out for the league format you pick."
+        description="Add the players each team gives away, then evaluate. Values are worked out for the league format you pick."
       />
       {/* searchParams is request-time data under cacheComponents, so the part that reads
           it streams in behind this boundary; the header above is in the prerendered shell.

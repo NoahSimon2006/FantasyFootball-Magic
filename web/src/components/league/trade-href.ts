@@ -1,5 +1,5 @@
 // The trade builder's URL: `/leagues/<id>/trade?a=<roster>&b=<roster>&give=<ids>&get=<ids>`.
-// `give` is what team A sends (team B receives it), `get` what team A receives. Ids are
+// `give` is what team A gives (team B receives it), `get` what team A receives. Ids are
 // comma-separated so a link stays short and readable.
 
 /** At most this many players per side, the API's limit (LeagueTradeRequest). */
