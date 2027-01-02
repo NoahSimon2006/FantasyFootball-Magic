@@ -60,6 +60,24 @@ def test_a_kicker_adds_nothing_to_his_side() -> None:
     assert round(answer.value_a, 2) == 150.0
 
 
+def test_the_answer_hinges_on_players_whose_loss_would_flip_it() -> None:
+    # star is worth 150 and good 100, against twin's 100: 250 - 150 = 100 is a tie, not a flip.
+    safe = model_answer(["star", "good"], ["twin"], OUTLOOKS, FREE_AGENT, ppr=1.0)
+    thin = model_answer(["star"], ["good"], OUTLOOKS, FREE_AGENT, ppr=1.0)
+
+    assert (safe.hinges_on, thin.hinges_on) == ((), ("star",))
+
+
+def test_the_backup_revalues_the_depth_discount_when_a_player_is_lost() -> None:
+    # B gets 60 + 0.85 x 50 = 102.5 against 55. Without "one", "two" counts in full at 50 and
+    # loses; without "two", "one" still wins at 60.
+    values = {"star": 55.0, "one": 60.0, "two": 50.0}
+
+    answer = backup_answer(evaluate_trade(["star"], ["one", "two"], values), values)
+
+    assert (answer.winner, answer.hinges_on) == ("b", ("one",))
+
+
 def test_the_backup_names_a_side_even_when_the_verdict_says_even() -> None:
     values = {"x": 100.0, "y": 98.0}
     evaluation = evaluate_trade(["x"], ["y"], values)

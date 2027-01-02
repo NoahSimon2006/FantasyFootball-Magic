@@ -28,7 +28,7 @@ class AvailabilityOut(BaseModel):
 
     sleeper_status: str | None  # "IR", "Out", "Questionable", ...; None = no designation
     sleeper_body_part: str | None
-    sleeper_as_of: datetime
+    sleeper_as_of: datetime | None  # None in a replay: Sleeper only has today's statuses
     report: InjuryReportOut
 
 

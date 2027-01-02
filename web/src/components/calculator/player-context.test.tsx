@@ -3,12 +3,24 @@ import { describe, expect, it } from "vitest";
 
 import { describeReport, PlayerContextSection } from "./player-context";
 import {
+  makeAnswer,
   makeAvailability,
   makeEvaluation,
   makePlayerContext,
   makeReport,
 } from "./test-factories";
-import { TradeResult } from "./trade-result";
+import { TradeDetails } from "./trade-details";
+import { TEAM_NAME } from "./trade-rules";
+
+function renderDetails(evaluation: ReturnType<typeof makeEvaluation>) {
+  render(
+    <TradeDetails
+      answered={{ ok: true, evaluation, impacts: null }}
+      answer={makeAnswer()}
+      voice={{ names: TEAM_NAME, yours: false }}
+    />,
+  );
+}
 
 function renderFacts(...contexts: ReturnType<typeof makePlayerContext>[]) {
   render(
@@ -167,25 +179,26 @@ describe("PlayerContextSection", () => {
     ).toBeInTheDocument();
   });
 
-  it("is part of the trade result, apart from the reasons", () => {
-    render(
-      <TradeResult
-        evaluation={makeEvaluation({ player_context: [makePlayerContext()] })}
-      />,
-    );
+  it("is part of the full answer", () => {
+    renderDetails(makeEvaluation({ player_context: [makePlayerContext()] }));
 
     expect(
       screen.getByRole("region", { name: "What to know about these players" }),
     ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("region", { name: "Why" })).queryByText(
-        "Injury report",
-      ),
-    ).not.toBeInTheDocument();
+  });
+
+  it("leaves out Sleeper's status in a replay, where nobody knows it", () => {
+    renderFacts(
+      makePlayerContext({
+        availability: makeAvailability({ sleeper_as_of: null }),
+      }),
+    );
+    expect(screen.queryByText("Roster status")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Roster status from/)).not.toBeInTheDocument();
   });
 
   it("is left out when there are no facts at all", () => {
-    render(<TradeResult evaluation={makeEvaluation()} />);
+    renderDetails(makeEvaluation());
 
     expect(
       screen.queryByText("What to know about these players"),

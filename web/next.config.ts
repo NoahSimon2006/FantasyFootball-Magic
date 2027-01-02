@@ -32,6 +32,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
+  // The league trade page became part of the calculator. Old links keep their players: Next
+  // passes the rest of the query along.
+  async redirects() {
+    return [
+      {
+        source: "/leagues/:leagueId/trade",
+        destination: "/calculator?league=:leagueId",
+        permanent: false,
+      },
+    ];
+  },
   // Browser code calls the API at the web app's own origin (`browserApi` in
   // src/lib/api/client.ts) and Next.js proxies those requests to FastAPI. Read when the
   // server starts (`next dev`) or at build time (`next build`).

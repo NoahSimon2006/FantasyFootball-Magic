@@ -76,7 +76,7 @@ def player_context(
     practice report must not stand in for it.
 
     With `before_week` only weeks before it count, as if it were that week now. Sleeper's own
-    injury tags are left out then: it only has today's.
+    injury tags and depth charts are left out then: it only has today's.
 
     Team defenses and ids we don't know are left out: no injury report covers them. Player
     rows are read here rather than taken from the cached valuation, so that new injury news
@@ -97,7 +97,7 @@ def player_context(
 
     usage = _load_usage(session, subjects, teams, season, before_week)
     cast_of = {
-        pid: _supporting_cast(row, mates[row.team] if row.team else [], usage)
+        pid: _supporting_cast(row, mates[row.team] if row.team else [], usage, before_week is None)
         for pid, row in subjects.items()
     }
     everyone = {*subjects, *(mate.player_id for c in cast_of.values() for _, mate, _ in c)}
@@ -199,7 +199,7 @@ def _availability(player: Player, reports: _Reports) -> AvailabilityOut:
     return AvailabilityOut(
         sleeper_status=player.injury_status if reports.is_today else None,
         sleeper_body_part=player.injury_body_part if reports.is_today else None,
-        sleeper_as_of=player.updated_at,
+        sleeper_as_of=player.updated_at if reports.is_today else None,
         report=_report_out(player, reports),
     )
 
@@ -263,7 +263,7 @@ def _usage_out(player: Player, usage: _Usage) -> UsageOut | None:
 
 
 def _supporting_cast(
-    player: Player, roster: Sequence[Player], usage: _Usage | None
+    player: Player, roster: Sequence[Player], usage: _Usage | None, is_today: bool
 ) -> list[tuple[Role, Player, int]]:
     """(role, teammate, season amount) for the teammates that matter to this position.
 
@@ -301,7 +301,8 @@ def _supporting_cast(
     passers: list[tuple[Role, Player, int]] = [
         ("starting_qb", mate, total(mate).pass_attempts)
         for mate in others
-        if mate.position == "QB"
+        if is_today
+        and mate.position == "QB"
         and mate.depth_chart_position == "QB"
         and mate.depth_chart_order == 1
     ]

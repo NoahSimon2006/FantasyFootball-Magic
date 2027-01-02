@@ -7,6 +7,7 @@ import {
   leaguesProblem,
   type Problem,
 } from "@/components/league/league-problem";
+import type { TradeQuery } from "@/components/league/trade-href";
 import type {
   LeagueAnalysis,
   LeagueSummary,
@@ -23,13 +24,25 @@ import {
   useRemembered,
 } from "@/lib/remembered";
 
-/** A Sleeper league the calculator is using, and which of its teams is the visitor's. */
+/** The trade a league link asks for, seen from Team A. */
+export interface LinkedTrade {
+  b: number | undefined;
+  give: readonly string[];
+  get: readonly string[];
+}
+
+/** A Sleeper league the calculator is using, and which of its teams is Team A. */
 export interface SyncedLeague {
   username: string;
-  account: UserLeagues;
+  /** Null when a link opened the league and no username is remembered here. */
+  account: UserLeagues | null;
   analysis: LeagueAnalysis;
   /** Team A. */
   mine: Team;
+  /** Whether that is the visitor's own team. A link can open someone else's. */
+  yours: boolean;
+  /** The trade from the link that opened this league, to fill in once. */
+  prefill: LinkedTrade | null;
 }
 
 /** What the sync area is asking for; the calculator works the same in all of them. */
@@ -102,18 +115,66 @@ function withTimeout(signal: AbortSignal): AbortSignal {
     : signal;
 }
 
-/** Puts an answered league together with its owner, or says why it can't be used. */
+/**
+ * Puts an answered league together with its Team A, or says why it can't be used. Team A is
+ * the visitor's team, unless `link` is about a trade they aren't part of.
+ */
 function synced(
   username: string,
-  account: UserLeagues,
+  account: UserLeagues | null,
   outcome: Outcome<LeagueAnalysis>,
+  link: TradeQuery | null = null,
 ): { league: SyncedLeague } | { problem: Problem } {
   if (outcome.kind !== "ok") return { problem: analysisProblem(outcome) };
-  const mine = outcome.data.teams.find(
-    (team) => team.owner_id === account.user_id,
-  );
+  const analysis = outcome.data;
+  const own =
+    account === null
+      ? undefined
+      : analysis.teams.find((team) => team.owner_id === account.user_id);
+  if (link === null) {
+    return own === undefined
+      ? { problem: NO_TEAM }
+      : {
+          league: {
+            username,
+            account,
+            analysis,
+            mine: own,
+            yours: true,
+            prefill: null,
+          },
+        };
+  }
+
+  const { a, b, give, get } = link;
+  if (own !== undefined && own.roster_id === b) {
+    // The visitor is on the link's other side. Their team always goes on the left.
+    return {
+      league: {
+        username,
+        account,
+        analysis,
+        mine: own,
+        yours: true,
+        prefill: { b: a, give: get, get: give },
+      },
+    };
+  }
+  const mine =
+    analysis.teams.find((team) => team.roster_id === a) ??
+    own ??
+    analysis.teams[0];
   if (mine === undefined) return { problem: NO_TEAM };
-  return { league: { username, account, analysis: outcome.data, mine } };
+  return {
+    league: {
+      username,
+      account,
+      analysis,
+      mine,
+      yours: mine === own,
+      prefill: { b, give, get },
+    },
+  };
 }
 
 /**
@@ -122,8 +183,15 @@ function synced(
  * It runs in the browser instead of on the server so the trade being built survives it: no
  * navigation happens. The username and league are remembered in this browser only, and the
  * league is loaded again on the next visit until the visitor disconnects it.
+ *
+ * `link` is the trade in the page's URL. One that names a league opens that league instead of
+ * the remembered one. One with players only opens without any league: its players are on
+ * nobody's roster in particular.
  */
-export function useLeagueSync(client: ApiClient): LeagueSync {
+export function useLeagueSync(
+  client: ApiClient,
+  link: TradeQuery | null = null,
+): LeagueSync {
   const rememberedUsername = useRemembered(USERNAME_STORAGE_KEY);
   const rememberedLeague = useRemembered(LEAGUE_STORAGE_KEY);
   const [state, setState] = useState<SyncState>({
@@ -135,39 +203,53 @@ export function useLeagueSync(client: ApiClient): LeagueSync {
   });
   const [request, setRequest] = useState<"leagues" | "league" | null>(null);
   const inFlight = useRef<AbortController | null>(null);
+  // Until the visitor disconnects or syncs something else, the link decides what loads.
+  const [followsLink, setFollowsLink] = useState(link !== null);
+  const openLink = followsLink && link?.league !== undefined ? link : null;
+  const leagueToOpen = followsLink
+    ? (link?.league ?? null)
+    : rememberedUsername !== null
+      ? rememberedLeague
+      : null;
 
-  // A remembered league that hasn't loaded yet. Derived, so a failed or cancelled restore
+  // A league to open that hasn't loaded yet. Derived, so a failed or cancelled restore
   // can't leave a "loading" flag behind.
   const restoring =
-    rememberedUsername !== null &&
-    rememberedLeague !== null &&
+    leagueToOpen !== null &&
     state.league === null &&
     state.problem === null &&
     state.step === "closed";
 
   useEffect(() => {
-    if (!restoring || rememberedUsername === null || rememberedLeague === null)
-      return;
+    if (!restoring || leagueToOpen === null) return;
     const controller = new AbortController();
     void (async () => {
       const [leagues, analysis] = await Promise.all([
-        fetchLeagues(client, rememberedUsername, controller.signal),
-        fetchAnalysis(client, rememberedLeague, controller.signal),
+        rememberedUsername === null
+          ? null
+          : fetchLeagues(client, rememberedUsername, controller.signal),
+        fetchAnalysis(client, leagueToOpen, controller.signal),
       ]);
       if (controller.signal.aborted) return;
-      setState((current) => ({
-        ...current,
-        username: rememberedUsername,
-        ...(leagues.kind === "ok"
-          ? {
-              account: leagues.data,
-              ...synced(rememberedUsername, leagues.data, analysis),
-            }
-          : { problem: leaguesProblem(leagues, rememberedUsername) }),
-      }));
+      const username = rememberedUsername ?? "";
+      // A link works without knowing whose browser this is; a remembered league doesn't.
+      if (openLink === null && leagues !== null && leagues.kind !== "ok") {
+        setState((current) => ({
+          ...current,
+          username,
+          problem: leaguesProblem(leagues, username),
+        }));
+        return;
+      }
+      const account = leagues?.kind === "ok" ? leagues.data : null;
+      const result = synced(username, account, analysis, openLink);
+      if ("league" in result && result.league.yours) {
+        remember(LEAGUE_STORAGE_KEY, leagueToOpen);
+      }
+      setState((current) => ({ ...current, username, account, ...result }));
     })();
     return () => controller.abort();
-  }, [client, restoring, rememberedUsername, rememberedLeague]);
+  }, [client, restoring, rememberedUsername, leagueToOpen, openLink]);
 
   // Leaving the page cancels a lookup; Next keeps the page's state, so clear the flag too.
   useEffect(
@@ -188,21 +270,23 @@ export function useLeagueSync(client: ApiClient): LeagueSync {
 
   async function loadLeague(
     username: string,
-    account: UserLeagues,
+    account: UserLeagues | null,
     leagueId: string,
+    teamA: TradeQuery | null = null,
   ) {
     const signal = begin("league");
     const outcome = await fetchAnalysis(client, leagueId, signal);
     if (signal.aborted) return;
     setRequest(null);
-    const result = synced(username, account, outcome);
+    const result = synced(username, account, outcome, teamA);
     if ("league" in result) {
-      remember(LEAGUE_STORAGE_KEY, leagueId);
+      if (result.league.yours) remember(LEAGUE_STORAGE_KEY, leagueId);
       setState((current) => ({
         ...current,
         step: "closed",
         problem: null,
-        league: result.league,
+        // The link's trade was filled in when the league opened; since then it's been edited.
+        league: { ...result.league, prefill: null },
       }));
     } else {
       // A league already on screen stays there: old rosters beat none.
@@ -257,7 +341,10 @@ export function useLeagueSync(client: ApiClient): LeagueSync {
       inFlight.current?.abort();
       setRequest(null);
       // Cancelling a restore means "don't sync", so it must not start again.
-      if (state.league === null) forget(LEAGUE_STORAGE_KEY);
+      if (state.league === null) {
+        forget(LEAGUE_STORAGE_KEY);
+        setFollowsLink(false);
+      }
       setState((current) => ({ ...current, step: "closed", problem: null }));
     },
     findLeagues: (username) => void findLeagues(username),
@@ -268,20 +355,26 @@ export function useLeagueSync(client: ApiClient): LeagueSync {
     },
     refresh: () => {
       if (state.league !== null) {
-        const { username, account, analysis } = state.league;
-        void loadLeague(username, account, analysis.league.league_id);
+        const { username, account, analysis, mine, yours } = state.league;
+        void loadLeague(
+          username,
+          account,
+          analysis.league.league_id,
+          yours ? null : { a: mine.roster_id, give: [], get: [] },
+        );
       }
     },
     retryRestore:
       state.step === "closed" &&
       state.league === null &&
       state.problem !== null &&
-      rememberedLeague !== null
+      leagueToOpen !== null
         ? () => setState((current) => ({ ...current, problem: null }))
         : null,
     disconnect: () => {
       inFlight.current?.abort();
       setRequest(null);
+      setFollowsLink(false);
       forget(LEAGUE_STORAGE_KEY);
       setState((current) => ({
         ...current,

@@ -117,24 +117,6 @@ export function makePlayerContext(
   };
 }
 
-/** An estimate that leans to Team A; override what the test is about. */
-export function makeOutcome(
-  overrides: Partial<TradeEvaluation["outcome_estimate"]> = {},
-): TradeEvaluation["outcome_estimate"] {
-  return {
-    state: "estimated",
-    win_probability_a: 0.63,
-    expected_a: 52.4,
-    expected_b: 38.1,
-    missing_player_ids: [],
-    season: 2026,
-    from_week: 7,
-    through_week: 16,
-    trained_through: 2025,
-    ...overrides,
-  };
-}
-
 /** The trained model's answer: Team A is ahead, 62% sure. Override what the test is about. */
 export function makeAnswer(overrides: Partial<TradeAnswer> = {}): TradeAnswer {
   return {
@@ -149,6 +131,7 @@ export function makeAnswer(overrides: Partial<TradeAnswer> = {}): TradeAnswer {
       { player_id: "7564", value: 52.4 },
       { player_id: "9509", value: 38.1 },
     ],
+    hinges_on: [],
     not_counted: [],
     season: 2026,
     from_week: 7,
@@ -196,7 +179,6 @@ export function makeEvaluation(
     ],
     player_context: [],
     answer: makeAnswer(),
-    outcome_estimate: makeOutcome(),
     method: "projections_and_results_v1",
     snapshot_date: "2026-10-14",
     league_format: { teams: 12, ppr: 1, superflex: false },

@@ -282,11 +282,8 @@ export interface components {
          */
         AvailabilityOut: {
             report: components["schemas"]["InjuryReportOut"];
-            /**
-             * Sleeper As Of
-             * Format: date-time
-             */
-            sleeper_as_of: string;
+            /** Sleeper As Of */
+            sleeper_as_of: string | null;
             /** Sleeper Body Part */
             sleeper_body_part: string | null;
             /** Sleeper Status */
@@ -489,6 +486,8 @@ export interface components {
             ranks: components["schemas"]["RankChangeOut"][];
             /** Roster Id */
             roster_id: number;
+            /** Seats */
+            seats: components["schemas"]["LineupSeatOut"][];
         };
         /**
          * LineupOut
@@ -499,6 +498,29 @@ export interface components {
             slots: {
                 [key: string]: number;
             };
+        };
+        /** LineupPlayerOut */
+        LineupPlayerOut: {
+            /** Name */
+            name: string;
+            /** Player Id */
+            player_id: string;
+            /** Points */
+            points: number;
+            /** Position */
+            position: string;
+            /** Team */
+            team: string | null;
+        };
+        /**
+         * LineupSeatOut
+         * @description One starting spot, before and after the trade. None is a spot nobody can fill.
+         */
+        LineupSeatOut: {
+            after: components["schemas"]["LineupPlayerOut"] | null;
+            before: components["schemas"]["LineupPlayerOut"] | null;
+            /** Slot */
+            slot: string;
         };
         /**
          * MethodologyResponse
@@ -540,39 +562,6 @@ export interface components {
             code: "KEEPER_LEAGUE" | "BEST_BALL" | "CUSTOM_SCORING" | "TE_PREMIUM" | "K_DEF_NOT_VALUED" | "IDP_NOT_VALUED" | "UNVALUED_PLAYERS" | "SEASON_COMPLETE";
             /** Message */
             message: string;
-        };
-        /**
-         * OutcomeEstimateOut
-         * @description Which side should get more out of the trade, from a model trained on past seasons.
-         *
-         *     Experimental: it sits beside the verdict and never changes it. Without an estimate the
-         *     numbers are None and `state` says why, so a gap never reads as a 50% chance.
-         */
-        OutcomeEstimateOut: {
-            /** Expected A */
-            expected_a?: number | null;
-            /** Expected B */
-            expected_b?: number | null;
-            /** From Week */
-            from_week: number;
-            /**
-             * Missing Player Ids
-             * @default []
-             */
-            missing_player_ids: string[];
-            /** Season */
-            season: number;
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "estimated" | "players_not_covered" | "no_data";
-            /** Through Week */
-            through_week: number;
-            /** Trained Through */
-            trained_through?: number | null;
-            /** Win Probability A */
-            win_probability_a?: number | null;
         };
         /** PlayerContextOut */
         PlayerContextOut: {
@@ -779,6 +768,8 @@ export interface components {
             confidence: number | null;
             /** From Week */
             from_week: number;
+            /** Hinges On */
+            hinges_on: string[];
             /**
              * Method
              * @enum {string}
@@ -844,7 +835,6 @@ export interface components {
              * @constant
              */
             method: "projections_and_results_v1";
-            outcome_estimate: components["schemas"]["OutcomeEstimateOut"];
             /** Player Context */
             player_context: components["schemas"]["PlayerContextOut"][];
             side_a: components["schemas"]["TradeSideOut"];

@@ -13,7 +13,6 @@ from app.schemas.trades import (
 )
 from app.services.answer import load_outlooks, trade_answer
 from app.services.explain import build_drivers
-from app.services.outcome import outcome_estimate
 from app.services.player_context import player_context
 from app.services.player_values_out import player_value_out
 from app.services.values import (
@@ -66,14 +65,6 @@ def evaluate(body: TradeEvaluateRequest, db: DbSession) -> TradeEvaluationRespon
             [*body.receives_a, *body.receives_b],
             season=result.season,
             before_week=result.from_week if body.replay else None,
-        ),
-        outcome_estimate=outcome_estimate(
-            db,
-            fmt,
-            body.receives_a,
-            body.receives_b,
-            season=result.season,
-            from_week=result.from_week,
         ),
         method="projections_and_results_v1",
         snapshot_date=result.snapshot_date,

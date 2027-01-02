@@ -204,6 +204,18 @@ def test_a_trade_reports_both_lineup_changes(seeded: Session) -> None:
     assert (response.lineup_a.change, response.lineup_b.change) == (4.0, 5.0)
 
 
+def test_a_trade_says_who_starts_where_before_and_after(seeded: Session) -> None:
+    response = evaluate(seeded, three_team_sleeper(), ["w3"], ["r2"])
+
+    seats = [
+        (seat.slot, seat.before and seat.before.player_id, seat.after and seat.after.player_id)
+        for seat in response.lineup_a.seats
+    ]
+    # w3 (12 a week) takes w1's (8) spot; r2 was on the bench, so nobody else moves.
+    assert seats == [("QB", "q1", "q1"), ("RB", "r1", "r1"), ("WR", "w1", "w3"), ("TE", "t1", "t1")]
+    assert [seat.after.points for seat in response.lineup_a.seats if seat.after] == [20, 18, 12, 6]
+
+
 def test_a_trade_splits_each_change_by_position(seeded: Session) -> None:
     response = evaluate(seeded, three_team_sleeper(), ["w3"], ["r2"])
 

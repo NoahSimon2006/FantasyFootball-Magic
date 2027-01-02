@@ -7,6 +7,7 @@ import {
   makeUserLeagues,
 } from "@/components/league/fixtures";
 import { makeLeagueTrade } from "@/components/league/trade-fixtures";
+import type { TradeQuery } from "@/components/league/trade-href";
 import { DEFAULT_FORMAT } from "@/lib/league-format";
 import { LEAGUE_STORAGE_KEY, USERNAME_STORAGE_KEY } from "@/lib/remembered";
 
@@ -50,7 +51,10 @@ interface Answers {
   leagueTrade?: () => Response;
 }
 
-function renderWorkspace(answers: Answers = {}) {
+function renderWorkspace(
+  answers: Answers = {},
+  link: TradeQuery | null = null,
+) {
   const api = fakeApiClient((request) => {
     const url = new URL(request.url);
     if (url.pathname === "/api/v1/players") {
@@ -72,7 +76,9 @@ function renderWorkspace(answers: Answers = {}) {
     }
     throw new Error(`unexpected request: ${url.pathname}`);
   });
-  render(<TradeWorkspace format={DEFAULT_FORMAT} client={api.client} />);
+  render(
+    <TradeWorkspace format={DEFAULT_FORMAT} client={api.client} link={link} />,
+  );
   return api;
 }
 
@@ -202,7 +208,7 @@ describe("TradeWorkspace with a league", () => {
     );
   });
 
-  it("turns Team B into the manager whose player was added, and previews the trade", async () => {
+  it("turns Team B into the manager whose player was added, and moves the ranks", async () => {
     const api = renderWorkspace();
     await sync();
     await add("Team B", "Test Player 2-1");
@@ -211,30 +217,38 @@ describe("TradeWorkspace with a league", () => {
     expect(
       screen.getByText("Team B is now Test User 2, who has Test Player 2-1."),
     ).toBeInTheDocument();
-    // Ranks and lineups moved without pressing Evaluate.
     expect(screen.getAllByText(/5th/).length).toBeGreaterThan(0);
-    expect(
-      screen.getByRole("region", { name: "Test User 2 lineup" }),
-    ).toBeInTheDocument();
     expect(await evaluations(api.requests)[0]?.json()).toEqual({
       roster_a: 1,
       roster_b: 2,
       receives_a: ["test-player-2-1"],
       receives_b: [],
     });
-    expect(screen.queryByRole("article")).toBeNull();
+    // One side is still empty, so there is no winner to point at.
+    expect(screen.queryByTestId("arrow")).toBeNull();
   });
 
-  it("gives the full verdict on Evaluate without asking the API twice", async () => {
+  it("talks to the visitor as “you”, and shows both lineups on Evaluate without asking the API twice", async () => {
     const api = renderWorkspace();
     await sync();
     await add("Team B", "Test Player 2-1");
     expect(button("Evaluate trade")).toBeDisabled();
     await add("Test User 1", "Test Player 1-1");
+    expect(
+      screen.getByRole("heading", { name: "They’re winning" }),
+    ).toBeInTheDocument();
     const before = evaluations(api.requests).length;
     fireEvent.click(button("Evaluate trade"));
     await wait();
-    expect(screen.getByRole("article")).toBeInTheDocument();
+    expect(screen.getByRole("article")).toHaveTextContent(
+      "You lose on value, but your starting lineup gets 3.1 points a week better.",
+    );
+    expect(
+      screen.getByRole("region", { name: "Your lineup" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Test User 2’s lineup" }),
+    ).toBeInTheDocument();
     expect(evaluations(api.requests)).toHaveLength(before);
   });
 
@@ -360,6 +374,81 @@ describe("TradeWorkspace on a return visit", () => {
     await wait();
     expect(screen.getByRole("alert")).toHaveTextContent(
       "You don’t have a team in this league",
+    );
+  });
+});
+
+describe("TradeWorkspace opened from a league link", () => {
+  const LINK: TradeQuery = {
+    league: LEAGUE.league_id,
+    a: 2,
+    b: 3,
+    give: ["test-player-2-1"],
+    get: ["test-player-3-1"],
+  };
+  const removeButton = (name: string, team: string) =>
+    screen.queryByRole("button", { name: `Remove ${name} from ${team}` });
+
+  it("fills in both teams and players without a username", async () => {
+    renderWorkspace({}, LINK);
+    await wait();
+    expect(
+      screen.getByRole("heading", { name: /Test User 2 gives/ }),
+    ).toBeInTheDocument();
+    expect(partnerMenu()).toHaveDisplayValue("Test User 3");
+    expect(removeButton("Test Player 2-1", "Test User 2")).toBeInTheDocument();
+    expect(removeButton("Test Player 3-1", "Test User 3")).toBeInTheDocument();
+    // Nobody's own team, so nobody is called "you" and nothing is remembered.
+    expect(
+      screen.getByRole("heading", { name: "Test User 3 is winning" }),
+    ).toBeInTheDocument();
+    expect(window.localStorage.getItem(LEAGUE_STORAGE_KEY)).toBeNull();
+  });
+
+  it("puts the visitor on the left even when the link has them on the right", async () => {
+    window.localStorage.setItem(USERNAME_STORAGE_KEY, "test_user_1");
+    renderWorkspace(
+      {},
+      {
+        ...LINK,
+        b: 1,
+        get: ["test-player-1-1"],
+      },
+    );
+    await wait();
+    expect(
+      screen.getByRole("heading", { name: /Test User 1 gives/ }),
+    ).toBeInTheDocument();
+    expect(partnerMenu()).toHaveDisplayValue("Test User 2");
+    expect(removeButton("Test Player 1-1", "Test User 1")).toBeInTheDocument();
+    expect(removeButton("Test Player 2-1", "Test User 2")).toBeInTheDocument();
+  });
+
+  it("says when someone in the link has changed teams since", async () => {
+    renderWorkspace({}, { ...LINK, get: ["test-player-1-1"] });
+    await wait();
+    expect(
+      screen.getByText(/A player in this link changed teams/),
+    ).toBeInTheDocument();
+  });
+
+  it("stays disconnected after Disconnect", async () => {
+    renderWorkspace({}, LINK);
+    await wait();
+    fireEvent.click(button("Disconnect"));
+    await wait();
+    expect(screen.getByRole("heading", { name: "Team A gives" })).toBeVisible();
+  });
+
+  it("opens a players-only link without the remembered league", async () => {
+    window.localStorage.setItem(USERNAME_STORAGE_KEY, "test_user_1");
+    window.localStorage.setItem(LEAGUE_STORAGE_KEY, LEAGUE.league_id);
+    renderWorkspace({}, { give: ["9509"], get: ["7564"] });
+    await wait();
+    expect(screen.getByRole("heading", { name: "Team A gives" })).toBeVisible();
+    expect(removeButton("Bijan Robinson", "Team A")).toBeInTheDocument();
+    expect(window.localStorage.getItem(LEAGUE_STORAGE_KEY)).toBe(
+      LEAGUE.league_id,
     );
   });
 });

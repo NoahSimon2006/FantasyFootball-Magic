@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
+
 import { FormatPicker } from "@/components/format-picker";
+import type { TradeQuery } from "@/components/league/trade-href";
 import { browserApi, type ApiClient } from "@/lib/api/client";
 import type { LeagueFormatParams } from "@/lib/league-format";
 
@@ -14,13 +17,22 @@ import { TradeCalculator } from "./trade-calculator";
  */
 export function TradeWorkspace({
   format,
+  link = null,
   client = browserApi,
 }: {
   /** From the URL. Ignored while a league is synced, which has its own format. */
   format: LeagueFormatParams;
+  /** The trade in the URL, if there is one. */
+  link?: TradeQuery | null;
   client?: ApiClient;
 }) {
-  const sync = useLeagueSync(client);
+  const sync = useLeagueSync(client, link);
+  // Held in state so the same object reaches the calculator on every render.
+  const [shared] = useState(
+    link !== null && link.league === undefined
+      ? { give: link.give, get: link.get }
+      : null,
+  );
   return (
     <div className="space-y-6">
       <LeagueSyncBar sync={sync}>
@@ -29,6 +41,8 @@ export function TradeWorkspace({
       <TradeCalculator
         format={format}
         league={sync.league}
+        shared={shared}
+        onSync={sync.open}
         onRefreshLeague={sync.refresh}
         client={client}
       />

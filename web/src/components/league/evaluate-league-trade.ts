@@ -17,7 +17,7 @@ export interface LeagueTradeSelection {
 export interface LeagueTradeProblem {
   title: string;
   body: string;
-  /** Whether pressing Evaluate again could help (vs. the page needing a reload). */
+  /** Whether asking again could help (vs. the page needing a reload). */
   retry: boolean;
   code?: string;
 }
@@ -39,7 +39,7 @@ function leagueTradeBody(selection: LeagueTradeSelection): LeagueTradeRequest {
 
 const UNREACHABLE: LeagueTradeProblem = {
   title: "The trade couldn’t be evaluated",
-  body: "The Fantasy Magic data server didn’t answer. Check that it’s running, then evaluate again.",
+  body: "The Fantasy Magic data server didn’t answer. Check that it’s running, then try again.",
   retry: true,
 };
 
@@ -64,13 +64,13 @@ function problemFor(status: number, body: unknown): LeagueTradeProblem {
     case "SLEEPER_UNAVAILABLE":
       return {
         title: "Sleeper isn’t answering",
-        body: "The rosters come from Sleeper, and it didn’t respond in time. Evaluate again in a minute.",
+        body: "The rosters come from Sleeper, and it didn’t respond in time. Try again in a minute.",
         retry: true,
       };
     case "RATE_LIMITED":
       return {
         title: "Too many evaluations right now",
-        body: "There’s a limit on how many trades can be evaluated each minute. Your trade stays here. Wait a minute, then evaluate again.",
+        body: "There’s a limit on how many trades can be evaluated each minute. Your trade stays here. Wait a minute, then try again.",
         retry: true,
       };
     case "VALIDATION_ERROR":

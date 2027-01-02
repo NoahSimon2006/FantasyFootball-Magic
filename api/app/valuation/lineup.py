@@ -218,6 +218,51 @@ def season_lineup(
     )
 
 
+def typical_lineup(
+    roster: Sequence[str],
+    weekly: Mapping[int, Mapping[str, float]],
+    positions: Mapping[str, str],
+    slots: Mapping[str, int],
+) -> tuple[Lineup, dict[str, float]]:
+    """The lineup a team starts in a normal week, and each rostered player's points in it.
+
+    "Normal" means everyone is playing: a player's points are his average over the weeks he has
+    a projection, so a bye doesn't count against him. `season_lineup` is the number to judge a
+    trade by, since byes are real; this is the one to read, because a manager thinks of a
+    lineup as names in slots and not as seventeen of them. A player with no projected week left
+    is absent from both results.
+    """
+    points: dict[str, float] = {}
+    for pid in dict.fromkeys(roster):
+        played = [row[pid] for row in weekly.values() if pid in row]
+        if played:
+            points[pid] = sum(played) / len(played)
+    return optimal_lineup(points, positions, slots), points
+
+
+def paired_seats(
+    before: Lineup, after: Lineup, slots: Mapping[str, int]
+) -> list[tuple[str, str | None, str | None]]:
+    """Two lineups seat by seat: (slot, who had it, who has it now), dedicated slots first.
+
+    Someone who keeps his slot is paired with himself, so a row where the two differ always
+    means a real change and never two receivers listed in the other order.
+    """
+    rows: list[tuple[str, str | None, str | None]] = []
+    order = [
+        *VALUED_POSITIONS,
+        *(code for code in SLOT_ELIGIBILITY if code not in VALUED_POSITIONS),
+    ]
+    for slot in order:
+        count = slots.get(slot, 0)
+        old, new = before.starters.get(slot, ()), after.starters.get(slot, ())
+        arrived: list[str | None] = [pid for pid in new if pid not in old]
+        arrived += [None] * (count - len(new))
+        for pid in [*old, *[None] * (count - len(old))]:
+            rows.append((slot, pid, pid if pid is not None and pid in new else arrived.pop(0)))
+    return rows
+
+
 def lineup_cost(
     roster: Sequence[str],
     player_id: str,

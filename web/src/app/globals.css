@@ -19,6 +19,8 @@
  *   link                    information marks (text-safe; also the light-theme focus ring)
  *   rise, fall              value up = blue, value down = orange. Text-safe and never the
  *                           only signal: always paired with a sign and an arrow
+ *   win, lose               the trade answer only: you're ahead = green, they are = red, always
+ *                           with the words and a direction. on-win/on-lose is the icon on it
  *   *-soft                  tinted backgrounds that text of the same name sits on
  *   pos-{qb,rb,wr,te}       Okabe-Ito position hues, for bars. on-pos is the text on
  *                           them, except WR, whose blue is dark enough for white
@@ -55,6 +57,10 @@
   --color-rise-soft: #dcebf8;
   --color-fall: #a33d06;
   --color-fall-soft: #fce8da;
+  --color-win: #1a7f37;
+  --color-on-win: #ffffff;
+  --color-lose: #c0262d;
+  --color-on-lose: #ffffff;
   --color-focus: #0b5fa5;
   --color-pos-qb: #cc79a7;
   --color-pos-rb: #009e73;
@@ -97,6 +103,10 @@
     --color-rise-soft: #1d3347;
     --color-fall: #f5a36a;
     --color-fall-soft: #43291a;
+    --color-win: #6fdc8c;
+    --color-on-win: #0c2413;
+    --color-lose: #ff8f88;
+    --color-on-lose: #34090a;
     --color-focus: #9fe870;
     --color-pos-te: #e69f00;
     --color-pos-qb-text: #f0b1d2;

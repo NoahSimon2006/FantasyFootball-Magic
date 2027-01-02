@@ -54,6 +54,21 @@ def test_running_back_gets_the_next_rusher_and_the_quarterback(denver: Session) 
     assert cast_of(denver, "rb1") == [("next_rusher", "rb2", 30), ("starting_qb", "qb1", 180)]
 
 
+def test_a_replayed_week_leaves_out_what_sleeper_only_knows_today(denver: Session) -> None:
+    add_player(denver, "wr3", "WR", injury_status="Out")
+    (hurt_now,) = player_context(denver, ["wr3"], season=SEASON, before_week=13)
+    assert hurt_now.availability.sleeper_status is None
+    (then,) = player_context(denver, ["wr1"], season=SEASON, before_week=13)
+    # Two of the six games count. Today's depth chart can't say who started back then, so the
+    # quarterback is the one who had thrown the most.
+    assert [(mate.role, mate.player_id, mate.amount) for mate in then.supporting_cast] == [
+        ("most_pass_attempts", "qb1", 60),
+        ("target_leader", "wr2", 10),
+        ("target_leader", "rb1", 8),
+    ]
+    assert then.availability.sleeper_as_of is None
+
+
 def test_quarterback_gets_his_three_top_targets(denver: Session) -> None:
     assert [pid for _, pid, _ in cast_of(denver, "qb1")] == ["wr1", "wr2", "rb1"]
 

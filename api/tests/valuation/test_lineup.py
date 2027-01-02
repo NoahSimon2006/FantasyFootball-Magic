@@ -11,7 +11,14 @@ from collections.abc import Mapping
 import pytest
 
 from app.valuation.formats import SLOT_ELIGIBILITY
-from app.valuation.lineup import Lineup, lineup_cost, optimal_lineup, season_lineup
+from app.valuation.lineup import (
+    Lineup,
+    lineup_cost,
+    optimal_lineup,
+    paired_seats,
+    season_lineup,
+    typical_lineup,
+)
 
 
 def positions_of(ids: Mapping[str, float]) -> dict[str, str]:
@@ -348,3 +355,27 @@ def test_removing_a_player_never_raises_the_total() -> None:
         assert after <= before, (case, points, slots, removed)
         checked += 1
     assert checked > CASES * 0.9  # empty rosters are rare, so this checks the loop did its job
+
+
+def test_a_bye_does_not_lower_a_player_in_the_typical_lineup() -> None:
+    weekly = {1: {"RB1": 20.0, "RB2": 12.0}, 2: {"RB2": 14.0}}  # RB1 has week 2 off
+
+    lineup, points = typical_lineup(
+        ["RB1", "RB2", "RB9"], weekly, positions_of(weekly[1]), {"RB": 1}
+    )
+
+    assert lineup.starters == {"RB": ("RB1",)}
+    assert points == {"RB1": 20.0, "RB2": 13.0}  # RB9 has no projection at all
+
+
+def test_paired_seats_keep_a_player_in_his_row_and_leave_gaps_as_none() -> None:
+    slots = {"WR": 2, "TE": 1, "FLEX": 1}
+    before = best({"WR1": 16.0, "WR2": 14.0, "WR3": 9.0, "TE1": 8.0}, slots)
+    after = best({"WR2": 14.0, "WR4": 20.0, "WR3": 9.0}, slots)  # WR1 and TE1 for WR4
+
+    assert paired_seats(before, after, slots) == [
+        ("WR", "WR1", "WR4"),
+        ("WR", "WR2", "WR2"),
+        ("TE", "TE1", None),
+        ("FLEX", "WR3", "WR3"),
+    ]

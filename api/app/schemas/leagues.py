@@ -179,6 +179,18 @@ class RankChangeOut(BaseModel):
     of: int
 
 
+class LineupPlayerOut(PlayerRef):
+    points: float  # projected, in an average week he plays
+
+
+class LineupSeatOut(BaseModel):
+    """One starting spot, before and after the trade. None is a spot nobody can fill."""
+
+    slot: str  # QB, RB, WR, TE, FLEX, SUPER_FLEX, WRRB_FLEX or REC_FLEX
+    before: LineupPlayerOut | None
+    after: LineupPlayerOut | None
+
+
 class LineupImpactOut(BaseModel):
     roster_id: int
     before: float  # lineup points per week
@@ -189,6 +201,9 @@ class LineupImpactOut(BaseModel):
     # cut; empty when nobody is. A list, since taking in three players for one forces two.
     dropped: list[PlayerRef]
     ranks: list[RankChangeOut]  # OVERALL, QB, RB, WR, TE, BENCH
+    # Who starts in a normal week, with everyone playing. `before`/`after` above average every
+    # week left, byes included, so they don't equal the sum of these.
+    seats: list[LineupSeatOut]
 
 
 class LeagueTradeResponse(BaseModel):

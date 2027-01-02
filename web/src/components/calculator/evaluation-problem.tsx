@@ -34,7 +34,7 @@ function describeProblem(
     case "values-unavailable":
       return {
         title: "Values aren't loaded yet",
-        body: "There are no projections to value players with until the first data load runs. Your trade stays here; evaluate it again once values are in.",
+        body: "There are no projections to value players with until the first data load runs. Your trade stays here; try again once values are in.",
         retry: true,
       };
     case "player-not-found": {
@@ -46,8 +46,8 @@ function describeProblem(
             : "Some players can't be valued yet",
         body:
           names.length === 0
-            ? "One of these players isn't in the latest value snapshot. Remove recently added players and evaluate again."
-            : `${LIST.format(names)} ${names.length === 1 ? "isn't" : "aren't"} in the latest value snapshot, so the trade can't be scored. Remove ${names.length === 1 ? "that player" : "those players"} and evaluate again.`,
+            ? "One of these players isn't in the latest value snapshot. Remove recently added players to get an answer."
+            : `${LIST.format(names)} ${names.length === 1 ? "isn't" : "aren't"} in the latest value snapshot, so the trade can't be scored. Remove ${names.length === 1 ? "that player" : "those players"} to get an answer.`,
         retry: false,
       };
     }

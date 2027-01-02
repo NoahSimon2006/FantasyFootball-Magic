@@ -89,6 +89,7 @@ def trade_answer(
             PlayerWorthOut(player_id=pid, value=round(answer.player_values[pid], 2))
             for pid in traded
         ],
+        hinges_on=list(answer.hinges_on),
         not_counted=not_counted,
         season=result.season,
         from_week=result.from_week,

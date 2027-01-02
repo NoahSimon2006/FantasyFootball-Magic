@@ -37,7 +37,7 @@ const ROLE: Record<Teammate["role"], { label: string; unit: string }> = {
   next_rusher: { label: "Next in carries", unit: "carries" },
 };
 
-function sleeperStatus(availability: Availability): string | null {
+export function sleeperStatus(availability: Availability): string | null {
   const status = availability.sleeper_status;
   if (status === null) return null;
   const words = SLEEPER_STATUS[status] ?? status;
@@ -112,8 +112,8 @@ function teammateNote(teammate: Teammate): string | null {
 }
 
 /**
- * Checked facts about each player, apart from the "Why" list because none of them moved the
- * verdict. They are stated, never judged: no "weak supporting cast", and never "healthy".
+ * Checked facts about each player, apart from the reasons because none of them moved the
+ * answer. They are stated, never judged: no "weak supporting cast", and never "healthy".
  */
 export function PlayerContextSection({
   evaluation,
@@ -139,8 +139,8 @@ export function PlayerContextSection({
         What to know about these players
       </h3>
       <p className="mt-1 max-w-prose text-sm text-pretty text-ink-muted">
-        These facts don&apos;t change the verdict. The projections may or may
-        not already reflect them.
+        These facts aren&apos;t added to the score on top. It may or may not
+        already reflect them.
       </p>
 
       <div className="mt-5 grid gap-8 md:grid-cols-2 md:gap-12">
@@ -159,8 +159,8 @@ export function PlayerContextSection({
       </div>
 
       <p className="mt-6 text-sm text-pretty text-ink-muted">
-        No note beside a teammate means neither source lists one, not that they
-        are healthy. Injury reports and usage from{" "}
+        No note beside a teammate means none is listed, not that they are
+        healthy. Injury reports and usage from{" "}
         <a
           href="https://github.com/nflverse/nflverse-data"
           className={TEXT_LINK_CLASSES}
@@ -171,8 +171,10 @@ export function PlayerContextSection({
         {report.published_at
           ? `, published ${formatSnapshotDate(report.published_at.slice(0, 10))}`
           : ""}
-        . Roster status from Sleeper, as of{" "}
-        {formatSnapshotDate(sleeperAsOf.slice(0, 10))}.
+        .
+        {sleeperAsOf !== null
+          ? ` Roster status from Sleeper, as of ${formatSnapshotDate(sleeperAsOf.slice(0, 10))}.`
+          : ""}
       </p>
     </section>
   );
@@ -235,9 +237,11 @@ function Facts({
   const roles = [...new Set(cast.map((teammate) => teammate.role))];
   return (
     <dl className="mt-2 space-y-1.5 text-sm">
-      <Fact label="Roster status">
-        {sleeperStatus(availability) ?? "No injury designation on Sleeper"}
-      </Fact>
+      {availability.sleeper_as_of !== null ? (
+        <Fact label="Roster status">
+          {sleeperStatus(availability) ?? "No injury designation on Sleeper"}
+        </Fact>
+      ) : null}
       <Fact label="Injury report">
         {describeReport(availability, player.team)}
       </Fact>

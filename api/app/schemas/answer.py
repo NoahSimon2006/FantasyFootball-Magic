@@ -22,6 +22,8 @@ class TradeAnswerOut(BaseModel):
     value_a: float
     value_b: float
     players: list[PlayerWorthOut]  # what A receives, then what B receives
+    # Players on the winning side without whom the answer would flip to the other side.
+    hinges_on: list[str]
     not_counted: list[str]  # kickers, defenses and other positions no method values
     season: int
     from_week: int

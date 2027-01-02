@@ -154,7 +154,7 @@ function UsernameStep({ sync }: { sync: LeagueSync }) {
         </button>
       </div>
       <p id={`${id}-hint`} className="mt-2 text-sm text-pretty text-ink-muted">
-        Your roster becomes Team A. The username is remembered in this browser
+        Your team goes on the left. The username is remembered in this browser
         only.
       </p>
     </form>
@@ -213,13 +213,15 @@ function SyncedRow({ sync }: { sync: LeagueSync }) {
   const id = useId();
   if (sync.league === null) return null;
   const { league } = sync.league.analysis;
-  const leagues = syncableLeagues(sync.league.account);
+  const { account } = sync.league;
+  const leagues = account === null ? [] : syncableLeagues(account);
+  const switchable = leagues.some((o) => o.league_id === league.league_id);
   const busy = sync.busy !== null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <div className="min-w-0 flex-1 basis-56">
-        {leagues.length > 1 ? (
+        {leagues.length > 1 && switchable ? (
           <>
             <label htmlFor={id} className="sr-only">
               League

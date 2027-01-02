@@ -11,13 +11,14 @@ from app.schemas.leagues import (
     LeagueTradeRequest,
     LeagueTradeResponse,
     LineupImpactOut,
+    LineupPlayerOut,
+    LineupSeatOut,
     RankChangeOut,
     TradeSuggestionOut,
     TradeTargetsResponse,
     WaiverPickupOut,
     WaiverResponse,
 )
-from app.schemas.outcome import OutcomeEstimateOut
 from app.schemas.player_context import PlayerContextOut
 from app.schemas.players import PlayerRef
 from app.schemas.trades import DriverOut, TradeEvaluationResponse, TradeSideOut
@@ -32,12 +33,11 @@ from app.services.leagues.loading import (
     release_connection,
 )
 from app.services.leagues.lookup import PlayerNotOnRosterError
-from app.services.outcome import outcome_estimate
 from app.services.player_context import player_context
 from app.sleeper.cached import CachedSleeperReader
 from app.sleeper.models import SleeperLeagueUser, SleeperRoster
 from app.valuation.league_trade import LineupImpact, evaluate_league_trade
-from app.valuation.lineup import SeasonLineup
+from app.valuation.lineup import SeasonLineup, paired_seats, typical_lineup
 from app.valuation.targets import Suggestion, free_agent_upgrades, suggest_trades
 from app.valuation.team_strength import grade_league, group_scores
 from app.valuation.trade import SideValue, TradeEvaluation
@@ -115,17 +115,37 @@ def _everyone_after(
     return [*(pid for pid in squad.everyone if pid not in gone), *received]
 
 
+def _seats(squad: Squad, impact: LineupImpact, loaded: LoadedLeague) -> list[LineupSeatOut]:
+    """Who starts where in a normal week, before and after the trade."""
+    slots = loaded.fmt.slots
+    before, points = typical_lineup(squad.active, loaded.weekly, loaded.positions, slots)
+    after, points_after = typical_lineup(impact.roster, loaded.weekly, loaded.positions, slots)
+    points |= points_after
+
+    def player(pid: str | None) -> LineupPlayerOut | None:
+        if pid is None:
+            return None
+        ref = _player_ref(pid, loaded.players)
+        return LineupPlayerOut(**ref.model_dump(), points=round(points[pid], 2))
+
+    return [
+        LineupSeatOut(slot=slot, before=player(old), after=player(new))
+        for slot, old, new in paired_seats(before, after, slots)
+    ]
+
+
 def _impact_out(
-    roster_id: int, impact: LineupImpact, loaded: LoadedLeague, ranks: list[RankChangeOut]
+    squad: Squad, impact: LineupImpact, loaded: LoadedLeague, ranks: list[RankChangeOut]
 ) -> LineupImpactOut:
     return LineupImpactOut(
-        roster_id=roster_id,
+        roster_id=squad.roster_id,
         before=round(impact.before, 2),
         after=round(impact.after, 2),
         change=round(impact.change, 2),
         by_position={group: round(c, 2) for group, c in impact.by_position.items()},
         dropped=[_player_ref(pid, loaded.players) for pid in impact.dropped],
         ranks=ranks,
+        seats=_seats(squad, impact, loaded),
     )
 
 
@@ -147,7 +167,6 @@ def _market_out(
     *,
     extra_drivers: Sequence[DriverOut],
     context: list[PlayerContextOut],
-    outcome: OutcomeEstimateOut,
     answer: TradeAnswerOut | None,
 ) -> TradeEvaluationResponse:
     """The calculator's response for a trade, rounded the way `/trades/evaluate` rounds, with
@@ -170,7 +189,6 @@ def _market_out(
         margin_share=round(evaluation.margin_share, 4),
         drivers=[*build_drivers(evaluation), *extra_drivers],
         player_context=context,
-        outcome_estimate=outcome,
         method="projections_and_results_v1",
         snapshot_date=loaded.values.snapshot_date,
         league_format=LeagueFormatOut(teams=fmt.teams, ppr=fmt.ppr, superflex=fmt.is_superflex),
@@ -325,16 +343,8 @@ def evaluate_in_league(
             loaded,
             extra_drivers=lineup_drivers,
             context=player_context(session, traded, season=loaded.values.season),
-            outcome=outcome_estimate(
-                session,
-                loaded.fmt,
-                body.receives_a,
-                body.receives_b,
-                season=loaded.values.season,
-                from_week=loaded.values.from_week,
-            ),
             answer=trade_answer(session, loaded.values, evaluation.market, values),
         ),
-        lineup_a=_impact_out(team_a.roster_id, evaluation.team_a, loaded, ranks[team_a.roster_id]),
-        lineup_b=_impact_out(team_b.roster_id, evaluation.team_b, loaded, ranks[team_b.roster_id]),
+        lineup_a=_impact_out(team_a, evaluation.team_a, loaded, ranks[team_a.roster_id]),
+        lineup_b=_impact_out(team_b, evaluation.team_b, loaded, ranks[team_b.roster_id]),
     )

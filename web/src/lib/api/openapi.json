@@ -8,9 +8,16 @@
             "$ref": "#/components/schemas/InjuryReportOut"
           },
           "sleeper_as_of": {
-            "format": "date-time",
-            "title": "Sleeper As Of",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleeper As Of"
           },
           "sleeper_body_part": {
             "anyOf": [
@@ -568,6 +575,13 @@
           "roster_id": {
             "title": "Roster Id",
             "type": "integer"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/LineupSeatOut"
+            },
+            "title": "Seats",
+            "type": "array"
           }
         },
         "required": [
@@ -577,7 +591,8 @@
           "change",
           "by_position",
           "dropped",
-          "ranks"
+          "ranks",
+          "seats"
         ],
         "title": "LineupImpactOut",
         "type": "object"
@@ -597,6 +612,82 @@
           "slots"
         ],
         "title": "LineupOut",
+        "type": "object"
+      },
+      "LineupPlayerOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "player_id": {
+            "title": "Player Id",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          }
+        },
+        "required": [
+          "player_id",
+          "name",
+          "position",
+          "team",
+          "points"
+        ],
+        "title": "LineupPlayerOut",
+        "type": "object"
+      },
+      "LineupSeatOut": {
+        "description": "One starting spot, before and after the trade. None is a spot nobody can fill.",
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineupPlayerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineupPlayerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "before",
+          "after"
+        ],
+        "title": "LineupSeatOut",
         "type": "object"
       },
       "MethodologyResponse": {
@@ -697,92 +788,6 @@
           "message"
         ],
         "title": "NoticeOut",
-        "type": "object"
-      },
-      "OutcomeEstimateOut": {
-        "description": "Which side should get more out of the trade, from a model trained on past seasons.\n\nExperimental: it sits beside the verdict and never changes it. Without an estimate the\nnumbers are None and `state` says why, so a gap never reads as a 50% chance.",
-        "properties": {
-          "expected_a": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expected A"
-          },
-          "expected_b": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expected B"
-          },
-          "from_week": {
-            "title": "From Week",
-            "type": "integer"
-          },
-          "missing_player_ids": {
-            "default": [],
-            "items": {
-              "type": "string"
-            },
-            "title": "Missing Player Ids",
-            "type": "array"
-          },
-          "season": {
-            "title": "Season",
-            "type": "integer"
-          },
-          "state": {
-            "enum": [
-              "estimated",
-              "players_not_covered",
-              "no_data"
-            ],
-            "title": "State",
-            "type": "string"
-          },
-          "through_week": {
-            "title": "Through Week",
-            "type": "integer"
-          },
-          "trained_through": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Trained Through"
-          },
-          "win_probability_a": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Win Probability A"
-          }
-        },
-        "required": [
-          "state",
-          "season",
-          "from_week",
-          "through_week"
-        ],
-        "title": "OutcomeEstimateOut",
         "type": "object"
       },
       "PlayerContextOut": {
@@ -1390,6 +1395,13 @@
             "title": "From Week",
             "type": "integer"
           },
+          "hinges_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinges On",
+            "type": "array"
+          },
           "method": {
             "enum": [
               "model",
@@ -1453,6 +1465,7 @@
           "value_a",
           "value_b",
           "players",
+          "hinges_on",
           "not_counted",
           "season",
           "from_week",
@@ -1550,9 +1563,6 @@
             "title": "Method",
             "type": "string"
           },
-          "outcome_estimate": {
-            "$ref": "#/components/schemas/OutcomeEstimateOut"
-          },
           "player_context": {
             "items": {
               "$ref": "#/components/schemas/PlayerContextOut"
@@ -1590,7 +1600,6 @@
           "margin_share",
           "drivers",
           "player_context",
-          "outcome_estimate",
           "method",
           "snapshot_date",
           "league_format"

@@ -1,9 +1,6 @@
-// Test data for the trade targets, waivers and the league trade builder, typed with the
+// Test data for the trade targets, waivers and trades inside a league, typed with the
 // generated API types so a schema change breaks them at compile time. Made-up names only.
-import {
-  makeAnswer,
-  makeOutcome,
-} from "@/components/calculator/test-factories";
+import { makeAnswer } from "@/components/calculator/test-factories";
 import type { components } from "@/lib/api/schema";
 
 type Schemas = components["schemas"];
@@ -125,6 +122,25 @@ export function makeRankChange(
   };
 }
 
+/** A starting spot before and after: [id, points], named after the id. */
+export function makeSeat(
+  slot: string,
+  before: [string, number] | null,
+  after: [string, number] | null,
+): Schemas["LineupSeatOut"] {
+  const player = (entry: [string, number] | null) =>
+    entry === null
+      ? null
+      : {
+          ...makePlayerRef({
+            player_id: entry[0],
+            name: entry[0].replace("test-player-", "Test Player "),
+          }),
+          points: entry[1],
+        };
+  return { slot, before: player(before), after: player(after) };
+}
+
 export function makeLineupImpact(
   overrides: Partial<Schemas["LineupImpactOut"]> = {},
 ): Schemas["LineupImpactOut"] {
@@ -135,6 +151,10 @@ export function makeLineupImpact(
     change: 3.1,
     by_position: { RB: -2.4, WR: 5.5 },
     dropped: [],
+    seats: [
+      makeSeat("RB", ["test-player-1-2", 14], ["test-player-1-5", 11.6]),
+      makeSeat("WR", ["test-player-1-3", 9], ["test-player-2-4", 14.5]),
+    ],
     ranks: [makeRankChange()],
     ...overrides,
   };
@@ -184,7 +204,6 @@ export function makeLeagueTrade(
           { player_id: "test-player-1-2", value: 51.2 },
         ],
       }),
-      outcome_estimate: makeOutcome(),
       method: "projections_and_results_v1",
       snapshot_date: "2026-10-20",
       league_format: { teams: 12, ppr: 1, superflex: false },

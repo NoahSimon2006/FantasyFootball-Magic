@@ -11,7 +11,7 @@ import {
   SECTION_TITLE_CLASSES,
   TEXT_LINK_CLASSES,
 } from "@/components/ui/styles";
-import { tradeBuilderHref } from "./trade-href";
+import { leagueTradeHref } from "./trade-href";
 
 type TradeTargetsResponse = components["schemas"]["TradeTargetsResponse"];
 type Suggestion = components["schemas"]["TradeSuggestionOut"];
@@ -40,10 +40,10 @@ export function TradeTargetsHeading({
         </p>
       </div>
       <Link
-        href={tradeBuilderHref(leagueId, { a: rosterId })}
+        href={leagueTradeHref(leagueId, { a: rosterId })}
         className={`text-sm font-semibold ${TEXT_LINK_CLASSES}`}
       >
-        Trade builder
+        Trade calculator
       </Link>
     </div>
   );
@@ -70,7 +70,7 @@ function SuggestionRow({
   leagueId: string;
   rosterId: number;
 }) {
-  const href = tradeBuilderHref(leagueId, {
+  const href = leagueTradeHref(leagueId, {
     a: rosterId,
     b: suggestion.partner_roster_id,
     give: suggestion.give.map((player) => player.player_id),
@@ -140,7 +140,7 @@ function SuggestionRow({
         href={href}
         className={`mt-3 inline-block text-sm font-semibold ${TEXT_LINK_CLASSES}`}
       >
-        Open in trade builder
+        Open in the calculator
       </Link>
     </li>
   );
@@ -148,7 +148,7 @@ function SuggestionRow({
 
 /**
  * The suggested trades for one team, best for this team first, as one list. Each row
- * names both sides, both lineup changes, the reasons, and a prefilled builder link.
+ * names both sides, both lineup changes, the reasons, and a prefilled calculator link.
  */
 export function TradeTargets({
   targets,
@@ -162,7 +162,7 @@ export function TradeTargets({
     return (
       <p className={`${MESSAGE_CLASSES} mt-4`}>
         {checked}; none raises this lineup at a fair price without costing the
-        partner. Try your own idea in the trade builder.
+        partner. Try your own idea in the trade calculator.
       </p>
     );
   }

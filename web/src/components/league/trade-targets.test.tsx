@@ -44,7 +44,7 @@ describe("TradeTargets", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("links each suggestion to the builder, prefilled", () => {
+  it("links each suggestion to the calculator, prefilled", () => {
     render(
       <TradeTargets
         targets={makeTargets({
@@ -65,10 +65,10 @@ describe("TradeTargets", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: "Open in trade builder" }),
+      screen.getByRole("link", { name: "Open in the calculator" }),
     ).toHaveAttribute(
       "href",
-      `/leagues/${LEAGUE_ID}/trade?a=3&b=7&give=110,111&get=40`,
+      `/calculator?league=${LEAGUE_ID}&a=3&b=7&give=110,111&get=40`,
     );
   });
 
@@ -96,13 +96,12 @@ describe("TradeTargets", () => {
 });
 
 describe("TradeTargetsHeading", () => {
-  it("says these are suggestions, not offers, and links the builder", () => {
+  it("says these are suggestions, not offers, and links the calculator", () => {
     render(<TradeTargetsHeading leagueId={LEAGUE_ID} rosterId={3} />);
 
     expect(screen.getByText(/model suggestions, not offers/)).toBeVisible();
-    expect(screen.getByRole("link", { name: "Trade builder" })).toHaveAttribute(
-      "href",
-      `/leagues/${LEAGUE_ID}/trade?a=3`,
-    );
+    expect(
+      screen.getByRole("link", { name: "Trade calculator" }),
+    ).toHaveAttribute("href", `/calculator?league=${LEAGUE_ID}&a=3`);
   });
 });

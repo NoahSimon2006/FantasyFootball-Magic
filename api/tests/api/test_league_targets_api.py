@@ -123,19 +123,6 @@ def test_trade_ranks_match_the_league_page_before_and_after_the_trade_is_made(
         assert [(r["position"], r["after"]) for r in ranks] == after[roster_id]
 
 
-def test_a_league_trade_carries_the_outcome_estimate(serve: Serve, db_session: Session) -> None:
-    client = serve(three_team_sleeper())
-    week = client.post(TRADE_URL, json=PLANTED_SWAP).json()["market"]["outcome_estimate"][
-        "from_week"
-    ]
-    for player_id in ("w3", "r2"):
-        add_outlook(db_session, player_id, week=week, points=20.0)
-
-    outcome = client.post(TRADE_URL, json=PLANTED_SWAP).json()["market"]["outcome_estimate"]
-
-    assert (outcome["state"], outcome["win_probability_a"]) == ("estimated", 0.5)
-
-
 def test_a_league_trade_carries_the_same_answer_the_model_would_give(
     serve: Serve, db_session: Session
 ) -> None:

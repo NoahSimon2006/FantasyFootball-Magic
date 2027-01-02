@@ -3,6 +3,10 @@ import { Suspense } from "react";
 
 import { CalculatorSkeleton } from "@/components/calculator/calculator-skeleton";
 import { TradeWorkspace } from "@/components/calculator/trade-workspace";
+import {
+  parseTradeQuery,
+  type TradeQuery,
+} from "@/components/league/trade-href";
 import { PageHeader } from "@/components/ui/page-header";
 import { parseFormatParams } from "@/lib/league-format";
 
@@ -23,7 +27,7 @@ export default function CalculatorPage({
     <>
       <PageHeader
         title="Trade calculator"
-        description="Add the players each team gives away, then evaluate. Sync a Sleeper league to trade between real rosters."
+        description="Add the players each side gives away and see who’s winning. Sync a Sleeper league to see what it does to your lineup."
       />
       {/* searchParams is request-time data under cacheComponents, so the part that reads
           it streams in behind this boundary; the header above is in the prerendered shell.
@@ -41,6 +45,20 @@ async function CalculatorForUrl({
   searchParams: SearchParams;
 }) {
   // The format lives in the URL (?teams=10&ppr=0.5&superflex=true) so links are shareable.
-  const format = parseFormatParams(await searchParams);
-  return <TradeWorkspace format={format} />;
+  const search = await searchParams;
+  const link = tradeInLink(parseTradeQuery(search));
+  return (
+    // A different link is a different trade, so it starts over instead of keeping this one's.
+    <TradeWorkspace
+      key={JSON.stringify(link)}
+      format={parseFormatParams(search)}
+      link={link}
+    />
+  );
+}
+
+/** The query when it holds a trade: a league to open, or players on both sides. */
+function tradeInLink(query: TradeQuery): TradeQuery | null {
+  const complete = query.give.length > 0 && query.get.length > 0;
+  return query.league !== undefined || complete ? query : null;
 }
